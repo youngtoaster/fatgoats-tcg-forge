@@ -1,3 +1,15 @@
+## 14.0.0 · Solid-Vision 3D Character Summons (All 48 Cards)
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. All original card faces, backs, wear textures, and foils remain unchanged.
+
+- **Cards Lay Flat on the Duel Table (`DuelTableWorldRenderer`):** Placed cards now rest **flat on their glowing Monster Slots** (`-1.36, -0.88` and `+1.36, +0.88`) — upright for **Attack Position**, rotated `90°` sideways for **Defense Position** — just like classic Yu-Gi-Oh!
+- **Smooth, Non-Blocky 3D Character Summons for ALL 48 Cards (`SolidVisionMesh` & `CardCharacterModels`):** Built a procedural smooth-shaded OpenGL mesh library (UV ellipsoids, tapered cylinders, cones, torus halos & double-sided curved wings/blades with analytical normals — NOT Minecraft blocks!). Every single card in `ModCards.ALL` (`48/48`) summons its own unique **3D sculpted character** straight out of the flat card:
+  - Distinct silhouettes including **Frog King**, **Bear Duo**, **Squirrel Knight**, **Butterfly Hero**, **Interdimensional Door Portal**, **Couch Champion**, **Rat King**, **Cat Swashbuckler**, **Giant Boot**, **Brotherhood Trio**, and stylized heroic humanoids with bespoke outfits, hair, headgear (`Crown`, `Wizard Hat`, `Straw Hat`, `Pirate Hat`, `Conical Hat`, `Top Hat`, `Pumpkin`, `Paper Bag`, `Beanie`, `Ranger/Knight Helm`, `Saiyan Spikes`), weapons/props (`Scepter`, `Wand`, `Sword`, `Katana`, `Lance`, `Rapier`, `Cracker Sword`, `Guitar`, `Duel Disk`, `Briefcase`, `Martini`, `Camera`, `Microphone`), and backpieces (`Butterfly Wings`, `9-Tails Fox Tails`, `Truth-Seeking Orbs`, `Ki Aura`, `Shadow Flame`, `Cape`, `Crown/Rainbow Halo`).
+- **Dynamic Attack, Recoil & KO Animations:** Each summoned character turns directly toward its rival across the table, **lunges, slashes, slams, or fires smooth elemental beams & energy orbs** on Strike & Ultimate, **visibly recoils** when hit, and flares a glowing Solid-Vision summoning seal when materializing!
+- **Buffer-Safe Rendering:** Refreshed `whiteSolid` cleanly after card texture switches so every pedestal, NPC, and summon renders crisply with zero dropped geometry.
+
 ## 13.0.0 · Royal Merchant & Rival Duelist Overhaul
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17

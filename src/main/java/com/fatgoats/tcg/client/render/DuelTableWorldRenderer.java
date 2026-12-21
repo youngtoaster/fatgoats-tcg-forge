@@ -437,72 +437,74 @@ public final class DuelTableWorldRenderer {
                     CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
 
-        // Offset cards wider into clean diagonal lanes so BOTH tiny players see BOTH full-art cards & rival clearly!
-        float aX = -1.04f, aY = 0.72f + Mth.sin(timeSec * 2.6f) * 0.04f, aZ = -0.88f, aPitch = -4f, aRoll = 0f;
-        float bX = 1.04f, bY = 0.72f + Mth.sin(timeSec * 2.6f + 1.4f) * 0.04f, bZ = 0.88f, bPitch = -4f, bRoll = 0f;
+        // ── Yu-Gi-Oh! SOLID-VISION FIELD: Cards LAY FLAT on Monster Slots & smooth 3D characters SUMMON above them! ──
+        float slotAX = -1.36f, slotAZ = -0.88f;
+        float slotBX = 1.36f, slotBZ = 0.88f;
+        float aX = slotAX, aY = 0.05f, aZ = slotAZ;
+        float bX = slotBX, bY = 0.05f, bZ = slotBZ;
+        float atkProgA = 0f, atkProgB = 0f, recoilA = 0f, recoilB = 0f;
 
         if (animActive) {
-            float progress = Math.min(1f, at*1.4f);
-            float lunge = Mth.sin(progress*(float)Math.PI);
-            if (d.animKind==1) {
-                // Brief wind-up, forward snap, then a damped recoil.
-                float wind = Mth.sin(Math.min(1f,progress*5f)*(float)Math.PI);
-                float strike = Math.max(0f,(progress-.2f)/.8f);
-                lunge = Mth.sin((float)Math.sqrt(strike)*(float)Math.PI)-.13f*wind;
-                float recoil = Math.max(0,progress-.36f);
-                float tilt = Mth.sin(recoil*16f)*(1-progress)*18f;
-                if (d.animFromA) bRoll=tilt; else aRoll=-tilt;
-            } else if (d.animKind==2) {
-                float brace=Mth.sin(at*(float)Math.PI);
-                if (d.animFromA) { aPitch-=15*brace; aY-=.13f*brace; }
-                else { bPitch+=15*brace; bY-=.13f*brace; }
-            }
-            if (d.animKind == 1) { // Strike lunge diagonally across center!
-                if (d.animFromA) { aX += lunge * 1.10f; aZ += lunge * 1.18f; aY += lunge * 0.18f; aPitch = -18f * lunge; }
-                else { bX -= lunge * 1.10f; bZ -= lunge * 1.18f; bY += lunge * 0.18f; bPitch = -18f * lunge; }
-            } else if (d.animKind == 3) { // Ultimate levitation charge + slam!
+            float progress = Math.min(1f, at * 1.35f);
+            float lunge = Mth.sin(progress * (float) Math.PI);
+            if (d.animKind == 1) { // Strike: summoned character lunges/fires straight at rival!
+                if (d.animFromA) {
+                    atkProgA = progress;
+                    aX += lunge * 1.55f; aZ += lunge * 1.05f;
+                    if (progress > 0.35f) recoilB = (1f - progress) * 1.5f;
+                } else {
+                    atkProgB = progress;
+                    bX -= lunge * 1.55f; bZ -= lunge * 1.05f;
+                    if (progress > 0.35f) recoilA = (1f - progress) * 1.5f;
+                }
+            } else if (d.animKind == 3) { // Ultimate: levitates skyward & blasts full-power attack!
                 float lift = Mth.sin(at * (float) Math.PI);
-                if (d.animFromA) { aY += lift * 0.56f; aX += lunge * 0.65f; aZ += lunge * 0.60f; aRoll = Mth.sin(timeSec * 22f) * 8f * lift; }
-                else { bY += lift * 0.56f; bX -= lunge * 0.65f; bZ -= lunge * 0.60f; bRoll = Mth.sin(timeSec * 22f) * 8f * lift; }
-            } else if (d.animKind == 4) { // KO impact recoil!
-                float shake = (1f - at) * 0.22f;
-                if (d.animFromA) { bX += Mth.sin(timeSec * 45f) * shake; bY += (1f - at) * 0.26f; }
-                else { aX += Mth.sin(timeSec * 45f) * shake; aY += (1f - at) * 0.26f; }
+                if (d.animFromA) {
+                    atkProgA = progress;
+                    aY += lift * 0.65f; aX += lunge * 0.90f; aZ += lunge * 0.62f;
+                    if (progress > 0.32f) recoilB = (1f - progress) * 1.8f;
+                } else {
+                    atkProgB = progress;
+                    bY += lift * 0.65f; bX -= lunge * 0.90f; bZ -= lunge * 0.62f;
+                    if (progress > 0.32f) recoilA = (1f - progress) * 1.8f;
+                }
+            } else if (d.animKind == 4) { // KO impact shatter!
+                if (d.animFromA) recoilB = 1.6f * (1f - at);
+                else recoilA = 1.6f * (1f - at);
             }
         }
 
-        // Hovering DOUBLE-SIDED 3D Cards in active field lanes (ATK vertical vs DEF horizontal + Summon rise!)
-        float sumA = Mth.clamp((now - d.summonStartA) / 850f, 0f, 1f);
-        float sumB = Mth.clamp((now - d.summonStartB) / 850f, 0f, 1f);
+        // Lay the ACTUAL trading cards FLAT onto their glowing Monster Slots (ATK upright vs DEF sideways!)
+        float sumA = Mth.clamp((now - d.summonStartA) / 950f, 0f, 1f);
+        float sumB = Mth.clamp((now - d.summonStartB) / 950f, 0f, 1f);
         if (defA != null) {
             pose.pushPose();
-            pose.translate(aX, aY - (1f - sumA) * 0.65f, aZ);
-            pose.mulPose(Axis.YP.rotationDegrees(18f + (1f - sumA) * 360f));
-            pose.mulPose(Axis.XP.rotationDegrees(aPitch));
-            pose.mulPose(Axis.ZP.rotationDegrees(aRoll + (d.defModeA ? 90f : 0f)));
-            float sc = 0.98f * Mth.lerp(sumA, 0.35f, 1.0f);
-            pose.scale(sc, sc, sc);
-            CardRenderUtil.renderCardDoubleSided3D(pose, buffers, defA, false,
+            pose.translate(slotAX, 0.036f, slotAZ);
+            pose.mulPose(Axis.XP.rotationDegrees(-90f));
+            pose.mulPose(Axis.ZP.rotationDegrees(d.defModeA ? 90f : 0f));
+            pose.scale(0.92f, 0.92f, 0.92f);
+            CardRenderUtil.renderCard3D(pose, buffers, defA, false, false, 0,
                     CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
             pose.popPose();
         }
         if (defB != null) {
             pose.pushPose();
-            pose.translate(bX, bY - (1f - sumB) * 0.65f, bZ);
-            pose.mulPose(Axis.YP.rotationDegrees(-18f + (1f - sumB) * 360f));
-            pose.mulPose(Axis.XP.rotationDegrees(bPitch));
-            pose.mulPose(Axis.ZP.rotationDegrees(bRoll + (d.defModeB ? -90f : 0f)));
-            float sc = 0.98f * Mth.lerp(sumB, 0.35f, 1.0f);
-            pose.scale(sc, sc, sc);
-            CardRenderUtil.renderCardDoubleSided3D(pose, buffers, defB, false,
+            pose.translate(slotBX, 0.036f, slotBZ);
+            pose.mulPose(Axis.XP.rotationDegrees(90f));
+            pose.mulPose(Axis.YP.rotationDegrees(180f));
+            pose.mulPose(Axis.ZP.rotationDegrees(d.defModeB ? -90f : 0f));
+            pose.scale(0.92f, 0.92f, 0.92f);
+            CardRenderUtil.renderCard3D(pose, buffers, defB, false, false, 0,
                     CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
             pose.popPose();
         }
 
+        // Re-acquire fresh solid buffer after card texture switches!
+        whiteSolid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
+
         // Mini glowing 3D Deck Stack & Graveyard (KO) pedestals flanking each side!
         CardRenderUtil.renderBox(whiteSolid, pose, 1.98f, 0.0f, -1.30f, 2.34f, 0.28f, -0.82f, 26, 48, 88, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         CardRenderUtil.renderBox(whiteSolid, pose, -2.34f, 0.0f, 0.82f, -1.98f, 0.28f, 1.30f, 82, 26, 42, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        // Graveyard KO stacks
         if (d.koB > 0) CardRenderUtil.renderBox(whiteSolid, pose, -2.34f, 0.0f, -1.30f, -1.98f, Math.min(0.45f, 0.12f * d.koB), -0.82f, 132, 32, 42, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         if (d.koA > 0) CardRenderUtil.renderBox(whiteSolid, pose, 1.98f, 0.0f, 0.82f, 2.34f, Math.min(0.45f, 0.12f * d.koA), 1.30f, 132, 32, 42, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 
@@ -537,10 +539,29 @@ public final class DuelTableWorldRenderer {
                     Mth.clamp((now - d.createdMs) / (float) SHRINK_MS, 0f, 1f), 1.0f, TINY_SCALE);
             float npcLift = d.shrunk ? 0f : (1f - Mth.clamp((now - d.createdMs) / (float) SHRINK_MS, 0f, 1f)) * 1.25f;
             boolean npcAtkAnim = animActive && !d.animFromA && (d.animKind == 1 || d.animKind == 3);
+            VertexConsumer npcVc = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
             pose.pushPose();
             pose.translate(0f, 0f, 2.45f);
             pose.mulPose(Axis.YP.rotationDegrees(180f));
-            renderNpcRivalAvatar(whiteSolid, pose, d.npcDiff, npcScale, npcLift, npcAtkAnim, at, timeSec);
+            renderNpcRivalAvatar(npcVc, pose, d.npcDiff, npcScale, npcLift, npcAtkAnim, at, timeSec);
+            pose.popPose();
+        }
+
+        // ── SMOOTH-SHADED 3D SOLID-VISION CHARACTER SUMMONS (ALL 48 UNIQUE CARDS!) ──
+        if (defA != null) {
+            float yawToB = (float) Math.toDegrees(Math.atan2(bX - aX, bZ - aZ));
+            pose.pushPose();
+            pose.translate(aX, aY, aZ);
+            pose.mulPose(Axis.YP.rotationDegrees(yawToB));
+            CardCharacterModels.renderCharacter(buffers, pose, defA, timeSec, sumA, atkProgA, recoilA, d.defModeA);
+            pose.popPose();
+        }
+        if (defB != null) {
+            float yawToA = (float) Math.toDegrees(Math.atan2(aX - bX, aZ - bZ));
+            pose.pushPose();
+            pose.translate(bX, bY, bZ);
+            pose.mulPose(Axis.YP.rotationDegrees(yawToA));
+            CardCharacterModels.renderCharacter(buffers, pose, defB, timeSec, sumB, atkProgB, recoilB, d.defModeB);
             pose.popPose();
         }
 
@@ -572,12 +593,12 @@ public final class DuelTableWorldRenderer {
             drawRingXZ(glowVc, pose, bX, 0.05f + sumB * 1.4f, bZ, 0.45f + sumB * 0.65f, 0.06f, 255, 224, 98, (int) (220 * sbInv));
         }
 
-        // Floating DEF Mode translucent cyan energy walls behind defending cards!
+        // Floating DEF Mode translucent cyan energy walls wrapping the summoned character!
         if (d.defModeA && defA != null) {
-            drawShieldDome(glowVc, pose, aX, aY, aZ, 0.62f, 0.48f, 0.22f, 98, 224, 255, 65);
+            drawShieldDome(glowVc, pose, aX, aY + 0.82f, aZ, 0.72f, 0.85f, 0.34f, 98, 224, 255, 65);
         }
         if (d.defModeB && defB != null) {
-            drawShieldDome(glowVc, pose, bX, bY, bZ, 0.62f, 0.48f, 0.22f, 98, 224, 255, 65);
+            drawShieldDome(glowVc, pose, bX, bY + 0.82f, bZ, 0.72f, 0.85f, 0.34f, 98, 224, 255, 65);
         }
 
         // Extra back-row Spell/Trap glowing holo pads (gives classic Yu-Gi-Oh! 2-row field look!)
@@ -610,12 +631,12 @@ public final class DuelTableWorldRenderer {
                     r, g, b, 50, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
 
-        // Active energy guard shields on the table cards!
+        // Active energy guard shields wrapping the summoned characters!
         if (d.guardA && defA != null) {
-            drawShieldDome(glowVc, pose, aX, aY, aZ, 0.56f, 0.72f, 0.28f, 98, 224, 255, 95);
+            drawShieldDome(glowVc, pose, aX, aY + 0.82f, aZ, 0.68f, 0.88f, 0.38f, 98, 224, 255, 95);
         }
         if (d.guardB && defB != null) {
-            drawShieldDome(glowVc, pose, bX, bY, bZ, 0.56f, 0.72f, 0.28f, 98, 224, 255, 95);
+            drawShieldDome(glowVc, pose, bX, bY + 0.82f, bZ, 0.68f, 0.88f, 0.38f, 98, 224, 255, 95);
         }
 
         // Shrinking magic vortex rings around BOTH players (or NPC pad!) during lift/pull-in!
