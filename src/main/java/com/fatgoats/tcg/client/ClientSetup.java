@@ -1,6 +1,7 @@
 package com.fatgoats.tcg.client;
 
 import com.fatgoats.tcg.FatGoatsMod;
+import com.fatgoats.tcg.client.render.ArcadeObjectRenderer;
 import com.fatgoats.tcg.client.render.ArenaJumbotronRenderer;
 import com.fatgoats.tcg.client.render.CardDisplayBlockEntityRenderer;
 import com.fatgoats.tcg.client.render.CardMerchantRenderer;
@@ -37,6 +38,7 @@ public class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.CARD_DISPLAY.get(), CardDisplayBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARENA_JUMBOTRON.get(), ArenaJumbotronRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STATION_MACHINE.get(), StationMachineRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_OBJECT.get(), ArcadeObjectRenderer::new);
         event.registerEntityRenderer(ModEntities.CARD_MERCHANT.get(), CardMerchantRenderer::new);
     }
 

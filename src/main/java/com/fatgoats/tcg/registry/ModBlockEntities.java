@@ -1,6 +1,7 @@
 package com.fatgoats.tcg.registry;
 
 import com.fatgoats.tcg.FatGoatsMod;
+import com.fatgoats.tcg.block.ArcadeObjectBlockEntity;
 import com.fatgoats.tcg.block.ArenaJumbotronBlockEntity;
 import com.fatgoats.tcg.block.CardDisplayBlockEntity;
 import com.fatgoats.tcg.block.StationMachineBlockEntity;
@@ -37,6 +38,21 @@ public final class ModBlockEntities {
                     StationMachineBlockEntity::new,
                     ModBlocks.GACHA_MACHINE.get(),
                     ModBlocks.VENDING_STAND.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<ArcadeObjectBlockEntity>> ARCADE_OBJECT =
+            BLOCK_ENTITIES.register("arcade_object", () -> BlockEntityType.Builder.of(
+                    ArcadeObjectBlockEntity::new,
+                    ModBlocks.CLAW_MACHINE.get(),
+                    ModBlocks.PRIZE_WHEEL.get(),
+                    ModBlocks.TRADE_TABLE.get(),
+                    ModBlocks.CARD_VAULT.get(),
+                    ModBlocks.FOIL_CHAMBER.get(),
+                    ModBlocks.AUCTION_PODIUM.get(),
+                    ModBlocks.HOLO_DUMMY.get(),
+                    ModBlocks.BOOSTER_RACK.get(),
+                    ModBlocks.APPRAISAL_DESK.get(),
+                    ModBlocks.PACK_RIPPER.get()
             ).build(null));
 
     private ModBlockEntities() {}

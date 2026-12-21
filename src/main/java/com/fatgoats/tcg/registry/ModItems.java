@@ -126,6 +126,28 @@ public final class ModItems {
     public static final RegistryObject<Item> ARENA_JUMBOTRON_CORE = ITEMS.register("arena_jumbotron_core",
             () -> new BlockItem(ModBlocks.ARENA_JUMBOTRON_CORE.get(), new Item.Properties().rarity(Rarity.EPIC)));
 
+    // v11.0.0 Arcade & Collector's Hall Items (10 Diegetic 3D Animated Objects!)
+    public static final RegistryObject<Item> CLAW_MACHINE = ITEMS.register("claw_machine",
+            () -> new BlockItem(ModBlocks.CLAW_MACHINE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> PRIZE_WHEEL = ITEMS.register("prize_wheel",
+            () -> new BlockItem(ModBlocks.PRIZE_WHEEL.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> TRADE_TABLE = ITEMS.register("trade_table",
+            () -> new BlockItem(ModBlocks.TRADE_TABLE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> CARD_VAULT = ITEMS.register("card_vault",
+            () -> new BlockItem(ModBlocks.CARD_VAULT.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> FOIL_CHAMBER = ITEMS.register("foil_chamber",
+            () -> new BlockItem(ModBlocks.FOIL_CHAMBER.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> AUCTION_PODIUM = ITEMS.register("auction_podium",
+            () -> new BlockItem(ModBlocks.AUCTION_PODIUM.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> HOLO_DUMMY = ITEMS.register("holo_dummy",
+            () -> new BlockItem(ModBlocks.HOLO_DUMMY.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> BOOSTER_RACK = ITEMS.register("booster_rack",
+            () -> new BlockItem(ModBlocks.BOOSTER_RACK.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> APPRAISAL_DESK = ITEMS.register("appraisal_desk",
+            () -> new BlockItem(ModBlocks.APPRAISAL_DESK.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> PACK_RIPPER = ITEMS.register("pack_ripper",
+            () -> new BlockItem(ModBlocks.PACK_RIPPER.get(), new Item.Properties().rarity(Rarity.RARE)));
+
     // Spawn Eggs
     public static final RegistryObject<Item> CARD_MERCHANT_SPAWN_EGG = ITEMS.register("card_merchant_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.CARD_MERCHANT, 0x1E2235, 0xD9A441, new Item.Properties()));

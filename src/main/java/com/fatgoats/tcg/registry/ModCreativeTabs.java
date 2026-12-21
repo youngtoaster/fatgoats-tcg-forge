@@ -53,6 +53,16 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.VENDING_STAND.get());
                         output.accept(ModItems.FUSION_ANVIL.get());
                         output.accept(ModItems.GACHA_MACHINE.get());
+                        output.accept(ModItems.CLAW_MACHINE.get());
+                        output.accept(ModItems.PRIZE_WHEEL.get());
+                        output.accept(ModItems.TRADE_TABLE.get());
+                        output.accept(ModItems.CARD_VAULT.get());
+                        output.accept(ModItems.FOIL_CHAMBER.get());
+                        output.accept(ModItems.AUCTION_PODIUM.get());
+                        output.accept(ModItems.HOLO_DUMMY.get());
+                        output.accept(ModItems.BOOSTER_RACK.get());
+                        output.accept(ModItems.APPRAISAL_DESK.get());
+                        output.accept(ModItems.PACK_RIPPER.get());
                         output.accept(ModItems.DUEL_ARENA.get());
                         output.accept(ModItems.DUEL_STADIUM_KIT.get());
                         output.accept(ModItems.ARENA_FLOOR_TILE.get());

@@ -1,3 +1,22 @@
+## 11.0.0 · Arcade & Collector's Hall
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. All original card faces, backs, wear textures, and foils remain unchanged.
+
+Added **10 fully animated, zero-menu diegetic 3D arcade & collector's hall objects** — each with its own custom 3D model, live hover prompts, synced multiplayer animations, 1st/3rd-person hand gestures, bespoke 32×32 inventory sprite, and self-drop loot table:
+
+1. **Claw Machine (`claw_machine`):** Neon-pink arcade claw cabinet with 6 floating packs/slabs inside, tiltable **3D joystick** (left-side click / Shift-click nudges across a 3×3 grid), glowing **DROP** button (`45◆`), retracting cable & 3-prong animated claw with dramatic grab-or-slip drop!
+2. **Wheel of Goats (`prize_wheel`):** Towering **8-wedge rotating game-show wheel** (`50◆`) with 16 chasing bulbs, realistic cubic deceleration, clicking brass flapper pointer, confetti shard bursts, and weighted prizes (`BOOSTER`, `CHAOS`, `GOD PACK`, `FOIL SPRAY`, `+50/+100/+250◆`, or `BUST`).
+3. **Diegetic Trade Table (`trade_table`):** Two-sided illuminated glass table where two players place real 3D cards (preserving Foil, Wear & PSA Grade) and slap physical glowing **`LOCK A` / `LOCK B`** pads to swap face-to-face with a golden shockwave burst!
+4. **Card Vault Safe (`card_vault`):** Armored obsidian-and-gold owner-locked safe holding up to **8 real 3D cards/slabs** with a spinning combination dial, retracting locking bolts, wide-swinging bank door, and interior spotlights.
+5. **Foil Infusion Chamber (`foil_chamber`):** Sci-fi plasma glass containment tube with 3 orbiting energy rings where you infuse **Holographic Foil** onto any raw card (`120◆`, 80% success — cards are always safely returned on fizzle!).
+6. **Live Auction Podium (`auction_podium`):** Royal velvet pedestal for multiplayer live **30s auctions** with rotating listed card, live countdown & top bidder plaque, **`+50◆` / `+250◆`** bid paddles, instant outbid refunds, and a **giant floating brass gavel slam** announcing **`SOLD!`**.
+7. **Holographic Training Bot (`holo_dummy`):** Futuristic arena target dummy — right-click holding any card to load it into its chest projector, then strike it (especially with the **Relic Staff!**) for spring recoil, shockwaves, **crit & elemental advantage numbers**!
+8. **Booster Box Dispenser (`booster_rack`):** Retail angled glass counter holding up to **12 visible physical Booster Packs** (`75◆` each), live `X/12 LEFT` badge, and a brass cash tray with glowing Shard cubes the owner collects with one click!
+9. **Card Appraisal Lamp (`appraisal_desk`):** Walnut collector's desk with emerald velvet mat and articulated **2-joint swinging brass magnifying lamp** projecting overhead **centering %, estimated PSA grade range & live Shard salvage value**.
+10. **Pack Ripper Guillotine (`pack_ripper`):** Theatrical tabletop laser cutter — right-click holding a Booster, Chaos, or God Pack to pull the brass lever, slice the top seam with a cyan laser blade, and fan out **all pulled cards flipping over in midair** for everyone nearby to watch!
+
 ## 10.2.0 · Diegetic Machines & Coin Insert
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17

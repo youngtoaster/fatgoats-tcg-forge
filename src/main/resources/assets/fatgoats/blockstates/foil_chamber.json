@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fatgoats:block/foil_chamber",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "fatgoats:block/foil_chamber",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fatgoats:block/foil_chamber",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fatgoats:block/foil_chamber",
+      "y": 270
+    }
+  }
+}

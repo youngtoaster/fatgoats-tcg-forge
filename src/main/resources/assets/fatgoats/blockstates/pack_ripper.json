@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fatgoats:block/pack_ripper",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "fatgoats:block/pack_ripper",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fatgoats:block/pack_ripper",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fatgoats:block/pack_ripper",
+      "y": 270
+    }
+  }
+}

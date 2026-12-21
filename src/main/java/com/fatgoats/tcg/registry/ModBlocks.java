@@ -93,5 +93,31 @@ public final class ModBlocks {
     public static final RegistryObject<Block> ARENA_JUMBOTRON_CORE = BLOCKS.register("arena_jumbotron_core",
             () -> new StadiumBlocks.ArenaJumbotronCoreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3.0f, 8.0f).sound(SoundType.METAL).lightLevel(s -> 12)));
 
+    // v11.0.0 Arcade & Collector's Hall (10 Diegetic 3D Animated Objects!)
+    private static BlockBehaviour.Properties arcadeProps(MapColor color, SoundType sound, int light) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(2.2f, 5.0f).sound(sound).noOcclusion().lightLevel(s -> light);
+    }
+
+    public static final RegistryObject<Block> CLAW_MACHINE = BLOCKS.register("claw_machine",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.COLOR_PINK, SoundType.GLASS, 8), com.fatgoats.tcg.block.ArcadeObjectType.CLAW_MACHINE));
+    public static final RegistryObject<Block> PRIZE_WHEEL = BLOCKS.register("prize_wheel",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.GOLD, SoundType.METAL, 10), com.fatgoats.tcg.block.ArcadeObjectType.PRIZE_WHEEL));
+    public static final RegistryObject<Block> TRADE_TABLE = BLOCKS.register("trade_table",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.COLOR_CYAN, SoundType.GLASS, 6), com.fatgoats.tcg.block.ArcadeObjectType.TRADE_TABLE));
+    public static final RegistryObject<Block> CARD_VAULT = BLOCKS.register("card_vault",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.COLOR_BLACK, SoundType.NETHERITE_BLOCK, 4), com.fatgoats.tcg.block.ArcadeObjectType.CARD_VAULT));
+    public static final RegistryObject<Block> FOIL_CHAMBER = BLOCKS.register("foil_chamber",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.COLOR_PURPLE, SoundType.GLASS, 12), com.fatgoats.tcg.block.ArcadeObjectType.FOIL_CHAMBER));
+    public static final RegistryObject<Block> AUCTION_PODIUM = BLOCKS.register("auction_podium",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.GOLD, SoundType.WOOD, 8), com.fatgoats.tcg.block.ArcadeObjectType.AUCTION_PODIUM));
+    public static final RegistryObject<Block> HOLO_DUMMY = BLOCKS.register("holo_dummy",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.COLOR_LIGHT_BLUE, SoundType.METAL, 6), com.fatgoats.tcg.block.ArcadeObjectType.HOLO_DUMMY));
+    public static final RegistryObject<Block> BOOSTER_RACK = BLOCKS.register("booster_rack",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.COLOR_BLUE, SoundType.GLASS, 5), com.fatgoats.tcg.block.ArcadeObjectType.BOOSTER_RACK));
+    public static final RegistryObject<Block> APPRAISAL_DESK = BLOCKS.register("appraisal_desk",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.COLOR_GREEN, SoundType.WOOD, 7), com.fatgoats.tcg.block.ArcadeObjectType.APPRAISAL_DESK));
+    public static final RegistryObject<Block> PACK_RIPPER = BLOCKS.register("pack_ripper",
+            () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.COLOR_RED, SoundType.METAL, 6), com.fatgoats.tcg.block.ArcadeObjectType.PACK_RIPPER));
+
     private ModBlocks() {}
 }

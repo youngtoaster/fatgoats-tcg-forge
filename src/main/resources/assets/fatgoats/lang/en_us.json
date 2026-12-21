@@ -94,5 +94,15 @@
   "block.fatgoats.arena_rail_glass": "Arena Balcony Glass",
   "block.fatgoats.arena_trim_gold": "Arena Championship Trim",
   "block.fatgoats.arena_jumbotron_frame": "Arena Jumbotron Truss",
-  "block.fatgoats.arena_jumbotron_core": "Jumbotron Camera Core"
+  "block.fatgoats.arena_jumbotron_core": "Jumbotron Camera Core",
+  "block.fatgoats.claw_machine": "Claw Machine",
+  "block.fatgoats.prize_wheel": "Wheel of Goats",
+  "block.fatgoats.trade_table": "Diegetic Trade Table",
+  "block.fatgoats.card_vault": "Card Vault Safe",
+  "block.fatgoats.foil_chamber": "Foil Infusion Chamber",
+  "block.fatgoats.auction_podium": "Live Auction Podium",
+  "block.fatgoats.holo_dummy": "Holographic Training Bot",
+  "block.fatgoats.booster_rack": "Booster Box Dispenser",
+  "block.fatgoats.appraisal_desk": "Card Appraisal Lamp",
+  "block.fatgoats.pack_ripper": "Pack Ripper Guillotine"
 }
