@@ -1,3 +1,12 @@
+## 11.0.1 · Wheel of Goats Overhaul & Buffer Safety Fix
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. All original card faces, backs, wear textures, and foils remain unchanged.
+
+- **Fixed Invisible Wheel & Prize Reveal (`prize_wheel`):** Eliminated the stale `MultiBufferSource` `VertexConsumer` bug where calling `drawPlaque()` / `font.drawInBatch()` invalidated cached `solid`/`brass`/`obs` buffers mid-frame — applied across **all 10 Arcade & Collector's Hall objects** so every part, card, shard burst, and plaque renders rock-solid!
+- **True Circular 3D Wheel of Goats:** Rebuilt the wheel from scratch with a **16-segment circular golden outer rim**, 16 chasing bulbs, **8 true triangular pie wedges** with **printed prize labels directly on every slice** (`PACK`, `+100`, `FOIL`, `BUST`, `CHAOS`, `+250`, `GOD`, `+50`), brass divider spokes & clicking rim pegs, exact landing-angle alignment under the top pointer, a `2.3s` winning reveal burst with winner nameplate, and a persistent `"LAST: <PRIZE>"` tag on the pedestal!
+
 ## 11.0.0 · Arcade & Collector's Hall
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17

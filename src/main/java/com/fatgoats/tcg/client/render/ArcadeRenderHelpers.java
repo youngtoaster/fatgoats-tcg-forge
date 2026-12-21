@@ -10,11 +10,46 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-/** Shared zero-Z-fight plaque, glow bezel, shockwave, shard burst & mini pack helpers for all 10 Arcade objects. */
+/**
+ * Shared zero-Z-fight plaque, glow bezel, shockwave, shard burst & safe-buffer box helpers.
+ * IMPORTANT: Always fetches a fresh VertexConsumer from MultiBufferSource right before each draw
+ * so RenderType switches (Font / Card textures / Glass) NEVER invalidate or drop geometry!
+ */
 public final class ArcadeRenderHelpers {
     public static final ResourceLocation BOOSTER_TEX = new ResourceLocation("fatgoats", "textures/item/booster_pack.png");
     public static final ResourceLocation GOD_TEX = new ResourceLocation("fatgoats", "textures/item/god_pack.png");
     public static final ResourceLocation CHAOS_TEX = new ResourceLocation("fatgoats", "textures/item/chaos_pack.png");
+
+    public static VertexConsumer solid(MultiBufferSource b) { return b.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE)); }
+    public static VertexConsumer brass(MultiBufferSource b) { return b.getBuffer(RenderType.entitySolid(CardRenderUtil.BRASS)); }
+    public static VertexConsumer obs(MultiBufferSource b) { return b.getBuffer(RenderType.entitySolid(CardRenderUtil.OBSIDIAN_GOLD)); }
+    public static VertexConsumer walnut(MultiBufferSource b) { return b.getBuffer(RenderType.entitySolid(CardRenderUtil.WALNUT)); }
+    public static VertexConsumer glass(MultiBufferSource b) { return b.getBuffer(RenderType.entityTranslucent(CardRenderUtil.GLASS)); }
+
+    public static void boxSolid(MultiBufferSource b, PoseStack pose, float x1, float y1, float z1, float x2, float y2, float z2,
+                                int r, int g, int bl, int light, int overlay) {
+        CardRenderUtil.renderBox(solid(b), pose, x1, y1, z1, x2, y2, z2, r, g, bl, 255, light, overlay);
+    }
+
+    public static void boxBrass(MultiBufferSource b, PoseStack pose, float x1, float y1, float z1, float x2, float y2, float z2,
+                                int r, int g, int bl, int light, int overlay) {
+        CardRenderUtil.renderBox(brass(b), pose, x1, y1, z1, x2, y2, z2, r, g, bl, 255, light, overlay);
+    }
+
+    public static void boxObs(MultiBufferSource b, PoseStack pose, float x1, float y1, float z1, float x2, float y2, float z2,
+                              int light, int overlay) {
+        CardRenderUtil.renderBox(obs(b), pose, x1, y1, z1, x2, y2, z2, 255, 255, 255, 255, light, overlay);
+    }
+
+    public static void boxWalnut(MultiBufferSource b, PoseStack pose, float x1, float y1, float z1, float x2, float y2, float z2,
+                                 int light, int overlay) {
+        CardRenderUtil.renderBox(walnut(b), pose, x1, y1, z1, x2, y2, z2, 255, 255, 255, 255, light, overlay);
+    }
+
+    public static void boxGlass(MultiBufferSource b, PoseStack pose, float x1, float y1, float z1, float x2, float y2, float z2,
+                                int r, int g, int bl, int a, int light) {
+        CardRenderUtil.renderBox(glass(b), pose, x1, y1, z1, x2, y2, z2, r, g, bl, a, light, OverlayTexture.NO_OVERLAY);
+    }
 
     public static void drawPlaque(Font font, PoseStack pose, MultiBufferSource buffers, String text,
                                   float x, float y, float z, float scale, int textColor, int bgColor) {
@@ -26,9 +61,9 @@ public final class ArcadeRenderHelpers {
         if (bgColor != 0) {
             int ba = Math.max((bgColor >>> 24) & 255, 220);
             int br = (bgColor >> 16) & 255, bg = (bgColor >> 8) & 255, bb = bgColor & 255;
-            VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
+            VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
             float px1 = -tw * 0.5f - 4f, px2 = tw * 0.5f + 4f, py1 = -6.5f, py2 = 6.5f;
-            CardRenderUtil.quad(solid, pose, px1, py2, -0.025f, px2, py2, -0.025f, px2, py1, -0.025f, px1, py1, -0.025f,
+            CardRenderUtil.quad(vc, pose, px1, py2, -0.025f, px2, py2, -0.025f, px2, py1, -0.025f, px1, py1, -0.025f,
                     0, 1, 1, 0, 0, 0, 1, br, bg, bb, ba, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
         font.drawInBatch(text, -tw * 0.5f, -4f, textColor, false, pose.last().pose(), buffers,
@@ -68,9 +103,10 @@ public final class ArcadeRenderHelpers {
         pose.popPose();
     }
 
-    public static void drawShards(VertexConsumer vc, PoseStack pose, float cx, float cy, float cz,
+    public static void drawShards(MultiBufferSource buffers, PoseStack pose, float cx, float cy, float cz,
                                   float p, int count, int colA, int colB, int overlay) {
         if (p <= 0f || p >= 1f) return;
+        VertexConsumer vc = solid(buffers);
         float sz = 0.030f * (1f - p * 0.72f);
         for (int i = 0; i < count; i++) {
             float yaw = (i * (float) (Math.PI * 2.0 / count)) + 0.2f;
@@ -101,8 +137,7 @@ public final class ArcadeRenderHelpers {
                 0, 1, 1, 0, 0, 0, 1, 255, 255, 255, 255, light, overlay);
         CardRenderUtil.quad(face, pose, hw, -hh, -hd, -hw, -hh, -hd, -hw, hh, -hd, hw, hh, -hd,
                 0, 1, 1, 0, 0, 0, -1, 255, 255, 255, 255, light, overlay);
-        VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
-        CardRenderUtil.renderBox(solid, pose, -hw, -hh, -(hd - 0.003f), hw, hh, (hd - 0.003f), 218, 190, 114, 255, light, overlay);
+        CardRenderUtil.renderBox(solid(buffers), pose, -hw, -hh, -(hd - 0.003f), hw, hh, (hd - 0.003f), 218, 190, 114, 255, light, overlay);
         pose.popPose();
     }
 
