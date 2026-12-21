@@ -1,0 +1,129 @@
+# Changelog — FatGoats TCG (Minecraft Forge 1.20.1)
+
+All notable releases for the **FatGoats TCG** Minecraft Java `1.20.1` Forge mod (`mod_id: fatgoats`, Forge `47.3.0`).
+Compiled JARs for every version below are attached to their matching [GitHub Release](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+
+---
+
+## [v8.3.0] — 2026-12-21
+### Fixed & Improved
+- **Booster Pack & Card Cracker Sky Text:** Eliminated coplanar `drawInBatch` depth-clipping that blacked out letters; every floating label now renders over a crisp solid dark backing plaque with `backgroundColor = 0` and `dropShadow = false`.
+- **Full Card & Player Names:** Removed truncation on booster pack sky reveals, tabletop flank scoreboards, overhead Jumbotron screens/holograms, and added a full-name active cards status pill above the duel action bar.
+- **Ghost Shadow Fix:** Disabled floating midair drop shadows on 3D world-space text (`DuelTableWorldRenderer`, `ArenaJumbotronRenderer`, `DuelExitShowRenderer`) caused by `scaleZ = 1.0f`.
+- **Upgraded Booster Pack Reveal Animation:**
+  - Swirling 8-cube golden/magenta launch trail.
+  - Pulsing inner supernova core with 3 tilted shrinking vortex rings.
+  - Vertical golden sky light pillar + triple tilted shockwave rings + 56 bursting 3D prism shards on detonation.
+  - Per-card anticipation flash beam, snappy `540°` flip with forward lunge & `1.30x` overshoot bounce, double shockwaves + 16 starburst shards, and tall sky pillar + spinning crown halo for 4★+ / Foil pulls.
+- **Unobstructed Dual-Card Visibility:** Widened diagonal table card lanes to `±1.04` angled `±18°` (`0.98x`) so both players clearly see both double-sided cards and each other.
+- **Responsive Duel Action Bar:** Unified all 5 duel buttons (`PLACE CARD`, `STRIKE`, `GUARD`, `ULTIMATE!`, `Forfeit`) across the bar with synced click hitboxes.
+
+## [v8.2.0] — 2026-12-21
+### Added & Changed
+- **Enlarged Grand Duel Field Table (`5.20 × 6.00`):** Expanded deck, 3 larger glowing card slots per side, taller corner energy pylons + `3.6m` light beams, wider center divider, bigger flank scoreboards, and standing pads at `dz = ±2.45`.
+- **Double-Sided 3D Duel Cards:** Added `CardRenderUtil.renderCardDoubleSided3D(...)` displaying full crisp front artwork on both `+Z` and `-Z` faces in left/right diagonal lanes so both duelists can read their own card and their opponent's.
+- **Single Center Stadium Table Linked to Jumbotron:** Updated `DuelStadiumKitItem` (`25W × 14H × 21D`) to place one centerpiece Duel Arena Table strictly linked (`linkedTablePos` NBT) to all 3 overhead camera screens and holograms below them; skipped duplicate standalone table holograms when linked.
+- **Centered NPC Rival Avatar:** Removed hardcoded Z-offset in `renderNpcRivalAvatar` so the rival centers cleanly on both the enlarged table pad and `CAM 3`.
+
+## [v8.1.1] — 2026-12-21
+### Fixed
+- **Tiny-Player Eye Height & Hitbox:** Added synced client + server `EntityEvent.Size` handlers scaling active duelists to `0.22 × 0.36` with **`0.30m` eye height** so 1st-person view matches their shrunken tabletop size; restores `1.62m` cleanly on exit.
+- **Full 3rd-Person Win/Lose Aura Lock:** Kept players in `THIRD_PERSON_BACK` for the entire shoot-out grow-back animation and full 15-second `WINNER` gold / `LOSER` red aura (`16.15s` total).
+- **Top HUD Overlap Fix:** Moved the duel action log onto its own slim pill directly below the LP/KO bar so `0 KO` never collides with log text.
+
+## [v8.1.0] — 2026-12-21
+### Added & Fixed
+- **Shoot-Out Grow-Back Exit Animation (`1.15s`):** Duelists blast out of the Duel Table in a parabolic arc with rocket launch sound, shockwave rings, and comet particles, growing smoothly from `0.18x → 1.15x → 1.0x` back to their original position (`S2CDuelExitShowPacket`, `DuelExitShowRenderer`).
+- **15-Second `WINNER` / `LOSER` World Auras & Overhead Signs:** Winners get a crazy bright gold double-ring aura, golden pillar, 10 star wisps, totem/end-rod sparks, and `★ WINNER! ★` overhead sign; losers get a crimson red aura, rising ember wisps, smoke, and `✖ LOSER ✖` sign.
+- **Jumbotron Text Z-Fighting Fix:** Switched world-space text to `backgroundColor = 0` with `scaleZ = 1.0f` and separate solid dark backing plaques so Jumbotron letters never slice diagonally or pop in/out.
+
+## [v8.0.1] — 2026-12-21
+### Fixed
+- **No Falling Through Duel Field:** Enabled `setNoGravity(true)`, zeroed velocity, and tightly pinned duelists to their table pads both server-side and client-side; restored gravity cleanly on exit.
+- **Cleared Center Block Clipping:** Raised rendered Duel Field deck surface and standing pads from `y + 0.72` to `y + 0.80` to cleanly cover the green `DuelArenaBlock`.
+- **Auto 1st-Person Entry:** Kept intro lift & shrink in 3rd-person, then automatically switched to `FIRST_PERSON` once seated on the field (without fighting subsequent `F5` toggles).
+
+## [v8.0.0] — 2026-12-21
+### Added
+- **Placeable Grand Duel Arena Stadium Kit (`duel_stadium_kit`):** Right-click ground to construct the full stadium from 10 brand-new custom FatGoats stadium blocks (`arena_floor_tile`, `arena_carpet`, `arena_wall_panel`, `arena_pillar`, `arena_light_strip`, `arena_bleacher`, `arena_rail_glass`, `arena_trim_gold`, `arena_jumbotron_frame`, `arena_jumbotron_core`).
+- **3 Giant Overhead Live Camera Screens + Holograms Below (`ArenaJumbotronRenderer`, `ArenaJumbotronBlockEntity`):**
+  - Left (`CAM 1`): Live 3D Player A avatar using real Minecraft skin, `LP`, `KO`, `GUARD`, turn glow border.
+  - Middle (`CAM 2`): Live 3D Cards at Play action feed with synchronized battle animations.
+  - Right (`CAM 3`): Live 3D Player B skin avatar or animated NPC Goat Duelist.
+  - Projected live scoreboard & full card stat holograms descending directly beneath all 3 screens, plus animated standby broadcast when idle.
+- Generated pixel-art textures, blockstates, models, item models, loot tables, and `en_us.json` entries for all stadium blocks & kit item.
+
+## [v7.1.0] — 2026-12-21
+### Added
+- **Recreated 3D Elemental Relic Staff (`RelicStaffRenderer`):**
+  - First-person player arm gripping a sculpted obsidian-and-brass 3D staff with crescent-claw crown cradling the **live equipped 3D card** (with Foil shimmer & PSA slab/wear), orbiting elemental energy rings, glowing runes, and rising wisps.
+  - Third-person held 3D staff + full-body swirling elemental power aura + ambient particles visible to all players (scales automatically if shrunk on a duel table).
+  - Upgraded 32×32 pixel-art `relic_staff.png` icon.
+- **NPC Battles Upgraded to Live Shrunk-Down Tabletop Duels:** Right-click lobby now offers **Rookie**, **Champion**, and **Mythic** AI tiers launching the exact same 3D shrink intro, tabletop arena, animated 3D NPC Goat Duelist, hovering cards, battle VFX, scoreboard, holograms, and rewards as live PvP.
+
+## [v7.0.0] — 2026-12-21
+### Added
+- **Live Shrunk-Down Tabletop PvP Duels Overhaul:**
+  - Right-click Duel Arena opens `DuelLobbyScreen` listing players within a **10-block radius** plus **NPC Battle**.
+  - Challenged players receive `DuelChallengeScreen` popup with **20s countdown**, **Fight!**, and **Flee** (`S2CDuelChallengePacket`, `C2SDuelLobbyPacket`).
+  - Accepted duels lift both players in swirling magic, shrink them down to **`0.18x` tiny size** via pure Forge `RenderPlayerEvent.Pre/Post`, and seat them on opposite sides of the 3D Duel Field Table (`PvPDuelManager`, `DuelTableWorldRenderer`, `S2CTableDuelPacket`).
+  - Includes 3 glowing card slots per side, hovering 3D cards, **Strike / Guard / Ultimate laser / KO burst** animations, tabletop flank scoreboards, and giant overhead spectator holograms.
+  - Open-view transparent `PvPDuelScreen` with compact top scoreboard bar, `PLACE CARD` deck drawer, action bar, and click-drag sky look.
+
+## [v6.2.0] — 2026-12-21
+### Fixed
+- **Card Cracker Thor's Hammer Grip:** Attached Thor's Hammer (`renderHeldThorsHammer`) directly to the player's live right-hand grip, placed the slab at `1.65m` arm's reach, lifted the player to `baseY + 1.15m`, and swung the player's arm on impact.
+
+## [v6.1.0] — 2026-12-21
+### Added
+- **Card Cracker (De-Slaber) Cinematic:** Full 3rd-person animation sending the graded slab into the sky, striking it with Thor's Hammer + lightning bolts, shattering the acrylic slab into flying shards, and returning the raw card to inventory (`S2CCrackerShowPacket`, `CrackerShowManager`, `CrackerSkyRenderer`).
+
+## [v6.0.0] — 2026-12-21
+### Added
+- **Elemental Relic Staff (`RelicStaffItem`):** Moved passive card powers exclusively off raw held cards onto the socketed staff.
+- **New Tools & Stations:** `Card Cracker (De-Slaber)`, `Card Protector Sleeve` (min PSA 5 protection + visual overlay), `Binder Bomb (Card Duplicator)`, `Trade Contract Scroll` (`TradeManager`, `TradeScreen`), `Hall of Fame` trophy case with 32-block beacon, `TCG Vending Stand`, `Card Fusion Anvil`, `Pack Gacha Machine` (`SpecialTcgBlocks`, `StationScreen`), live PvP duels foundation, and `MeteorDropManager`.
+
+## [v5.1.0] — 2026-12-21
+### Added & Fixed
+- **Booster Pack Text Readability:** Added high-contrast dark backing pills, larger scale, and wider card spacing.
+- **Removed Astral Goat Whistle:** Completely removed code and assets.
+- **Interactive Tool Picker (`CardToolPickerScreen`):** Lets players pick which inventory card to apply `Card Minting Cream` or `Holographic Foil Spray` to (`C2SUseCardToolPacket`).
+
+## [v5.0.0] — 2026-12-21
+### Added
+- **Admin Command Tome (`AdminBookItem`, `AdminBookScreen`):** Ops-only creative item (`hasPermissions(2)` server gate) synced via `FatGoatsConfig` SavedData, `S2CSyncAdminConfigPacket`, and `C2SAdminActionPacket`.
+- **Upgraded Displays:** Enhanced all 7 display blocks with `spinMode`, `bobbing`, `auraColor`, `showLabel`, and upgraded brass/pillar/beam geometry.
+- **10 New Fun & Flashy Items (`SpecialTcgItems`):** `God Pack`, `Chaos Pack`, `Golden Slab`, `Card Minting Cream`, `Holographic Foil Spray`, `Goat Shard Pouch`, `Merchant Summon Bell`, `Lucky Collector Magnet`, `TCG Confetti Cannon`, and more.
+
+## [v4.5.1] — 2026-12-21
+### Fixed
+- **Held Card & Hand Alignment:** Fine-tuned `HeldCardHandRenderer` card `(0.62, -0.21, -1.25)` and arm grip `(0.14, 0.02, -0.02)` so the player's hand grips the very corner naturally.
+
+## [v4.5.0] — 2026-12-21
+### Added
+- **Suit-Wearing Fairy Grading Sky Showcase (`S2CGradingShowPacket`, `GradingShowManager`, `GradingSkyRenderer`):** Full PSA `1–10` grading range happening in the sky visible to all players, complete with inspecting suit-wearing fairy, sliding acrylic slab, spinning reveal, and return to inventory.
+- **Authentic Card Wear & Folded Corners:** Added `wear_light.png`, `wear_medium.png`, and `wear_heavy.png` plus yellowing, creases, stains, and 3D popped folded corners for lower grades (`1–8`).
+
+## [v4.4.0] — 2026-12-21
+### Added
+- **Sky Booster Pack Explosion Showcase (`S2CBoosterShowPacket`, `BoosterShowManager`, `BoosterSkyRenderer`):** Replaced boxy pack GUI with a floating sky pack launch, explosion flash, radial shards, and card flips visible to all nearby players.
+
+## [v4.3.0] — 2026-12-21
+### Fixed
+- **Bright GUI 3D Card Lighting:** Added `beginBrightGuiCard()` / `endBrightGuiCard()` and softened foil overlay alpha (`78 → 44`) so cards stay vibrant in menus.
+- **Responsive Zero-Overlap Menus & Modal Layering:** Fixed `BinderScreen` and `CardUnlockScreen` layouts and flushed batch before warning modals.
+- **Zoomed-Out First-Person Held Card (`HeldCardHandRenderer`):** Full card visible above the hotbar with the player's arm gripping the outer corner.
+
+## [v4.2.0] — 2026-12-21
+### Added
+- **Overhauled Collection Binder (`BinderScreen`):** Collector Rank, segmented rarity progress bar, icon tabs, 3D preview rail, trophy track, hero forge cards, and quest board.
+- **Reset All Collection Button:** Crimson button with 2-second armed confirmation modal wiping collection and inventory cards/crowns (`C2SBinderActionPacket.RESET_COLLECTION`).
+- **New Card Unlock Menu (`CardUnlockScreen`):** Celebratory unlock presentation screen.
+
+## [v4.1.0] — 2026-12-20
+### Added
+- **Quest Completion Magical Unlock Animation (`QuestUnlockAnimator`):** Switches player into 3rd-person, floats upward, pulls card from a thin-air portal rift, orbits 3 times around the player, drops into 1st-person hand, and absorbs into inventory.
+
+## [v4.0.0] — 2026-12-20
+### Added
+- **Initial Full Minecraft Java `1.20.1` Forge Port & Overhaul (`48` Cards):** Complete Forge `47.3.0` remake featuring all 48 FatGoats TCG cards, 3D beveled card rendering, foil sheen, PSA grading slabs, 7 museum-grade display blocks, soulbound collector binder, booster packs, quests, NPC duel arena, Wandering Card Merchant, and Astral Goat companion.

@@ -1,0 +1,92 @@
+package com.fatgoats.tcg.block;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+public final class StadiumBlocks {
+
+    /** Crystal-clear reinforced stadium spectator balcony glass. */
+    public static class ArenaGlassBlock extends AbstractGlassBlock {
+        public ArenaGlassBlock(Properties props) {
+            super(props);
+        }
+    }
+
+    /**
+     * Central Jumbotron Camera Controller block seated in the stadium's overhead gantry.
+     * Right-click to cycle the 3 giant screens between AUTO and Duel Tables #1..#4!
+     */
+    public static class ArenaJumbotronCoreBlock extends Block implements EntityBlock {
+        public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+        public ArenaJumbotronCoreBlock(Properties props) {
+            super(props);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Nullable
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        }
+
+        @Override
+        public BlockState rotate(BlockState state, Rotation rot) {
+            return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
+        }
+
+        @Override
+        public BlockState mirror(BlockState state, Mirror mirror) {
+            return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        }
+
+        @Override
+        public RenderShape getRenderShape(BlockState state) {
+            return RenderShape.MODEL;
+        }
+
+        @Nullable
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new ArenaJumbotronBlockEntity(pos, state);
+        }
+
+        @Override
+        public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArenaJumbotronBlockEntity be) {
+                BlockPos link = be.getLinkedTablePos();
+                level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.get(), SoundSource.BLOCKS, 0.7f, 1.3f);
+                if (link != null) {
+                    player.displayClientMessage(Component.literal("✦ Jumbotron locked to Center Duel Table (" + link.getX() + ", " + link.getY() + ", " + link.getZ() + ")").withStyle(ChatFormatting.AQUA), true);
+                } else {
+                    player.displayClientMessage(Component.literal("✦ Jumbotron auto-monitoring nearest Duel Table.").withStyle(ChatFormatting.AQUA), true);
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+    }
+
+    private StadiumBlocks() {}
+}

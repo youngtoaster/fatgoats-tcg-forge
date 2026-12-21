@@ -1,0 +1,42 @@
+package com.fatgoats.tcg.client.render;
+
+import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.data.CardHelper;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+
+public class CardItemRenderer extends BlockEntityWithoutLevelRenderer {
+    public static final CardItemRenderer INSTANCE = new CardItemRenderer();
+
+    public CardItemRenderer() {
+        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+    }
+
+    @Override
+    public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack pose, MultiBufferSource buffers, int packedLight, int packedOverlay) {
+        CardDefinition def = CardHelper.getDef(stack);
+        if (def == null) return;
+
+        boolean flipped = CardHelper.isFlipped(stack);
+        boolean foil = CardHelper.isFoil(stack);
+        int grade = CardHelper.getGrade(stack);
+        int sleeve = CardHelper.getSleeve(stack);
+        float timeSec = (System.currentTimeMillis() % 100000L) / 1000.0f;
+
+        pose.pushPose();
+        // builtin/entity starts centered at (0,0,0) in Minecraft item coords; shift to center (0.5, 0.5, 0.5)
+        pose.translate(0.5f, 0.5f, 0.5f);
+
+        int light = (ctx == ItemDisplayContext.GUI) ? CardRenderUtil.FULL_BRIGHT : packedLight;
+        float scale = (ctx == ItemDisplayContext.GUI) ? (grade > 0 ? 0.80f : 0.94f) : 0.92f;
+        pose.scale(scale, scale, scale);
+
+        CardRenderUtil.renderCard3D(pose, buffers, def, flipped, foil, grade, light, packedOverlay, timeSec);
+        if (sleeve > 0 && grade == 0) CardRenderUtil.renderSleeveOverlay(pose, buffers, sleeve, light);
+        pose.popPose();
+    }
+}

@@ -1,0 +1,154 @@
+package com.fatgoats.tcg.data;
+
+import com.fatgoats.tcg.item.TradingCardItem;
+import com.fatgoats.tcg.registry.ModItems;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class CardHelper {
+    public static final String TAG_FLIPPED = "Flipped";
+    public static final String TAG_FOIL = "Foil";
+    public static final String TAG_GRADE = "Grade"; // 0 = ungraded, 1..10 = graded slab
+    public static final String TAG_SLEEVE = "Sleeve"; // 0 = none, 1=Clear, 2=Gold, 3=Crimson, 4=Galaxy
+
+    public static int getSleeve(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? 0 : Math.max(0, Math.min(4, tag.getInt(TAG_SLEEVE)));
+    }
+
+    public static void setSleeve(ItemStack stack, int sleeve) {
+        if (sleeve > 0) stack.getOrCreateTag().putInt(TAG_SLEEVE, Math.min(4, sleeve));
+        else if (stack.hasTag()) stack.getTag().remove(TAG_SLEEVE);
+    }
+
+    public static String sleeveName(int sleeve) {
+        return switch (sleeve) {
+            case 1 -> "Clear Sleeve";
+            case 2 -> "Gold Sleeve";
+            case 3 -> "Crimson Sleeve";
+            case 4 -> "Galaxy Sleeve";
+            default -> "";
+        };
+    }
+
+    public static int sleeveColor(int sleeve) {
+        return switch (sleeve) {
+            case 1 -> 0xB8ECFF;
+            case 2 -> 0xFFD966;
+            case 3 -> 0xFF5C6A;
+            case 4 -> 0xD28CFF;
+            default -> 0xFFFFFF;
+        };
+    }
+
+    public static String gradeLabel(int grade) {
+        return switch (grade) {
+            case 10 -> "GEM MT 10";
+            case 9 -> "MINT 9";
+            case 8 -> "NM-MT 8";
+            case 7 -> "NM 7";
+            case 6 -> "EX-MT 6";
+            case 5 -> "EX 5";
+            case 4 -> "VG-EX 4";
+            case 3 -> "VG 3";
+            case 2 -> "GOOD 2";
+            case 1 -> "POOR 1";
+            default -> "";
+        };
+    }
+
+    public static int gradeColor(int grade) {
+        return switch (grade) {
+            case 10 -> 0xFFD966; // radiant gold
+            case 9 -> 0x7CE08A;  // emerald
+            case 8 -> 0x62D6F5;  // aqua
+            case 7 -> 0xC8D2E8;  // silver
+            case 6 -> 0xE8C87A;  // soft brass
+            case 5 -> 0xE0A860;  // amber
+            case 4 -> 0xD98B52;  // copper
+            case 3 -> 0xD96D52;  // rust
+            case 2 -> 0xC95252;  // damaged crimson
+            case 1 -> 0x9E4242;  // trashed maroon
+            default -> 0xD99B66;
+        };
+    }
+
+    public static String conditionName(int grade) {
+        return switch (grade) {
+            case 10 -> "Flawless";
+            case 9 -> "Mint";
+            case 8 -> "Tiny Nick";
+            case 7 -> "Minor Edge Wear";
+            case 6 -> "Scuffed";
+            case 5 -> "Light Crease";
+            case 4 -> "Worn & Folded";
+            case 3 -> "Heavily Creased";
+            case 2 -> "Stained & Bent";
+            case 1 -> "Completely Beat Up";
+            default -> "Raw";
+        };
+    }
+
+    public static boolean isCard(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() instanceof TradingCardItem;
+    }
+
+    public static CardDefinition getDef(ItemStack stack) {
+        if (stack.getItem() instanceof TradingCardItem cardItem) {
+            return cardItem.getCardDef();
+        }
+        return null;
+    }
+
+    public static boolean isFlipped(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.getBoolean(TAG_FLIPPED);
+    }
+
+    public static void setFlipped(ItemStack stack, boolean flipped) {
+        stack.getOrCreateTag().putBoolean(TAG_FLIPPED, flipped);
+    }
+
+    public static boolean isFoil(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.getBoolean(TAG_FOIL);
+    }
+
+    public static void setFoil(ItemStack stack, boolean foil) {
+        if (foil) {
+            stack.getOrCreateTag().putBoolean(TAG_FOIL, true);
+        } else if (stack.hasTag()) {
+            stack.getTag().remove(TAG_FOIL);
+        }
+    }
+
+    public static int getGrade(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? 0 : Math.max(0, Math.min(10, tag.getInt(TAG_GRADE)));
+    }
+
+    public static void setGrade(ItemStack stack, int grade) {
+        if (grade > 0) {
+            stack.getOrCreateTag().putInt(TAG_GRADE, Math.min(10, grade));
+        } else if (stack.hasTag()) {
+            stack.getTag().remove(TAG_GRADE);
+        }
+    }
+
+    public static ItemStack createStack(String cardId, int count, boolean foil, int grade) {
+        RegistryObject<Item> ro = ModItems.CARDS.get(cardId);
+        if (ro == null) return ItemStack.EMPTY;
+        ItemStack stack = new ItemStack(ro.get(), count);
+        if (foil) setFoil(stack, true);
+        if (grade > 0) setGrade(stack, grade);
+        return stack;
+    }
+
+    public static ItemStack createStack(CardDefinition def, boolean foil, int grade) {
+        return createStack(def.id(), 1, foil, grade);
+    }
+
+    private CardHelper() {}
+}

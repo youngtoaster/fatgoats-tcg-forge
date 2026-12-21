@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "fatgoats:block/arena_rail_glass"
+  },
+  "render_type": "minecraft:translucent"
+}

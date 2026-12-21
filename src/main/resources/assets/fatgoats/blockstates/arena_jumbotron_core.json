@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fatgoats:block/arena_jumbotron_core"
+    },
+    "facing=east": {
+      "model": "fatgoats:block/arena_jumbotron_core",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fatgoats:block/arena_jumbotron_core",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fatgoats:block/arena_jumbotron_core",
+      "y": 270
+    }
+  }
+}

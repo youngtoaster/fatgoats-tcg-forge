@@ -1,0 +1,168 @@
+package com.fatgoats.tcg.network;
+
+import com.fatgoats.tcg.capability.CapabilityEvents;
+import com.fatgoats.tcg.capability.PlayerCardDataProvider;
+import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.data.CardHelper;
+import com.fatgoats.tcg.data.CardRarity;
+import com.fatgoats.tcg.data.ModCards;
+import com.fatgoats.tcg.registry.ModItems;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.function.Supplier;
+
+/**
+ * Handles #9 Card Fusion Anvil (fuse 2 same-rarity cards -> higher rarity or Secret Foil!),
+ * #10 Pack Gacha Machine (60 Shards spin!), and #8 Vending Stand buy/sell actions!
+ */
+public record C2SStationActionPacket(int action, int arg1, int arg2) {
+    public static final int FUSE_CARDS = 0;
+    public static final int GACHA_SPIN = 1;
+    public static final int VENDING_BUY_PACK = 2;
+    public static final int VENDING_BUY_GOD = 3;
+    public static final int VENDING_SELL_CARD = 4;
+
+    private static final Random RNG = new Random();
+
+    public static void encode(C2SStationActionPacket p, FriendlyByteBuf buf) {
+        buf.writeVarInt(p.action);
+        buf.writeVarInt(p.arg1);
+        buf.writeVarInt(p.arg2);
+    }
+
+    public static C2SStationActionPacket decode(FriendlyByteBuf buf) {
+        return new C2SStationActionPacket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+    }
+
+    public static void handle(C2SStationActionPacket pkt, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer sp = ctx.get().getSender();
+            if (sp == null || !(sp.level() instanceof ServerLevel sl)) return;
+
+            switch (pkt.action) {
+                case FUSE_CARDS -> handleFusion(sp, sl, pkt.arg1, pkt.arg2);
+                case GACHA_SPIN -> handleGacha(sp, sl);
+                case VENDING_BUY_PACK -> buyWithShards(sp, 75, new ItemStack(ModItems.BOOSTER_PACK.get(), 1));
+                case VENDING_BUY_GOD -> buyWithShards(sp, 400, new ItemStack(ModItems.GOD_PACK.get(), 1));
+                case VENDING_SELL_CARD -> sellFirstCard(sp);
+            }
+        });
+        ctx.get().setPacketHandled(true);
+    }
+
+    private static void handleFusion(ServerPlayer sp, ServerLevel sl, int slotA, int slotB) {
+        if (slotA < 0 || slotB < 0 || slotA == slotB) return;
+        int sz = sp.getInventory().getContainerSize();
+        if (slotA >= sz || slotB >= sz) return;
+        ItemStack a = sp.getInventory().getItem(slotA);
+        ItemStack b = sp.getInventory().getItem(slotB);
+        if (!CardHelper.isCard(a) || !CardHelper.isCard(b)) return;
+        CardDefinition da = CardHelper.getDef(a);
+        CardDefinition db = CardHelper.getDef(b);
+        if (da == null || db == null || da.rarity() != db.rarity()) {
+            sp.displayClientMessage(Component.literal("Both cards must be the SAME rarity to fuse!").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        CardRarity[] all = CardRarity.values();
+        int nextOrd = Math.min(all.length - 1, da.rarity().ordinal() + 1);
+        CardRarity targetRarity = all[nextOrd];
+        boolean makeFoil = (da.rarity() == CardRarity.SECRET_RARE) || CardHelper.isFoil(a) || CardHelper.isFoil(b) || RNG.nextDouble() < 0.35;
+
+        List<CardDefinition> pool = new ArrayList<>();
+        for (CardDefinition d : ModCards.ALL) if (d.rarity() == targetRarity) pool.add(d);
+        if (pool.isEmpty()) return;
+        CardDefinition out = pool.get(RNG.nextInt(pool.size()));
+
+        a.shrink(1);
+        b.shrink(1);
+        ItemStack reward = CardHelper.createStack(out, makeFoil, 0);
+        if (!sp.getInventory().add(reward)) sp.drop(reward, false);
+        sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
+            d.unlock(out.id());
+            if (makeFoil) d.setFoil(out.id());
+        });
+        CapabilityEvents.sync(sp);
+
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(sl);
+        if (bolt != null) { bolt.moveTo(sp.getX(), sp.getY() + 1.5, sp.getZ()); bolt.setVisualOnly(true); sl.addFreshEntity(bolt); }
+        sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, sp.getX(), sp.getY() + 1.2, sp.getZ(), 42, 0.5, 0.6, 0.5, 0.25);
+        sl.playSound(null, sp.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.9f, 1.25f);
+        sp.displayClientMessage(Component.literal("✦ FUSED INTO " + (makeFoil ? "FOIL " : "") + out.name() + " (" + out.rarity().label + ")!")
+                .withStyle(s -> s.withColor(out.rarity().rgb)), true);
+    }
+
+    private static void handleGacha(ServerPlayer sp, ServerLevel sl) {
+        int cost = 60;
+        boolean[] paid = {false};
+        sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
+            if (d.getShards() >= cost) { d.addShards(-cost); paid[0] = true; }
+        });
+        if (!paid[0]) {
+            sp.displayClientMessage(Component.literal("Need 60 Goat Shards to spin the Gacha Machine!").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        double r = RNG.nextDouble();
+        ItemStack prize;
+        if (r < 0.05) prize = new ItemStack(ModItems.GOD_PACK.get(), 1);
+        else if (r < 0.14) prize = new ItemStack(ModItems.CARD_DUPLICATOR.get(), 1);
+        else if (r < 0.26) prize = new ItemStack(ModItems.GOLDEN_SLAB.get(), 1);
+        else if (r < 0.38) prize = new ItemStack(ModItems.CHAOS_PACK.get(), 1);
+        else if (r < 0.50) prize = new ItemStack(ModItems.FOIL_SPRAY.get(), 1);
+        else if (r < 0.62) prize = new ItemStack(ModItems.CARD_CRACKER.get(), 1);
+        else if (r < 0.74) prize = new ItemStack(ModItems.CARD_SLEEVE.get(), 1);
+        else if (r < 0.87) prize = new ItemStack(ModItems.CARD_RESTORER.get(), 1);
+        else prize = new ItemStack(ModItems.BOOSTER_PACK.get(), 1);
+
+        if (!sp.getInventory().add(prize)) sp.drop(prize, false);
+        CapabilityEvents.sync(sp);
+        sl.sendParticles(ParticleTypes.FIREWORK, sp.getX(), sp.getY() + 1.4, sp.getZ(), 28, 0.45, 0.45, 0.45, 0.18);
+        sl.playSound(null, sp.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.9f, 1.35f);
+        sp.displayClientMessage(Component.literal("✦ GACHA PRIZE: " + prize.getHoverName().getString() + "!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+    }
+
+    private static void buyWithShards(ServerPlayer sp, int cost, ItemStack out) {
+        boolean[] paid = {false};
+        sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
+            if (d.getShards() >= cost) { d.addShards(-cost); paid[0] = true; }
+        });
+        if (!paid[0]) {
+            sp.displayClientMessage(Component.literal("Need " + cost + " Goat Shards!").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (!sp.getInventory().add(out)) sp.drop(out, false);
+        CapabilityEvents.sync(sp);
+        sp.level().playSound(null, sp.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.9f, 1.25f);
+        sp.displayClientMessage(Component.literal("✦ Purchased " + out.getHoverName().getString() + "!").withStyle(ChatFormatting.GREEN), true);
+    }
+
+    private static void sellFirstCard(ServerPlayer sp) {
+        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
+            ItemStack s = sp.getInventory().getItem(i);
+            if (!CardHelper.isCard(s)) continue;
+            CardDefinition def = CardHelper.getDef(s);
+            if (def == null) continue;
+            int value = def.rarity().salvageShards * (CardHelper.isFoil(s) ? 2 : 1);
+            s.shrink(1);
+            sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> d.addShards(value));
+            CapabilityEvents.sync(sp);
+            sp.level().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.35f);
+            sp.displayClientMessage(Component.literal("✦ Sold " + def.name() + " for +" + value + " Goat Shards!").withStyle(ChatFormatting.AQUA), true);
+            return;
+        }
+        sp.displayClientMessage(Component.literal("No card in inventory to sell.").withStyle(ChatFormatting.RED), true);
+    }
+}

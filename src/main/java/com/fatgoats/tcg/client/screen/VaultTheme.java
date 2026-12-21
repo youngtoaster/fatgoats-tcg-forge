@@ -1,0 +1,366 @@
+package com.fatgoats.tcg.client.screen;
+
+import com.fatgoats.tcg.client.render.CardRenderUtil;
+import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.data.CardHelper;
+import com.fatgoats.tcg.data.CardRarity;
+import com.fatgoats.tcg.data.ModCards;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+
+import java.util.Set;
+
+public final class VaultTheme {
+    public static final int BG_DIM = 0xD805060A;
+    public static final int PANEL_BG = 0xF50E1019;
+    public static final int PANEL_HEADER = 0xFF141827;
+    public static final int PANEL_INNER = 0xF2151927;
+    public static final int PANEL_ELEVATED = 0xFF1B2032;
+    public static final int GOLD = 0xFFD9A441;
+    public static final int GOLD_BRIGHT = 0xFFF7D782;
+    public static final int GOLD_DIM = 0xFF5D4822;
+    public static final int TEXT_WHITE = 0xFFF8F4EA;
+    public static final int TEXT_MUTED = 0xFF9EA6BA;
+    public static final int TEXT_DIM = 0xFF666E84;
+    public static final int TEXT_GREEN = 0xFF7CE08A;
+    public static final int TEXT_RED = 0xFFFF6B6B;
+    public static final int RED_BG = 0xFF2B1217;
+    public static final int RED_BG_HOVER = 0xFF421820;
+    public static final int RED_BORDER = 0xFFE05252;
+    public static final int TEXT_AQUA = 0xFF62D6F5;
+    public static final int FOIL_PINK = 0xFFF08CE8;
+
+    /** Animated subtle golden & aqua dust motes across the modal backdrop. */
+    public static void drawBackdrop(GuiGraphics g, int width, int height) {
+        g.fillGradient(0, 0, width, height, 0xDF060810, 0xEE0B0E1A);
+        long ms = System.currentTimeMillis();
+        // Soft top-center ambient glow
+        int gx = width / 2;
+        g.fillGradient(gx - 180, 0, gx + 180, height / 2, 0x18F5D07A, 0x00000000);
+        for (int i = 0; i < 28; i++) {
+            float seed = i * 97.31f;
+            float x = ((seed * 13.7f + (ms * (0.007f + (i % 4) * 0.0025f))) % width);
+            float y = ((seed * 7.1f - (ms * (0.010f + (i % 3) * 0.0035f))) % height + height) % height;
+            int alpha = (int) (30 + 48 * Math.sin(ms * 0.0022 + i));
+            int rgb = (i % 4 == 0) ? 0x62D6F5 : (i % 5 == 0 ? 0xF08CE8 : 0xF5D07A);
+            int col = (alpha << 24) | rgb;
+            int sz = (i % 6 == 0) ? 2 : 1;
+            g.fill((int) x, (int) y, (int) x + sz, (int) y + sz, col);
+        }
+    }
+
+    /** Multi-layered gilded obsidian vault panel with crisp corner filigree. */
+    public static void drawPanel(GuiGraphics g, int x, int y, int w, int h, int accentRgb) {
+        int border = 0xFF000000 | accentRgb;
+        g.fill(x + 4, y + 4, x + w + 5, y + h + 5, 0x77000000);
+        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, (0x28000000 | (accentRgb & 0xFFFFFF)));
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, border);
+        g.fill(x, y, x + w, y + h, PANEL_BG);
+        g.fill(x + 1, y + 1, x + w - 1, y + 2, 0x35FFFFFF);
+        g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 0x44000000);
+        // Corner brass L-brackets
+        int c = GOLD_BRIGHT;
+        g.fill(x - 2, y - 2, x + 8, y, c);
+        g.fill(x - 2, y - 2, x, y + 8, c);
+        g.fill(x + w - 8, y - 2, x + w + 2, y, c);
+        g.fill(x + w, y - 2, x + w + 2, y + 8, c);
+        g.fill(x - 2, y + h, x + 8, y + h + 2, c);
+        g.fill(x - 2, y + h - 8, x, y + h + 2, c);
+        g.fill(x + w - 8, y + h, x + w + 2, y + h + 2, c);
+        g.fill(x + w, y + h - 8, x + w + 2, y + h + 2, c);
+    }
+
+    public static void drawSubPanel(GuiGraphics g, int x, int y, int w, int h) {
+        drawSubPanel(g, x, y, w, h, GOLD_DIM);
+    }
+
+    public static void drawSubPanel(GuiGraphics g, int x, int y, int w, int h, int borderRgb) {
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, (0xFF000000 | (borderRgb & 0xFFFFFF)));
+        g.fill(x, y, x + w, y + h, PANEL_INNER);
+        g.fill(x, y, x + w, y + 1, 0x1AFFFFFF);
+    }
+
+    public static void drawPill(GuiGraphics g, Font font, int x, int y, String label, int rgb) {
+        int pw = font.width(label) + 8;
+        g.fill(x, y, x + pw, y + 11, (0x3A000000 | (rgb & 0xFFFFFF)));
+        g.fill(x, y, x + pw, y + 1, 0xBB000000 | (rgb & 0xFFFFFF));
+        g.fill(x, y + 10, x + pw, y + 11, 0xBB000000 | (rgb & 0xFFFFFF));
+        g.fill(x, y, x + 1, y + 11, 0x88000000 | (rgb & 0xFFFFFF));
+        g.fill(x + pw - 1, y, x + pw, y + 11, 0x88000000 | (rgb & 0xFFFFFF));
+        g.drawString(font, label, x + 4, y + 2, 0xFF000000 | (rgb & 0xFFFFFF), false);
+    }
+
+    public static int pillWidth(Font font, String label) {
+        return font.width(label) + 8;
+    }
+
+    public static void drawProgressBar(GuiGraphics g, int x, int y, int w, int h, float ratio, int color) {
+        ratio = Math.max(0f, Math.min(1f, ratio));
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, GOLD_DIM);
+        g.fill(x, y, x + w, y + h, 0xFF080A11);
+        int fillW = Math.round(w * ratio);
+        if (fillW > 0) {
+            g.fill(x, y, x + fillW, y + h, 0xFF000000 | (color & 0xFFFFFF));
+            g.fill(x, y, x + fillW, y + Math.max(1, h / 3), 0x50FFFFFF);
+            long ms = System.currentTimeMillis();
+            if (fillW > 18) {
+                int sx = x + (int) ((ms * 0.055) % fillW);
+                int sw = Math.min(12, x + fillW - sx);
+                if (sw > 0) g.fill(sx, y, sx + sw, y + h, 0x3AFFFFFF);
+            }
+        }
+    }
+
+    /** Segmented collection progress bar colored by unlocked cards of each rarity tier. */
+    public static void drawRarityProgressBar(GuiGraphics g, int x, int y, int w, int h, Set<String> unlockedIds) {
+        int total = Math.max(1, ModCards.ALL.size());
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, GOLD_DIM);
+        g.fill(x, y, x + w, y + h, 0xFF080A11);
+
+        int cursor = x;
+        CardRarity[] order = CardRarity.values();
+        for (CardRarity rarity : order) {
+            int count = 0;
+            for (CardDefinition def : ModCards.ALL) {
+                if (def.rarity() == rarity && unlockedIds.contains(def.id())) count++;
+            }
+            if (count <= 0) continue;
+            int segW = Math.max(2, Math.round((count / (float) total) * w));
+            if (cursor + segW > x + w) segW = (x + w) - cursor;
+            if (segW > 0) {
+                g.fill(cursor, y, cursor + segW, y + h, 0xFF000000 | rarity.rgb);
+                g.fill(cursor, y, cursor + segW, y + Math.max(1, h / 3), 0x55FFFFFF);
+                cursor += segW;
+            }
+        }
+        // Subtle animated sheen across filled portion
+        int filled = cursor - x;
+        if (filled > 24) {
+            int sx = x + (int) ((System.currentTimeMillis() * 0.06) % filled);
+            int sw = Math.min(16, cursor - sx);
+            if (sw > 0) g.fill(sx, y, sx + sw, y + h, 0x33FFFFFF);
+        }
+    }
+
+    /** Crisp collector rank title derived from total unlocked cards. */
+    public static String collectorRank(int unlocked, int total) {
+        if (unlocked >= total) return "Astral Legend";
+        float pct = unlocked / (float) Math.max(1, total);
+        if (pct >= 0.75f) return "Grandmaster";
+        if (pct >= 0.50f) return "High Curator";
+        if (pct >= 0.25f) return "Archivist";
+        if (pct >= 0.10f) return "Seeker";
+        return "Rookie";
+    }
+
+    public static int collectorRankColor(int unlocked, int total) {
+        if (unlocked >= total) return FOIL_PINK;
+        float pct = unlocked / (float) Math.max(1, total);
+        if (pct >= 0.75f) return 0xFFFF965E;
+        if (pct >= 0.50f) return GOLD_BRIGHT;
+        if (pct >= 0.25f) return 0xFFB378F0;
+        if (pct >= 0.10f) return TEXT_AQUA;
+        return TEXT_MUTED;
+    }
+
+    /** Draw compact crisp rarity stars (filled vs empty). */
+    public static void drawRarityStars(GuiGraphics g, int x, int y, int stars, int rgb) {
+        int sx = x;
+        for (int i = 0; i < stars; i++) {
+            // Crisp 5x5 diamond-star pixel icon
+            g.fill(sx + 2, y, sx + 3, y + 5, 0xFF000000 | (rgb & 0xFFFFFF));
+            g.fill(sx, y + 2, sx + 5, y + 3, 0xFF000000 | (rgb & 0xFFFFFF));
+            g.fill(sx + 1, y + 1, sx + 4, y + 4, 0xFF000000 | (rgb & 0xFFFFFF));
+            g.fill(sx + 2, y + 2, sx + 3, y + 3, 0xFFFFFFFF);
+            sx += 7;
+        }
+    }
+
+    /** Crisp geometric micro-icons (no emoji dependency). */
+    public static void drawIconVault(GuiGraphics g, int x, int y, int col) {
+        g.fill(x, y + 1, x + 8, y + 7, col);
+        g.fill(x + 1, y + 2, x + 7, y + 6, PANEL_BG);
+        g.fill(x + 2, y + 3, x + 4, y + 5, col);
+        g.fill(x + 5, y + 3, x + 6, y + 4, col);
+    }
+
+    public static void drawIconTrophy(GuiGraphics g, int x, int y, int col) {
+        g.fill(x + 1, y, x + 7, y + 4, col);
+        g.fill(x, y + 1, x + 8, y + 2, col);
+        g.fill(x + 3, y + 4, x + 5, y + 6, col);
+        g.fill(x + 2, y + 6, x + 6, y + 7, col);
+    }
+
+    public static void drawIconForge(GuiGraphics g, int x, int y, int col) {
+        g.fill(x + 1, y, x + 7, y + 3, col);
+        g.fill(x + 3, y + 3, x + 5, y + 6, col);
+        g.fill(x + 1, y + 5, x + 7, y + 7, col);
+    }
+
+    public static void drawIconQuest(GuiGraphics g, int x, int y, int col) {
+        g.fill(x + 1, y, x + 7, y + 7, col);
+        g.fill(x + 2, y + 1, x + 6, y + 6, PANEL_BG);
+        g.fill(x + 3, y + 2, x + 5, y + 3, col);
+        g.fill(x + 3, y + 4, x + 5, y + 5, col);
+    }
+
+    public static void drawIconWarning(GuiGraphics g, int x, int y, int col) {
+        // Crisp 11x10 warning triangle
+        g.fill(x + 5, y, x + 6, y + 1, col);
+        g.fill(x + 4, y + 1, x + 7, y + 3, col);
+        g.fill(x + 3, y + 3, x + 8, y + 5, col);
+        g.fill(x + 2, y + 5, x + 9, y + 7, col);
+        g.fill(x + 1, y + 7, x + 10, y + 9, col);
+        g.fill(x, y + 9, x + 11, y + 10, col);
+        // Dark exclamation mark
+        g.fill(x + 5, y + 3, x + 6, y + 6, 0xFF1A090C);
+        g.fill(x + 5, y + 7, x + 6, y + 8, 0xFF1A090C);
+    }
+
+    public static void drawIconTrash(GuiGraphics g, int x, int y, int col) {
+        g.fill(x + 2, y, x + 6, y + 1, col);
+        g.fill(x, y + 1, x + 8, y + 2, col);
+        g.fill(x + 1, y + 2, x + 7, y + 7, col);
+        g.fill(x + 2, y + 3, x + 3, y + 6, RED_BG);
+        g.fill(x + 5, y + 3, x + 6, y + 6, RED_BG);
+    }
+
+    public static void drawIconLock(GuiGraphics g, int x, int y, int col) {
+        g.fill(x + 2, y, x + 6, y + 1, col);
+        g.fill(x + 1, y + 1, x + 2, y + 4, col);
+        g.fill(x + 6, y + 1, x + 7, y + 4, col);
+        g.fill(x, y + 3, x + 8, y + 8, col);
+        g.fill(x + 3, y + 5, x + 5, y + 6, 0xFF111420);
+    }
+
+    public static void drawCardThumb(
+            GuiGraphics g, Font font, CardDefinition def,
+            int x, int y, int w, int h,
+            boolean unlocked, boolean foil, int storedCount, int grade, boolean hovered
+    ) {
+        drawCardThumb(g, font, def, x, y, w, h, unlocked, foil, storedCount, grade, hovered, false, false);
+    }
+
+    public static void drawCardThumb(
+            GuiGraphics g, Font font, CardDefinition def,
+            int x, int y, int w, int h,
+            boolean unlocked, boolean foil, int storedCount, int grade, boolean hovered, boolean inSquad
+    ) {
+        drawCardThumb(g, font, def, x, y, w, h, unlocked, foil, storedCount, grade, hovered, inSquad, false);
+    }
+
+    public static void drawCardThumb(
+            GuiGraphics g, Font font, CardDefinition def,
+            int x, int y, int w, int h,
+            boolean unlocked, boolean foil, int storedCount, int grade, boolean hovered, boolean inSquad, boolean selected
+    ) {
+        int drawY = hovered ? y - 2 : y;
+        int border = selected ? 0xFFFFFFFF : (hovered ? GOLD_BRIGHT : (inSquad ? 0xFF62D6F5 : (foil && unlocked ? FOIL_PINK : (unlocked ? (0xFF000000 | def.rarity().rgb) : 0xFF282D40))));
+
+        if (hovered) {
+            g.fill(x + 1, y + h, x + w + 1, y + h + 3, 0x55000000);
+        }
+        if (hovered || selected || (foil && unlocked) || inSquad) {
+            g.fill(x - 2, drawY - 2, x + w + 2, drawY + h + 2, (0x4D000000 | (border & 0xFFFFFF)));
+        }
+        g.fill(x - 1, drawY - 1, x + w + 1, drawY + h + 1, border);
+        if (unlocked) {
+            g.blit(def.frontTexture(), x, drawY, 0, 0, w, h, w, h);
+            if (foil) {
+                RenderSystem.enableBlend();
+                float u = ((System.currentTimeMillis() % 3600L) / 3600f);
+                g.setColor(1f, 1f, 1f, 0.25f);
+                g.blit(CardDefinition.FOIL_TEXTURE, x, drawY, (int) (u * 64), 0, w, h, 64, 64);
+                g.setColor(1f, 1f, 1f, 1f);
+                RenderSystem.disableBlend();
+            }
+        } else {
+            g.fill(x, drawY, x + w, drawY + h, 0xFF121521);
+            RenderSystem.enableBlend();
+            g.setColor(0.24f, 0.27f, 0.38f, 0.55f);
+            g.blit(CardDefinition.BACK_TEXTURE, x, drawY, 0, 0, w, h, w, h);
+            g.setColor(1f, 1f, 1f, 1f);
+            RenderSystem.disableBlend();
+            drawIconLock(g, x + w / 2 - 4, drawY + h / 2 - 4, 0xFF6B7490);
+        }
+
+        // Element micro-dot (bottom-right)
+        g.fill(x + w - 8, drawY + h - 8, x + w - 2, drawY + h - 2, 0xFF000000 | def.element().rgb);
+        g.fill(x + w - 7, drawY + h - 7, x + w - 3, drawY + h - 3, 0x55FFFFFF);
+
+        // Stored count pill
+        if (storedCount > 0) {
+            String badge = "x" + storedCount;
+            int bw = font.width(badge) + 5;
+            g.fill(x + w - bw - 1, drawY + 1, x + w - 1, drawY + 11, 0xE6090A10);
+            g.drawString(font, badge, x + w - bw + 2, drawY + 2, GOLD_BRIGHT, false);
+        }
+
+        // Foil badge
+        if (foil && unlocked) {
+            g.fill(x + 1, drawY + 1, x + 11, drawY + 11, 0xE02A1134);
+            g.drawString(font, "✦", x + 2, drawY + 2, FOIL_PINK, false);
+        }
+
+        // Squad badge
+        if (inSquad) {
+            int sy = (foil && unlocked) ? 12 : 1;
+            g.fill(x + 1, drawY + sy, x + 11, drawY + sy + 10, 0xE00A2334);
+            g.drawString(font, "♛", x + 2, drawY + sy + 1, TEXT_AQUA, false);
+        }
+
+        // Grade pill + persistent wear overlay for damaged cards (PSA 1-8)
+        if (grade > 0) {
+            net.minecraft.resources.ResourceLocation wear = CardRenderUtil.wearTextureForGrade(grade);
+            if (wear != null && unlocked) {
+                RenderSystem.enableBlend();
+                float wa = (grade <= 2) ? 0.92f : (grade <= 4 ? 0.78f : (grade <= 6 ? 0.62f : 0.45f));
+                g.setColor(1f, 1f, 1f, wa);
+                g.blit(wear, x, drawY, 0, 0, w, h, w, h);
+                g.setColor(1f, 1f, 1f, 1f);
+                RenderSystem.disableBlend();
+            }
+            String gl = "PSA " + grade;
+            int gw = font.width(gl) + 4;
+            g.fill(x + 1, drawY + h - 11, x + gw + 1, drawY + h - 1, 0xEE090A10);
+            g.drawString(font, gl, x + 3, drawY + h - 10, CardHelper.gradeColor(grade), false);
+        }
+    }
+
+    public static void drawStyledButton(GuiGraphics g, Font font, int x, int y, int w, int h, String label, boolean active, boolean hovered) {
+        int bg = active ? 0xFF332610 : (hovered ? 0xFF23283D : 0xFF141827);
+        int border = active ? GOLD_BRIGHT : (hovered ? GOLD : GOLD_DIM);
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, border);
+        g.fill(x, y, x + w, y + h, bg);
+        if (active || hovered) g.fill(x, y, x + w, y + 1, 0x44FFFFFF);
+        int color = active ? GOLD_BRIGHT : (hovered ? TEXT_WHITE : TEXT_MUTED);
+        g.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2, color);
+    }
+
+    public static void drawDangerButton(GuiGraphics g, Font font, int x, int y, int w, int h, String label, boolean enabled, boolean hovered) {
+        int bg = !enabled ? 0xFF1E1418 : (hovered ? RED_BG_HOVER : RED_BG);
+        int border = !enabled ? 0xFF5A2A30 : (hovered ? 0xFFFF8888 : RED_BORDER);
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, border);
+        g.fill(x, y, x + w, y + h, bg);
+        if (enabled && hovered) g.fill(x, y, x + w, y + 1, 0x44FFFFFF);
+        int color = !enabled ? 0xFF8A5D64 : (hovered ? 0xFFFFFFFF : TEXT_RED);
+        g.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2, color);
+    }
+
+    public static String truncate(Font font, String s, int maxW) {
+        if (s == null) return "";
+        if (font.width(s) <= maxW) return s;
+        String dots = "…";
+        int target = maxW - font.width(dots);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            String next = sb.toString() + s.charAt(i);
+            if (font.width(next) > target) break;
+            sb.append(s.charAt(i));
+        }
+        return sb + dots;
+    }
+
+    private VaultTheme() {}
+}

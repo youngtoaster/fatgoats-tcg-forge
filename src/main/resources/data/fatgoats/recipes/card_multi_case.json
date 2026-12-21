@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "GCG",
+    "OOO"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "fatgoats:card_display_stand"
+    },
+    "O": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "result": {
+    "item": "fatgoats:card_multi_case",
+    "count": 1
+  }
+}

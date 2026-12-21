@@ -1,0 +1,25 @@
+# FatGoats TCG — Minecraft Forge 1.20.1
+
+The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
+
+> **Downloads:** Grab the latest compiled JAR (`fatgoats-1.20.1-8.3.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
+
+## Highlights
+- **48 Unique Cards** with custom 3D beveled rendering, double-sided duel display, animated holographic foil sheen, and authentic PSA `1–10` wear/creases/folded corners.
+- **Grand Duel Arena Stadium (`duel_stadium_kit`):** Placeable `25W × 14H × 21D` stadium built from **10 all-new custom blocks** featuring tiered bleachers, panoramic balcony glass, royal walkways, **1 grand centerpiece Duel Table**, **3 giant overhead live camera screens** (`CAM 1: Player A`, `CAM 2: Cards at Play`, `CAM 3: Player B / NPC`), and floating holograms directly below them.
+- **Live Shrunk-Down Tabletop Duels (PvP & NPC):** Challenge nearby players (within 10 blocks, `FIGHT` / `FLEE` popup) or solo **Rookie / Champion / Mythic** NPCs. Players float in magic vortex rings, shrink to `0.18x` tiny size with matching `0.30m` 1st-person eye height, duel with hovering double-sided 3D cards & huge VFX, then shoot out in a parabolic grow-back arc with **15-second `WINNER` gold / `LOSER` red auras & overhead signs**.
+- **Elemental Relic Staff:** Sculpted 3D staff showing the **live equipped 3D card** inside its crescent-claw crown with full-body elemental power aura & active magic blast (the sole way to wield card powers).
+- **Sky Showcases:** Supernova **Booster Pack** explosion reveals, **Suit-Wearing Fairy Grading** slabbing shows, **Thor's Hammer Card Cracker** de-slabbing cinematics, and **Quest Unlock** floating orbital animations — all visible in world-space to nearby players.
+- **Collector's Vault Binder (`B`), Admin Command Tome (OPs only), 7+ Display Blocks, Vending Stand, Fusion Anvil, Gacha Machine & Card Trading.**
+
+## Controls
+- **`B`** — Open Collector's Vault Binder
+- **`R`** — Flip held card
+
+## Building from Source
+Requires **JDK 17** and **Gradle 8.9**:
+```powershell
+gradle build --no-daemon
+```
+Output JAR is written to `build/libs/fatgoats-1.20.1-<mod_version>.jar`.
