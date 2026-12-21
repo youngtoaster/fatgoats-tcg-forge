@@ -1,3 +1,18 @@
+## 10.2.0 · Diegetic Machines & Coin Insert
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. All original card faces, backs, wear textures, and foils remain unchanged.
+
+- **Direct On-Machine Controls (Zero Menu Screens):** Right-clicking the **Gacha Machine** or **Vending Stand** now operates the machine directly in the world — no GUI popups or prize screens! Full-height collision & selection hitboxes let you aim straight at any physical zone on the cabinet:
+  - **Gacha Machine:** Right-click to insert a coin and spin immediately (`60◆`).
+  - **Vending Top Shelf:** Aim & right-click to buy a **God Pack (`400◆`)**.
+  - **Vending Middle Shelf:** Aim & right-click to buy a **Booster Pack (`75◆`)**.
+  - **Vending Card Scanner (or holding any card):** Right-click to sell your held card for Shards (`×2` for Foil!).
+- **1st-Person, 3rd-Person & Multiplayer Coin-Insert Animations (`StationInteractAnimHandler`):** Interacting triggers a synced `0.65s` coin-insert intro visible to YOU in **1st person** (your actual skin arm thrusts a chunky beveled **3D Golden Goat Coin** vertically into the slot — or slides the **actual sold card** into the scanner!), in **3rd person (F5)**, and to **every nearby player** (golden coin arcs from the actor's hand into the exact slot with sparkling trail cubes, metallic *clink*, and slot flash ring!).
+- **Diegetic On-Machine UI:** Built-in shelf price tags (`"GOD · 400◆"`, `"PACK · 75◆"`, `"SELL → ◆"`), live player Shard balance on the Vending Stand's glowing cyan reader screen, and pulsing aim-zone highlight frames with live affordability prompts (`"RMB · INSERT COIN (60◆)"` / `"NEED X◆ · HAVE Y◆"` / `"RMB · SELL FOR +XX◆"`).
+- **Tighter Action Choreography:** The machine's crank spin, capsule vortex, gantry arm dispense, and card-sell shard burst now kick off right at the moment the coin or card lands in the slot!
+
 ## 10.1.0 · Animated Gacha & Vending Machines
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17

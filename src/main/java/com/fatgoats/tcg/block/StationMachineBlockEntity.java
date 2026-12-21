@@ -11,14 +11,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 /**
  * Animated state holder for BOTH the 3D Gacha Machine AND 3D Vending Stand!
- * Syncs live spins, dispenses, card sales & prize labels to ALL nearby players!
- *   animKind = 0 : Idle
- *   animKind = 1 : Gacha spin & capsule burst dispense!
- *   animKind = 2 : Vending buy Booster Pack dispense!
- *   animKind = 3 : Vending buy God Pack dispense!
- *   animKind = 4 : Vending sell card -> Shards burst!
+ * Syncs live coin inserts (with actor UUID so 1st-person, 3rd-person & nearby players see it!),
+ * crank spins, gantry dispenses, card sales & prize labels to ALL nearby players!
  */
 public class StationMachineBlockEntity extends BlockEntity {
     public static final int ANIM_IDLE = 0;
@@ -27,11 +25,17 @@ public class StationMachineBlockEntity extends BlockEntity {
     public static final int ANIM_BUY_GOD = 3;
     public static final int ANIM_SELL_CARD = 4;
 
+    /** Duration (ms) of the player coin-insert / card-slide intro before the machine activates. */
+    public static final long COIN_INSERT_MS = 650L;
+
     private int animKind = ANIM_IDLE;
     private int animSeq = 0;
     private int prizeColor = 0xF5D07A;
     private String prizeLabel = "";
     private String prizeCardId = "";
+    private boolean prizeFoil = false;
+    @Nullable
+    private UUID actorUuid = null;
     private long clientAnimStartMs = 0L;
     private int seenSeq = 0;
 
@@ -40,10 +44,16 @@ public class StationMachineBlockEntity extends BlockEntity {
     }
 
     public void triggerAnim(int kind, int color, String label, String cardId) {
+        triggerAnim(kind, color, label, cardId, false, null);
+    }
+
+    public void triggerAnim(int kind, int color, String label, String cardId, boolean foil, @Nullable UUID actor) {
         this.animKind = kind;
         this.prizeColor = color;
         this.prizeLabel = label == null ? "" : label;
         this.prizeCardId = cardId == null ? "" : cardId;
+        this.prizeFoil = foil;
+        this.actorUuid = actor;
         this.animSeq++;
         setChanged();
         if (level != null && !level.isClientSide) {
@@ -52,9 +62,12 @@ public class StationMachineBlockEntity extends BlockEntity {
     }
 
     public int getAnimKind() { return animKind; }
+    public int getAnimSeq() { return animSeq; }
     public int getPrizeColor() { return prizeColor; }
     public String getPrizeLabel() { return prizeLabel; }
     public String getPrizeCardId() { return prizeCardId; }
+    public boolean isPrizeFoil() { return prizeFoil; }
+    @Nullable public UUID getActorUuid() { return actorUuid; }
 
     public long getClientAnimElapsedMs() {
         if (animKind == ANIM_IDLE || clientAnimStartMs == 0L) return Long.MAX_VALUE;
@@ -69,6 +82,8 @@ public class StationMachineBlockEntity extends BlockEntity {
         tag.putInt("PrizeCol", prizeColor);
         tag.putString("PrizeLabel", prizeLabel);
         tag.putString("PrizeCard", prizeCardId);
+        tag.putBoolean("PrizeFoil", prizeFoil);
+        if (actorUuid != null) tag.putUUID("ActorUuid", actorUuid);
     }
 
     @Override
@@ -79,6 +94,8 @@ public class StationMachineBlockEntity extends BlockEntity {
         prizeColor = tag.getInt("PrizeCol");
         prizeLabel = tag.getString("PrizeLabel");
         prizeCardId = tag.getString("PrizeCard");
+        prizeFoil = tag.getBoolean("PrizeFoil");
+        actorUuid = tag.hasUUID("ActorUuid") ? tag.getUUID("ActorUuid") : null;
         if (nextSeq != seenSeq) {
             seenSeq = nextSeq;
             animSeq = nextSeq;
@@ -103,7 +120,7 @@ public class StationMachineBlockEntity extends BlockEntity {
 
     @Override
     public AABB getRenderBoundingBox() {
-        // Tall 2-block arcade cabinets + floating dispense labels & capsule bursts
-        return new AABB(worldPosition).inflate(1.2, 2.2, 1.2);
+        // Tall 2-block arcade cabinets + floating dispense labels, flying coins & capsule bursts
+        return new AABB(worldPosition).inflate(2.2, 2.5, 2.2);
     }
 }

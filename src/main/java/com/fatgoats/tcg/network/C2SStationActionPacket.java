@@ -114,13 +114,14 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
                 .withStyle(s -> s.withColor(out.rarity().rgb)), true);
     }
 
-    private static void handleGacha(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos) {
+    public static void handleGacha(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos) {
         int cost = 60;
         boolean[] paid = {false};
         sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
             if (d.getShards() >= cost) { d.addShards(-cost); paid[0] = true; }
         });
         if (!paid[0]) {
+            sl.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.55f, 1.05f);
             sp.displayClientMessage(Component.literal("Need 60 Goat Shards to spin the Gacha Machine!").withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -143,22 +144,24 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
                 : (prize.is(ModItems.CHAOS_PACK.get()) ? 0xF08CE8
                 : (prize.is(ModItems.FOIL_SPRAY.get()) ? 0xB378F0 : 0x62D6F5))));
         if (sl.getBlockEntity(pos) instanceof com.fatgoats.tcg.block.StationMachineBlockEntity be) {
-            be.triggerAnim(com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_GACHA, pCol, prizeName, "");
+            be.triggerAnim(com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_GACHA, pCol, prizeName, "", false, sp.getUUID());
         }
-        ModNetwork.sendToPlayer(sp, new S2COpenScreenPacket(S2COpenScreenPacket.PRIZE, prize.serializeNBT()));
+        // Zero menu popup — prize is revealed right on the machine!
         if (!sp.getInventory().add(prize)) sp.drop(prize, false);
         CapabilityEvents.sync(sp);
         sl.sendParticles(ParticleTypes.FIREWORK, pos.getX() + 0.5, pos.getY() + 1.8, pos.getZ() + 0.5, 34, 0.45, 0.45, 0.45, 0.22);
-        sl.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.9f, 1.35f);
+        sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.85f, 1.55f);
+        sl.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8f, 1.35f);
         sp.displayClientMessage(Component.literal("✦ GACHA PRIZE: " + prizeName + "!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
     }
 
-    private static void buyWithShards(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos, int cost, ItemStack out, boolean isGod) {
+    public static void buyWithShards(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos, int cost, ItemStack out, boolean isGod) {
         boolean[] paid = {false};
         sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
             if (d.getShards() >= cost) { d.addShards(-cost); paid[0] = true; }
         });
         if (!paid[0]) {
+            sl.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.55f, 1.05f);
             sp.displayClientMessage(Component.literal("Need " + cost + " Goat Shards!").withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -166,27 +169,29 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
         if (sl.getBlockEntity(pos) instanceof com.fatgoats.tcg.block.StationMachineBlockEntity be) {
             be.triggerAnim(isGod ? com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_BUY_GOD
                     : com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_BUY_PACK,
-                    isGod ? 0xFFD966 : 0x62D6F5, name, "");
+                    isGod ? 0xFFD966 : 0x62D6F5, name, "", false, sp.getUUID());
         }
         if (!sp.getInventory().add(out)) sp.drop(out, false);
         CapabilityEvents.sync(sp);
         sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 16, 0.35, 0.35, 0.35, 0.08);
-        sl.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.9f, 1.25f);
+        sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8f, 1.45f);
+        sl.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.85f, 1.2f);
         sp.displayClientMessage(Component.literal("✦ Purchased " + name + "!").withStyle(ChatFormatting.GREEN), true);
     }
 
-    private static void sellCard(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos, int slot) {
+    public static void sellCard(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos, int slot) {
         if (slot < 0 || slot >= sp.getInventory().getContainerSize()) return;
         ItemStack stack = sp.getInventory().getItem(slot);
         if (!CardHelper.isCard(stack)) return;
         CardDefinition def = CardHelper.getDef(stack);
-        int value = def.rarity().salvageShards * (CardHelper.isFoil(stack) ? 2 : 1);
+        boolean isFoil = CardHelper.isFoil(stack);
+        int value = def.rarity().salvageShards * (isFoil ? 2 : 1);
         sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(data -> {
             stack.shrink(1);
             data.addShards(value);
             if (sl.getBlockEntity(pos) instanceof com.fatgoats.tcg.block.StationMachineBlockEntity be) {
                 be.triggerAnim(com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_SELL_CARD,
-                        0x62D6F5, "+" + value + " SHARDS", def.id());
+                        0x62D6F5, "+" + value + " SHARDS", def.id(), isFoil, sp.getUUID());
             }
             CapabilityEvents.sync(sp);
             sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 20, 0.35, 0.35, 0.35, 0.12);

@@ -2,12 +2,15 @@ package com.fatgoats.tcg.client.render;
 
 import com.fatgoats.tcg.block.SpecialTcgBlocks;
 import com.fatgoats.tcg.block.StationMachineBlockEntity;
+import com.fatgoats.tcg.client.ClientCache;
 import com.fatgoats.tcg.client.screen.VaultTheme;
 import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.data.ModCards;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -17,38 +20,30 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /**
- * Full animated 3D BlockEntityRenderer for:
- *  - Gacha Machine (`gacha_machine`): Stepped crimson-gold arcade cabinet, translucent crystal globe,
- *    14 bouncing two-tone capsules, spinning brass turn-crank, chasing marquee lights, launch/crack
- *    prize capsule animation, shockwave rings, prism burst shards & floating zero-Z-fight prize label.
- *  - Vending Stand (`vending_stand`): Tall obsidian-brass smart vending cabinet with glowing LED
- *    chamber, 3 stocked shelves (God/Chaos/Booster 3D packs + live rotating FatGoats cards), moving
- *    3D robotic gantry arm, spinning spiral coils, hinged pickup flap, card-sale intake beam with
- *    actual sold 3D card animation, shard explosion burst & crisp floating labels.
+ * Full animated 3D DIEGETIC BlockEntityRenderer for:
+ *  - Gacha Machine (`gacha_machine`): The machine itself IS the menu! Hover highlights the coin slot
+ *    & crank with live Shard affordability check, plays coin-insert intro -> rapid crank spin ->
+ *    capsule launch/crack -> floating prize crystal & zero-Z-fight prize label.
+ *  - Vending Stand (`vending_stand`): Built-in shelf price tags ("GOD 400◆", "PACK 75◆", "SELL → ◆"),
+ *    live Shard balance reader screen, glowing aim-zone highlight frames directly on each shelf /
+ *    scanner slot, robotic gantry arm, spiral coils, hinged flap & card-sale shard explosion!
  */
 public class StationMachineRenderer implements BlockEntityRenderer<StationMachineBlockEntity> {
     private static final ResourceLocation BOOSTER_TEX = new ResourceLocation("fatgoats", "textures/item/booster_pack.png");
     private static final ResourceLocation GOD_TEX = new ResourceLocation("fatgoats", "textures/item/god_pack.png");
     private static final ResourceLocation CHAOS_TEX = new ResourceLocation("fatgoats", "textures/item/chaos_pack.png");
 
+    private static final long INTRO_MS = StationMachineBlockEntity.COIN_INSERT_MS;
+
     private static final int[] CAPSULE_PALETTE = {
-            0xFFD966, // Gold
-            0x62D6F5, // Cyan
-            0xF08CE8, // Magenta
-            0x7CE08A, // Emerald
-            0xFF6B6B, // Ruby
-            0x8A9BFF, // Sapphire
-            0xFFA64D, // Amber
-            0xC084FC, // Violet
-            0x63F3E1, // Aqua
-            0xFFE57F, // Starlight
-            0xFF7CA3, // Rose
-            0x74E6B0, // Mint
-            0xF5B942, // Brass Gold
-            0x90E0FF  // Ice
+            0xFFD966, 0x62D6F5, 0xF08CE8, 0x7CE08A, 0xFF6B6B, 0x8A9BFF, 0xFFA64D,
+            0xC084FC, 0x63F3E1, 0xFFE57F, 0xFF7CA3, 0x74E6B0, 0xF5B942, 0x90E0FF
     };
 
     private final Font font;
@@ -70,6 +65,9 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
     @Override
     public void render(StationMachineBlockEntity be, float partialTick, PoseStack pose,
                        MultiBufferSource buffers, int packedLight, int overlay) {
+        // Feed active coin-insert / card-scan animations to the 1st/3rd-person handler!
+        StationInteractAnimHandler.track(be);
+
         BlockState state = be.getBlockState();
         float time = VaultTheme.seconds();
         long elapsed = be.getClientAnimElapsedMs();
@@ -80,27 +78,45 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
             facing = state.getValue(SpecialTcgBlocks.GachaMachineBlock.FACING);
         }
 
+        // Check if the local player is aiming directly at this machine!
+        Minecraft mc = Minecraft.getInstance();
+        boolean aimed = false;
+        BlockHitResult bhr = null;
+        if (mc.player != null && mc.screen == null && mc.hitResult instanceof BlockHitResult hit
+                && hit.getType() == HitResult.Type.BLOCK
+                && hit.getBlockPos().equals(be.getBlockPos())) {
+            aimed = true;
+            bhr = hit;
+        }
+        int myShards = ClientCache.DATA.getShards();
+        ItemStack held = (mc.player != null) ? mc.player.getMainHandItem() : ItemStack.EMPTY;
+
         pose.pushPose();
-        // Center on block & orient local +Z outward toward facing direction
         pose.translate(0.5, 0.0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
 
         if (state.getBlock() instanceof SpecialTcgBlocks.GachaMachineBlock) {
-            renderGachaMachine(be, pose, buffers, packedLight, overlay, time, anim, elapsed);
+            renderGachaMachine(be, pose, buffers, packedLight, overlay, time, anim, elapsed, aimed, myShards);
         } else {
-            renderVendingMachine(be, pose, buffers, packedLight, overlay, time, anim, elapsed);
+            int hoverZone = (aimed && bhr != null)
+                    ? SpecialTcgBlocks.resolveVendingZone(be.getBlockPos(), facing, bhr.getLocation(), held)
+                    : SpecialTcgBlocks.ZONE_NONE;
+            renderVendingMachine(be, pose, buffers, packedLight, overlay, time, anim, elapsed, hoverZone, held, myShards);
         }
 
         pose.popPose();
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    //  1. 3D ANIMATED GACHA MACHINE (~1.92 blocks tall)
+    //  1. 3D ANIMATED DIEGETIC GACHA MACHINE (~1.92 blocks tall)
     // ═══════════════════════════════════════════════════════════════════════════
     private void renderGachaMachine(StationMachineBlockEntity be, PoseStack pose, MultiBufferSource buffers,
-                                    int light, int overlay, float time, int anim, long elapsed) {
-        boolean spinning = (anim == StationMachineBlockEntity.ANIM_GACHA && elapsed < 3400L);
-        float t = spinning ? (elapsed / 1000f) : 0f;
+                                    int light, int overlay, float time, int anim, long rawElapsed,
+                                    boolean aimed, int myShards) {
+        boolean active = (anim == StationMachineBlockEntity.ANIM_GACHA && rawElapsed < (INTRO_MS + 3400L));
+        boolean inIntro = (active && rawElapsed < INTRO_MS);
+        boolean spinning = (active && rawElapsed >= INTRO_MS);
+        float t = spinning ? ((rawElapsed - INTRO_MS) / 1000f) : 0f;
         int fb = CardRenderUtil.FULL_BRIGHT;
 
         VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
@@ -113,21 +129,17 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
 
         // ── Lower Arcade Dispenser Cabinet ──
         CardRenderUtil.renderBox(solid, pose, -0.39f, 0.13f, -0.39f, 0.39f, 0.72f, 0.39f, 148, 24, 42, 255, light, overlay);
-        // Dark obsidian recessed side panels
         CardRenderUtil.renderBox(solid, pose, -0.405f, 0.21f, -0.30f, -0.385f, 0.65f, 0.30f, 22, 24, 38, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, 0.385f, 0.21f, -0.30f, 0.405f, 0.65f, 0.30f, 22, 24, 38, 255, light, overlay);
-        // Back panel vent grille
         for (int i = 0; i < 4; i++) {
             float vy = 0.26f + i * 0.10f;
             CardRenderUtil.renderBox(solid, pose, -0.26f, vy, -0.405f, 0.26f, vy + 0.045f, -0.385f, 18, 20, 32, 255, light, overlay);
         }
-        // Brass corner pillars
         for (float sx : new float[]{-0.395f, 0.345f}) {
             for (float sz : new float[]{-0.395f, 0.345f}) {
                 CardRenderUtil.renderBox(brass, pose, sx, 0.13f, sz, sx + 0.05f, 0.74f, sz + 0.05f, 255, 220, 140, 255, light, overlay);
             }
         }
-        // Upper gilded collar under the crystal globe
         CardRenderUtil.renderBox(brass, pose, -0.42f, 0.72f, -0.42f, 0.42f, 0.79f, 0.42f, 255, 232, 160, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.37f, 0.79f, -0.37f, 0.37f, 0.83f, 0.37f, 24, 28, 46, 255, light, overlay);
 
@@ -135,25 +147,26 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         CardRenderUtil.renderBox(brass, pose, -0.32f, 0.19f, 0.38f, 0.32f, 0.68f, 0.415f, 232, 186, 98, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.28f, 0.23f, 0.395f, 0.28f, 0.64f, 0.422f, 16, 19, 32, 255, light, overlay);
 
-        // ── Coin Slot & Pulsing "READY" Indicator ──
-        CardRenderUtil.renderBox(brass, pose, 0.15f, 0.47f, 0.415f, 0.24f, 0.60f, 0.445f, 255, 224, 138, 255, light, overlay);
-        CardRenderUtil.renderBox(solid, pose, 0.19f, 0.50f, 0.435f, 0.205f, 0.57f, 0.452f, 8, 8, 12, 255, light, overlay);
-        float ledPulse = 0.65f + 0.35f * Mth.sin(time * (spinning ? 18f : 3.5f));
-        int lr = spinning ? 255 : (int) (98 * ledPulse);
-        int lg = spinning ? (int) (220 * ledPulse) : (int) (228 * ledPulse);
-        int lb = spinning ? 90 : (int) (255 * ledPulse);
+        // ── Coin Slot & Pulsing "INSERT" Indicator ──
+        boolean coinLit = inIntro || (aimed && myShards >= 60);
+        CardRenderUtil.renderBox(brass, pose, 0.15f, 0.47f, 0.415f, 0.24f, 0.60f, 0.445f,
+                coinLit ? 255 : 230, coinLit ? 236 : 196, coinLit ? 120 : 122, 255, coinLit ? fb : light, overlay);
+        CardRenderUtil.renderBox(solid, pose, 0.19f, 0.50f, 0.435f, 0.205f, 0.57f, 0.452f,
+                inIntro ? 255 : 8, inIntro ? 225 : 8, inIntro ? 90 : 12, 255, inIntro ? fb : light, overlay);
+        float ledPulse = 0.65f + 0.35f * Mth.sin(time * (active ? 18f : 3.5f));
+        int lr = active ? 255 : (myShards >= 60 ? (int) (98 * ledPulse) : 255);
+        int lg = active ? (int) (220 * ledPulse) : (myShards >= 60 ? (int) (235 * ledPulse) : (int) (95 * ledPulse));
+        int lb = active ? 90 : (myShards >= 60 ? (int) (225 * ledPulse) : 95);
         CardRenderUtil.renderBox(solid, pose, -0.24f, 0.53f, 0.418f, -0.15f, 0.58f, 0.438f, lr, lg, lb, 255, fb, overlay);
 
         // ── Dispense Chute Cavity & Hinged Swinging Flap ──
         CardRenderUtil.renderBox(solid, pose, -0.20f, 0.19f, 0.39f, 0.20f, 0.39f, 0.425f, 6, 7, 12, 255, light, overlay);
-        // Brass lip tray
         CardRenderUtil.renderBox(brass, pose, -0.23f, 0.17f, 0.38f, 0.23f, 0.21f, 0.51f, 245, 200, 108, 255, light, overlay);
         CardRenderUtil.renderBox(brass, pose, -0.23f, 0.17f, 0.485f, 0.23f, 0.26f, 0.51f, 245, 200, 108, 255, light, overlay);
 
         float flapAngle = 0f;
         if (spinning && t >= 1.35f && t <= 2.35f) {
-            float p = (t - 1.35f) / 1.0f;
-            flapAngle = -70f * Mth.sin(p * (float) Math.PI);
+            flapAngle = -70f * Mth.sin(((t - 1.35f) / 1.0f) * (float) Math.PI);
         }
         pose.pushPose();
         pose.translate(0.0f, 0.38f, 0.422f);
@@ -167,18 +180,15 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         float crankDeg;
         if (spinning && t < 1.45f) {
             float p = t / 1.45f;
-            float eased = 1f - (1f - p) * (1f - p);
-            crankDeg = eased * 1080f; // 3 full rapid turns!
+            crankDeg = (1f - (1f - p) * (1f - p)) * 1080f;
         } else {
             crankDeg = 12f * Mth.sin(time * 1.4f);
         }
         pose.pushPose();
         pose.translate(-0.02f, 0.49f, 0.425f);
-        // Raised hub bezel
         CardRenderUtil.renderBox(brass, pose, -0.085f, -0.085f, -0.01f, 0.085f, 0.085f, 0.025f, 245, 204, 118, 255, light, overlay);
         pose.mulPose(Axis.ZP.rotationDegrees(crankDeg));
         CardRenderUtil.renderBox(brass, pose, -0.032f, -0.032f, 0.02f, 0.032f, 0.032f, 0.07f, 255, 224, 140, 255, light, overlay);
-        // Crossbar handle
         CardRenderUtil.renderBox(solid, pose, -0.115f, -0.022f, 0.065f, 0.115f, 0.022f, 0.105f, 248, 212, 112, 255, fb, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.125f, -0.032f, 0.058f, -0.095f, 0.032f, 0.112f, 215, 58, 76, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, 0.095f, -0.032f, 0.058f, 0.125f, 0.032f, 0.112f, 215, 58, 76, 255, light, overlay);
@@ -187,11 +197,10 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         // ── Crystal Capsule Globe Interior Lighting Core ──
         if (spinning && t < 1.55f) {
             float glow = Mth.sin((t / 1.55f) * (float) Math.PI);
-            int ga = (int) (110 * glow);
             int pCol = be.getPrizeColor();
             CardRenderUtil.renderBox(buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE)),
                     pose, -0.30f, 0.86f, -0.30f, 0.30f, 1.56f, 0.30f,
-                    (pCol >> 16) & 255, (pCol >> 8) & 255, pCol & 255, ga, fb, OverlayTexture.NO_OVERLAY);
+                    (pCol >> 16) & 255, (pCol >> 8) & 255, pCol & 255, (int) (110 * glow), fb, OverlayTexture.NO_OVERLAY);
         }
 
         // ── 14 Vibrant Bouncing & Tornado-Swirling 3D Capsules ──
@@ -221,7 +230,7 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
             pose.translate(cx, cy, cz);
             pose.mulPose(Axis.YP.rotationDegrees(ry));
             pose.mulPose(Axis.XP.rotationDegrees(rx));
-            drawCapsule(solid, pose, 0.072f, CAPSULE_PALETTE[i], fb, overlay);
+            drawCapsuleSplit(solid, pose, 0.072f, CAPSULE_PALETTE[i], 0f, fb, overlay);
             pose.popPose();
         }
 
@@ -240,10 +249,9 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         CardRenderUtil.renderBox(brass, pose, -0.40f, 1.60f, -0.40f, 0.40f, 1.66f, 0.40f, 255, 225, 148, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.34f, 1.66f, -0.34f, 0.34f, 1.75f, 0.34f, 162, 26, 46, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.22f, 1.75f, -0.22f, 0.22f, 1.82f, 0.22f, 184, 34, 56, 255, light, overlay);
-        // Spinning golden crown jewel finial
         pose.pushPose();
         pose.translate(0.0f, 1.89f + 0.015f * Mth.sin(time * 3f), 0.0f);
-        pose.mulPose(Axis.YP.rotationDegrees(time * (spinning ? 280f : 55f)));
+        pose.mulPose(Axis.YP.rotationDegrees(time * (active ? 280f : 55f)));
         pose.mulPose(Axis.XP.rotationDegrees(45f));
         pose.mulPose(Axis.ZP.rotationDegrees(45f));
         CardRenderUtil.renderBox(solid, pose, -0.055f, -0.055f, -0.055f, 0.055f, 0.055f, 0.055f,
@@ -257,21 +265,27 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
 
         for (int i = 0; i < 10; i++) {
             float bx = -0.34f + i * 0.075f;
-            float phase = (spinning ? time * 14f : time * 3.5f) - i * 0.7f;
+            float phase = (active ? time * 14f : time * 3.5f) - i * 0.7f;
             boolean lit = Mth.sin(phase) > 0.1f;
             int col = (i % 2 == 0) ? (lit ? 0xFFD966 : 0x5E4A1D) : (lit ? 0xF08CE8 : 0x542352);
-            if (spinning && lit) col = (i % 3 == 0) ? 0x62D6F5 : col;
+            if (active && lit) col = (i % 3 == 0) ? 0x62D6F5 : col;
             CardRenderUtil.renderBox(solid, pose, bx - 0.018f, 1.75f, 0.435f, bx + 0.018f, 1.785f, 0.46f,
                     (col >> 16) & 255, (col >> 8) & 255, col & 255, 255, fb, overlay);
         }
 
-        // Crisp zero-Z-fight Marquee Text ("GACHA")
         drawPlaqueText(pose, buffers, "GACHA", 0.0f, 1.66f, 0.445f, 0.0115f,
-                spinning ? 0xFFFFEA8A : 0xFFF5D07A, 0xFF14111F, false);
-
-        // Mini cost tag below crank
+                active ? 0xFFFFEA8A : 0xFFF5D07A, 0xFF14111F);
         drawPlaqueText(pose, buffers, "60 SHARDS", 0.0f, 0.115f, 0.47f, 0.0052f,
-                0xFF63F3E1, 0xFF0A1220, true);
+                0xFF63F3E1, 0xFF0A1220);
+
+        // ── Live Diegetic Hover Frame & Prompt (No Menu Needed!) ──
+        if (aimed && !active) {
+            boolean afford = myShards >= 60;
+            int hc = afford ? 0xFFFFD966 : 0xFFFF6B6B;
+            drawGlowFrame(buffers, pose, -0.31f, 0.40f, 0.31f, 0.65f, 0.455f, hc, time);
+            String prompt = afford ? "RMB · INSERT COIN (60◆)" : ("NEED 60◆ · HAVE " + myShards + "◆");
+            drawPlaqueText(pose, buffers, prompt, 0.0f, 0.80f, 0.56f, 0.0068f, hc, 0xEE0A0E1C);
+        }
 
         // ── ACTIVE ANIM_GACHA: Prize Capsule Ejection, Crack Open & Reveal! ──
         if (spinning && t >= 1.40f) {
@@ -281,7 +295,6 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
             int pb = prizeCol & 255;
 
             if (t < 2.15f) {
-                // Launch arc + wobble + crack!
                 float p = (t - 1.40f) / 0.75f;
                 float pz = Mth.lerp(Math.min(1f, p * 1.4f), 0.36f, 0.88f);
                 float bounce = Mth.abs(Mth.sin(p * (float) Math.PI * 1.65f)) * 0.42f * (1f - p * 0.35f);
@@ -296,29 +309,23 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
                 drawCapsuleSplit(solid, pose, 0.145f, prizeCol, split, fb, overlay);
                 pose.popPose();
 
-                // Opening shockwave ring & burst shards!
                 if (p > 0.70f) {
                     float bp = (p - 0.70f) / 0.30f;
                     drawShockwaveRing(buffers, pose, 0.0f, py, pz, 0.18f + bp * 0.72f, prizeCol, (int) (220 * (1f - bp)));
                 }
             } else {
-                // Reveal phase (2.15s - 3.40s): Floating prize gem + halo + prism shards + label!
                 float rp = (t - 2.15f) / 1.25f;
                 float fade = rp > 0.78f ? (1f - (rp - 0.78f) / 0.22f) : 1f;
                 float py = 1.32f + 0.08f * Mth.sin(rp * 8f);
                 float pz = 0.86f;
 
-                // Shockwave rings
                 if (rp < 0.55f) {
                     float sp = rp / 0.55f;
                     drawShockwaveRing(buffers, pose, 0.0f, py, pz, 0.22f + sp * 0.90f, prizeCol, (int) (230 * (1f - sp)));
                     drawShockwaveRing(buffers, pose, 0.0f, py, pz, 0.12f + sp * 0.62f, 0xFFFFFF, (int) (200 * (1f - sp)));
                 }
-
-                // 18 radiating prism burst shards
                 drawBurstShards(solid, pose, 0.0f, py, pz, rp, 18, prizeCol, 0xFFF5D07A, fb, overlay);
 
-                // Orbiting golden halo + core prize star
                 pose.pushPose();
                 pose.translate(0.0f, py, pz);
                 pose.mulPose(Axis.YP.rotationDegrees(t * 200f));
@@ -330,26 +337,30 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
                 CardRenderUtil.renderBox(solid, pose, -0.07f, -0.07f, -0.07f, 0.07f, 0.07f, 0.07f, 255, 255, 235, 255, fb, overlay);
                 pose.popPose();
 
-                // Crisp Prize Name Plaque!
                 String lbl = be.getPrizeLabel().isEmpty() ? "PRIZE UNLOCKED!" : be.getPrizeLabel();
                 if (fade > 0.15f) {
                     drawPlaqueText(pose, buffers, "✦ " + lbl + " ✦", 0.0f, py + 0.42f, pz, 0.0085f,
-                            0xFF000000 | prizeCol, 0xEE0A0E1C, true);
+                            0xFF000000 | prizeCol, 0xEE0A0E1C);
                 }
             }
         }
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    //  2. 3D ANIMATED VENDING MACHINE (~2.02 blocks tall)
+    //  2. 3D ANIMATED DIEGETIC VENDING MACHINE (~2.04 blocks tall)
     // ═══════════════════════════════════════════════════════════════════════════
     private void renderVendingMachine(StationMachineBlockEntity be, PoseStack pose, MultiBufferSource buffers,
-                                      int light, int overlay, float time, int anim, long elapsed) {
-        boolean buyingPack = (anim == StationMachineBlockEntity.ANIM_BUY_PACK && elapsed < 2800L);
-        boolean buyingGod = (anim == StationMachineBlockEntity.ANIM_BUY_GOD && elapsed < 2800L);
+                                      int light, int overlay, float time, int anim, long rawElapsed,
+                                      int hoverZone, ItemStack held, int myShards) {
+        boolean buyPackActive = (anim == StationMachineBlockEntity.ANIM_BUY_PACK && rawElapsed < (INTRO_MS + 2800L));
+        boolean buyGodActive = (anim == StationMachineBlockEntity.ANIM_BUY_GOD && rawElapsed < (INTRO_MS + 2800L));
+        boolean sellActive = (anim == StationMachineBlockEntity.ANIM_SELL_CARD && rawElapsed < (INTRO_MS + 2250L));
+        boolean anyActive = buyPackActive || buyGodActive || sellActive;
+        boolean buyingPack = (buyPackActive && rawElapsed >= INTRO_MS);
+        boolean buyingGod = (buyGodActive && rawElapsed >= INTRO_MS);
         boolean buying = buyingPack || buyingGod;
-        boolean selling = (anim == StationMachineBlockEntity.ANIM_SELL_CARD && elapsed < 2800L);
-        float t = (buying || selling) ? (elapsed / 1000f) : 0f;
+        boolean selling = (sellActive && rawElapsed >= INTRO_MS);
+        float t = (buying || selling) ? ((rawElapsed - INTRO_MS) / 1000f) : 0f;
         int fb = CardRenderUtil.FULL_BRIGHT;
 
         VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
@@ -359,23 +370,17 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         // ── Heavy Stepped Base & Sleek Obsidian Cabinet Shell ──
         CardRenderUtil.renderBox(obs, pose, -0.47f, 0.0f, -0.45f, 0.47f, 0.08f, 0.45f, 255, 255, 255, 255, light, overlay);
         CardRenderUtil.renderBox(brass, pose, -0.45f, 0.08f, -0.43f, 0.45f, 0.11f, 0.43f, 255, 224, 148, 255, light, overlay);
-
-        // Back wall, left wall, right wall, roof overhang
         CardRenderUtil.renderBox(solid, pose, -0.44f, 0.11f, -0.42f, 0.44f, 1.94f, -0.18f, 18, 22, 36, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.44f, 0.11f, -0.18f, -0.38f, 1.94f, 0.36f, 24, 30, 48, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, 0.20f, 0.11f, -0.18f, 0.44f, 1.94f, 0.38f, 24, 30, 48, 255, light, overlay);
-        // Bottom lower plinth below window
         CardRenderUtil.renderBox(solid, pose, -0.44f, 0.11f, -0.18f, 0.22f, 0.50f, 0.36f, 20, 24, 40, 255, light, overlay);
-        // Top crown overhang
         CardRenderUtil.renderBox(brass, pose, -0.47f, 1.92f, -0.45f, 0.47f, 1.99f, 0.43f, 255, 224, 148, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.44f, 1.99f, -0.42f, 0.44f, 2.04f, 0.38f, 16, 20, 34, 255, light, overlay);
 
-        // Brass exterior framing rails
         CardRenderUtil.renderBox(brass, pose, -0.45f, 0.11f, 0.34f, -0.38f, 1.92f, 0.39f, 245, 206, 122, 255, light, overlay);
         CardRenderUtil.renderBox(brass, pose, 0.17f, 0.11f, 0.34f, 0.22f, 1.92f, 0.39f, 245, 206, 122, 255, light, overlay);
         CardRenderUtil.renderBox(brass, pose, 0.41f, 0.11f, 0.34f, 0.455f, 1.92f, 0.40f, 245, 206, 122, 255, light, overlay);
 
-        // Side cooling vent louvers
         for (int i = 0; i < 6; i++) {
             float vy = 0.30f + i * 0.13f;
             CardRenderUtil.renderBox(solid, pose, -0.455f, vy, -0.25f, -0.435f, vy + 0.045f, 0.20f, 10, 12, 20, 255, light, overlay);
@@ -383,29 +388,31 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         }
 
         // ── Interior LED Backlight Chamber ──
-        int ledR = buyingGod ? 255 : (buyingPack ? 70 : (selling ? 98 : 42));
-        int ledG = buyingGod ? 215 : (buyingPack ? 235 : (selling ? 245 : 138));
-        int ledB = buyingGod ? 95 : (buyingPack ? 195 : (selling ? 225 : 178));
+        int ledR = buyGodActive ? 255 : (buyPackActive ? 70 : (sellActive ? 98 : 42));
+        int ledG = buyGodActive ? 215 : (buyPackActive ? 235 : (sellActive ? 245 : 138));
+        int ledB = buyGodActive ? 95 : (buyPackActive ? 195 : (sellActive ? 225 : 178));
         CardRenderUtil.renderBox(solid, pose, -0.37f, 0.52f, -0.175f, 0.17f, 1.66f, -0.16f, 16, 26, 44, 255, fb, overlay);
-        // Side LED strip accents
         CardRenderUtil.renderBox(solid, pose, -0.375f, 0.54f, -0.12f, -0.355f, 1.64f, -0.09f, ledR, ledG, ledB, 255, fb, overlay);
         CardRenderUtil.renderBox(solid, pose, 0.155f, 0.54f, -0.12f, 0.175f, 1.64f, -0.09f, ledR, ledG, ledB, 255, fb, overlay);
-        // Top header LED bar inside chamber
         CardRenderUtil.renderBox(solid, pose, -0.36f, 1.62f, 0.0f, 0.16f, 1.65f, 0.16f, ledR, ledG, ledB, 255, fb, overlay);
 
-        // Sweeping idle LED scan bar
         float scanY = 0.58f + ((time * 0.45f) % 1.0f) * 1.02f;
         CardRenderUtil.renderBox(buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE)),
                 pose, -0.36f, scanY, -0.155f, 0.16f, scanY + 0.035f, -0.145f,
                 98, 224, 255, 70, fb, OverlayTexture.NO_OVERLAY);
 
-        // ── 3 Illuminated Display Shelves ──
+        // ── 3 Illuminated Display Shelves + Built-in Price Tags! ──
         float[] shelfY = {1.30f, 0.94f, 0.58f};
         for (float sy : shelfY) {
             CardRenderUtil.renderBox(brass, pose, -0.37f, sy - 0.025f, -0.16f, 0.17f, sy, 0.16f, 228, 186, 108, 255, light, overlay);
             CardRenderUtil.renderBox(solid, pose, -0.36f, sy - 0.022f, 0.155f, 0.16f, sy - 0.004f, 0.172f,
                     ledR, ledG, ledB, 255, fb, overlay);
         }
+
+        // Built-in always-readable shelf labels (the machine IS the menu!)
+        drawPlaqueText(pose, buffers, "GOD · 400◆", -0.10f, 1.25f, 0.365f, 0.0046f, 0xFFFFD966, 0xEE0B1021);
+        drawPlaqueText(pose, buffers, "PACK · 75◆", -0.10f, 0.89f, 0.365f, 0.0046f, 0xFF62D6F5, 0xEE0B1021);
+        drawPlaqueText(pose, buffers, "SELL → ◆", 0.32f, 0.675f, 0.445f, 0.0040f, 0xFF63F3E1, 0xEE0B1021);
 
         // ── Top Shelf: 2 God Packs + 1 Chaos Pack ──
         float coilSpin = (buying && t < 1.3f) ? t * 720f : 0f;
@@ -444,7 +451,7 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
             }
         }
 
-        // ── Animated Robotic Gantry Dispenser Arm (buying!) ──
+        // ── Animated Robotic Gantry Dispenser Arm ──
         float armY = 1.54f;
         float armX = -0.26f;
         if (buying) {
@@ -457,14 +464,13 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
             } else if (t < 1.25f) {
                 float p = (t - 0.55f) / 0.70f;
                 armX = targetX;
-                armY = Mth.lerp(p * p, targetY, 0.34f); // drops pack straight to pickup bay!
+                armY = Mth.lerp(p * p, targetY, 0.34f);
             } else {
                 float p = Math.min(1f, (t - 1.25f) / 0.70f);
                 armX = Mth.lerp(p, targetX, -0.26f);
                 armY = Mth.lerp(p, 0.34f, 1.54f);
             }
         }
-        // Horizontal rail + vertical gripper carriage
         CardRenderUtil.renderBox(solid, pose, -0.36f, armY - 0.015f, 0.18f, 0.16f, armY + 0.015f, 0.21f, 92, 108, 134, 255, fb, overlay);
         CardRenderUtil.renderBox(brass, pose, armX - 0.035f, armY - 0.035f, 0.15f, armX + 0.035f, armY + 0.035f, 0.23f, 255, 224, 140, 255, fb, overlay);
 
@@ -473,24 +479,29 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         CardRenderUtil.renderBox(glass, pose, -0.38f, 0.50f, 0.32f, 0.18f, 1.66f, 0.345f,
                 210, 238, 255, 62, fb, OverlayTexture.NO_OVERLAY);
 
-        // ── Right Control Console: Shard Screen, Glowing Keypad & Card Intake Slot ──
+        // ── Right Control Console: Live Shard Balance Screen, Keypad & Card Slot ──
         CardRenderUtil.renderBox(solid, pose, 0.22f, 0.52f, 0.36f, 0.42f, 1.64f, 0.41f, 14, 18, 30, 255, light, overlay);
-        // Shard reader screen
-        int scrR = buyingGod ? 255 : (buyingPack ? 95 : (selling ? 98 : 38));
-        int scrG = buyingGod ? 215 : (buyingPack ? 250 : (selling ? 245 : 196));
-        int scrB = buyingGod ? 82 : (buyingPack ? 140 : (selling ? 255 : 230));
+        int scrR = buyGodActive ? 255 : (buyPackActive ? 95 : (sellActive ? 98 : 38));
+        int scrG = buyGodActive ? 215 : (buyPackActive ? 250 : (sellActive ? 245 : 196));
+        int scrB = buyGodActive ? 82 : (buyPackActive ? 140 : (sellActive ? 255 : 230));
         CardRenderUtil.renderBox(solid, pose, 0.245f, 1.32f, 0.405f, 0.395f, 1.54f, 0.42f, scrR, scrG, scrB, 255, fb, overlay);
         CardRenderUtil.renderBox(solid, pose, 0.26f, 1.345f, 0.418f, 0.38f, 1.515f, 0.425f, 10, 18, 32, 255, fb, overlay);
-        // Glowing shard bar on screen
-        float barW = 0.09f * (0.5f + 0.5f * Mth.sin(time * (buying || selling ? 12f : 2.8f)));
-        CardRenderUtil.renderBox(solid, pose, 0.275f, 1.40f, 0.423f, 0.275f + barW, 1.45f, 0.428f, scrR, scrG, scrB, 255, fb, overlay);
+        // Live shard balance right on the machine screen!
+        drawPlaqueText(pose, buffers, myShards + "◆", 0.32f, 1.43f, 0.432f, 0.0040f,
+                0xFF000000 | ((scrR << 16) | (scrG << 8) | scrB), 0);
 
-        // 3x4 Keypad buttons
-        for (int row = 0; row < 4; row++) {
+        // Coin Slot on console (target of flying coins for buy animations!)
+        CardRenderUtil.renderBox(brass, pose, 0.28f, 1.12f, 0.408f, 0.36f, 1.22f, 0.432f, 245, 206, 122, 255, light, overlay);
+        CardRenderUtil.renderBox(solid, pose, 0.312f, 1.145f, 0.428f, 0.328f, 1.195f, 0.440f,
+                (buyPackActive || buyGodActive) ? 255 : 8, (buyPackActive || buyGodActive) ? 225 : 8, 12, 255,
+                (buyPackActive || buyGodActive) ? fb : light, overlay);
+
+        // Compact 3x3 Keypad buttons below coin slot
+        for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
                 float bx = 0.255f + col * 0.045f;
-                float by = 1.00f + row * 0.055f;
-                boolean flash = (buying && (int) (t * 14f + row + col) % 3 == 0);
+                float by = 0.90f + row * 0.055f;
+                boolean flash = (anyActive && (int) (time * 14f + row + col) % 3 == 0);
                 int br = flash ? scrR : 185;
                 int bg = flash ? scrG : 205;
                 int bb = flash ? scrB : 235;
@@ -499,7 +510,7 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         }
 
         // Illuminated Card Sell Scanner Slot
-        float slotGlow = selling ? 1.0f : (0.45f + 0.35f * Mth.sin(time * 3f));
+        float slotGlow = (sellActive || hoverZone == SpecialTcgBlocks.ZONE_SELL) ? 1.0f : (0.45f + 0.35f * Mth.sin(time * 3f));
         CardRenderUtil.renderBox(brass, pose, 0.245f, 0.72f, 0.405f, 0.395f, 0.85f, 0.43f, 245, 206, 122, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, 0.26f, 0.775f, 0.422f, 0.38f, 0.795f, 0.438f,
                 (int) (80 * slotGlow), (int) (242 * slotGlow), (int) (255 * slotGlow), 255, fb, overlay);
@@ -524,9 +535,41 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         CardRenderUtil.renderBox(solid, pose, -0.42f, 1.885f, 0.41f, 0.42f, 1.91f, 0.425f, ledR, ledG, ledB, 255, fb, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.42f, 1.67f, 0.41f, 0.42f, 1.695f, 0.425f, ledR, ledG, ledB, 255, fb, overlay);
         drawPlaqueText(pose, buffers, "FATGOATS TCG", 0.0f, 1.79f, 0.428f, 0.0086f,
-                buyingGod ? 0xFFFFE57F : 0xFF63F3E1, 0xFF0A1020, false);
+                buyGodActive ? 0xFFFFE57F : 0xFF63F3E1, 0xFF0A1020);
 
-        // ── ACTIVE ANIM_BUY_PACK / ANIM_BUY_GOD: Drop + Flap Swing + Floating Pack Reveal! ──
+        // ── Live Diegetic Hover Zone Reticle & Prompt (No Menu Needed!) ──
+        if (hoverZone != SpecialTcgBlocks.ZONE_NONE && !anyActive) {
+            switch (hoverZone) {
+                case SpecialTcgBlocks.ZONE_GOD -> {
+                    boolean afford = myShards >= 400;
+                    int hc = afford ? 0xFFFFD966 : 0xFFFF6B6B;
+                    drawGlowFrame(buffers, pose, -0.37f, 1.29f, 0.17f, 1.61f, 0.365f, hc, time);
+                    String p = afford ? "RMB · BUY GOD PACK (400◆)" : ("NEED 400◆ · HAVE " + myShards + "◆");
+                    drawPlaqueText(pose, buffers, p, -0.05f, 2.18f, 0.48f, 0.0068f, hc, 0xEE0A0E1C);
+                }
+                case SpecialTcgBlocks.ZONE_PACK -> {
+                    boolean afford = myShards >= 75;
+                    int hc = afford ? 0xFF62D6F5 : 0xFFFF6B6B;
+                    drawGlowFrame(buffers, pose, -0.37f, 0.93f, 0.17f, 1.25f, 0.365f, hc, time);
+                    String p = afford ? "RMB · BUY BOOSTER (75◆)" : ("NEED 75◆ · HAVE " + myShards + "◆");
+                    drawPlaqueText(pose, buffers, p, -0.05f, 2.18f, 0.48f, 0.0068f, hc, 0xEE0A0E1C);
+                }
+                case SpecialTcgBlocks.ZONE_SELL -> {
+                    drawGlowFrame(buffers, pose, 0.23f, 0.70f, 0.41f, 0.87f, 0.445f, 0xFF63F3E1, time);
+                    String p;
+                    if (CardHelper.isCard(held)) {
+                        CardDefinition d = CardHelper.getDef(held);
+                        int val = d != null ? d.rarity().salvageShards * (CardHelper.isFoil(held) ? 2 : 1) : 0;
+                        p = "RMB · SELL FOR +" + val + "◆";
+                    } else {
+                        p = "HOLD A CARD TO SELL";
+                    }
+                    drawPlaqueText(pose, buffers, p, 0.0f, 2.18f, 0.48f, 0.0068f, 0xFF63F3E1, 0xEE0A0E1C);
+                }
+            }
+        }
+
+        // ── ACTIVE BUY_PACK / BUY_GOD: Drop + Flap Swing + Floating Pack Reveal! ──
         if (buying) {
             ResourceLocation packTex = buyingGod ? GOD_TEX : BOOSTER_TEX;
             int burstCol = buyingGod ? 0xFFD966 : 0x62D6F5;
@@ -534,9 +577,8 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
                 float p = (t - 0.45f) / 0.80f;
                 float startX = buyingGod ? colX[0] : colX[1];
                 float startY = buyingGod ? (shelfY[0] + 0.12f) : (shelfY[1] + 0.12f);
-                float px = Mth.lerp(p, startX, -0.10f);
-                float py = Mth.lerp(p * p, startY, 0.30f);
-                drawMiniPack3D(buffers, pose, packTex, px, py, 0.14f, 0.18f, 0.28f, p * 45f, fb, overlay);
+                drawMiniPack3D(buffers, pose, packTex, Mth.lerp(p, startX, -0.10f), Mth.lerp(p * p, startY, 0.30f),
+                        0.14f, 0.18f, 0.28f, p * 45f, fb, overlay);
             } else if (t >= 1.25f) {
                 float rp = (t - 1.25f) / 1.55f;
                 float fade = rp > 0.78f ? (1f - (rp - 0.78f) / 0.22f) : 1f;
@@ -562,39 +604,21 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
                 String lbl = be.getPrizeLabel().isEmpty() ? (buyingGod ? "GOD PACK!" : "BOOSTER PACK!") : be.getPrizeLabel();
                 if (fade > 0.15f) {
                     drawPlaqueText(pose, buffers, "✦ +1 " + lbl + " ✦", px, py + 0.42f, pz, 0.0076f,
-                            0xFF000000 | burstCol, 0xEE080D1A, true);
+                            0xFF000000 | burstCol, 0xEE080D1A);
                 }
             }
         }
 
-        // ── ACTIVE ANIM_SELL_CARD: Actual Sold Card Scanned In + Shard Burst! ──
+        // ── ACTIVE SELL_CARD: Scanner Flash + 16 Shard Burst! (Card flew from hand during intro!) ──
         if (selling) {
-            CardDefinition sold = ModCards.get(be.getPrizeCardId());
-            if (sold == null && !ModCards.ALL.isEmpty()) sold = ModCards.ALL.get(0);
-
-            if (t < 1.35f) {
-                float p = t / 1.35f;
-                // Glowing cyan scan beam into card slot
+            if (t < 0.75f) {
+                float p = t / 0.75f;
                 VertexConsumer beam = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
-                CardRenderUtil.renderBox(beam, pose, 0.24f, 0.74f, 0.43f, 0.40f, 0.83f, 0.90f,
-                        98, 232, 255, (int) (95 * (1f - p * 0.4f)), fb, OverlayTexture.NO_OVERLAY);
-
-                // Card arcs from front toward the glowing scanner slot while shrinking!
-                float cx = Mth.lerp(p * p, -0.05f, 0.32f);
-                float cy = Mth.lerp(p, 1.18f, 0.785f);
-                float cz = Mth.lerp(p, 0.90f, 0.44f);
-                float sc = Mth.lerp(p * p, 0.56f, 0.14f);
-                if (sold != null) {
-                    pose.pushPose();
-                    pose.translate(cx, cy, cz);
-                    pose.mulPose(Axis.YP.rotationDegrees(p * 360f));
-                    pose.mulPose(Axis.XP.rotationDegrees(p * 72f));
-                    pose.scale(sc, sc, sc);
-                    CardRenderUtil.renderCardDoubleSided3D(pose, buffers, sold, false, fb, overlay, time);
-                    pose.popPose();
-                }
+                CardRenderUtil.renderBox(beam, pose, 0.24f, 0.73f, 0.43f, 0.40f, 0.84f, 0.72f,
+                        98, 242, 255, (int) (135 * (1f - p)), fb, OverlayTexture.NO_OVERLAY);
+                drawShockwaveRing(buffers, pose, 0.32f, 0.785f, 0.48f, 0.06f + p * 0.32f, 0x63F3E1, (int) (235 * (1f - p)));
             } else {
-                float rp = (t - 1.35f) / 1.45f;
+                float rp = (t - 0.75f) / 1.50f;
                 float fade = rp > 0.78f ? (1f - (rp - 0.78f) / 0.22f) : 1f;
                 drawShockwaveRing(buffers, pose, 0.32f, 0.85f, 0.56f, 0.12f + rp * 0.72f, 0x62D6F5, (int) (230 * (1f - rp)));
                 drawBurstShards(solid, pose, 0.32f, 0.88f, 0.56f, rp, 16, 0x63F3E1, 0xFFD966, fb, overlay);
@@ -602,28 +626,34 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
                 String lbl = be.getPrizeLabel().isEmpty() ? "+SHARDS!" : be.getPrizeLabel();
                 if (fade > 0.15f) {
                     drawPlaqueText(pose, buffers, "◆ " + lbl + " ◆", 0.15f, 1.30f + rp * 0.22f, 0.72f, 0.0085f,
-                            0xFF63F3E1, 0xEE071220, true);
+                            0xFF63F3E1, 0xEE071220);
                 }
             }
         }
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    //  Shared 3D Geometry & Zero-Z-Fight Text Helpers
+    //  Shared 3D Geometry, Glow Frames & Zero-Z-Fight Text Helpers
     // ═══════════════════════════════════════════════════════════════════════════
-    private void drawCapsule(VertexConsumer vc, PoseStack pose, float r, int topRgb, int light, int overlay) {
-        drawCapsuleSplit(vc, pose, r, topRgb, 0f, light, overlay);
+    private void drawGlowFrame(MultiBufferSource buffers, PoseStack pose,
+                               float x1, float y1, float x2, float y2, float z, int rgb, float time) {
+        float pulse = 0.72f + 0.28f * Mth.sin(time * 9f);
+        int r = (rgb >> 16) & 255;
+        int g = (rgb >> 8) & 255;
+        int b = rgb & 255;
+        int a = (int) (245 * pulse);
+        float w = 0.018f;
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
+        CardRenderUtil.renderBox(vc, pose, x1, y2 - w, z, x2, y2, z + 0.014f, r, g, b, a, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        CardRenderUtil.renderBox(vc, pose, x1, y1, z, x2, y1 + w, z + 0.014f, r, g, b, a, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        CardRenderUtil.renderBox(vc, pose, x1, y1, z, x1 + w, y2, z + 0.014f, r, g, b, a, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        CardRenderUtil.renderBox(vc, pose, x2 - w, y1, z, x2, y2, z + 0.014f, r, g, b, a, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
 
     private void drawCapsuleSplit(VertexConsumer vc, PoseStack pose, float r, int topRgb, float split, int light, int overlay) {
-        int tr = (topRgb >> 16) & 255;
-        int tg = (topRgb >> 8) & 255;
-        int tb = topRgb & 255;
-        // Top colored dome half
-        CardRenderUtil.renderBox(vc, pose, -r, split, -r, r, r + split, r, tr, tg, tb, 255, light, overlay);
-        // Bottom pearl-white half
+        CardRenderUtil.renderBox(vc, pose, -r, split, -r, r, r + split, r,
+                (topRgb >> 16) & 255, (topRgb >> 8) & 255, topRgb & 255, 255, light, overlay);
         CardRenderUtil.renderBox(vc, pose, -r, -r - split, -r, r, -split, r, 242, 244, 248, 255, light, overlay);
-        // Equatorial brass seam ring
         CardRenderUtil.renderBox(vc, pose, -r - 0.008f, split - 0.012f, -r - 0.008f, r + 0.008f, split + 0.012f, r + 0.008f,
                 255, 224, 140, 255, light, overlay);
     }
@@ -701,19 +731,13 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         }
     }
 
-    /**
-     * Zero-Z-fight world-space text with separate solid backing plaque strictly behind text,
-     * `scaleZ = 1.0f`, `backgroundColor = 0`, and `dropShadow = false`.
-     */
+    /** Zero-Z-fight world-space text over a separate solid backing plaque (`scaleZ = 1.0f`, `backgroundColor = 0`, `dropShadow = false`). */
     private void drawPlaqueText(PoseStack pose, MultiBufferSource buffers, String text,
-                                float x, float y, float z, float scale, int textColor, int bgColor, boolean billboard) {
+                                float x, float y, float z, float scale, int textColor, int bgColor) {
         if (text == null || text.isEmpty()) return;
         int tw = font.width(text);
         pose.pushPose();
         pose.translate(x, y, z);
-        if (billboard) {
-            pose.mulPose(Axis.YP.rotationDegrees(0f));
-        }
         pose.scale(scale, -scale, 1.0f);
 
         if (bgColor != 0) {
@@ -724,7 +748,6 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
             VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
             float px1 = -tw * 0.5f - 4f, px2 = tw * 0.5f + 4f;
             float py1 = -6.5f, py2 = 6.5f;
-            // Solid plaque strictly behind text (z = -0.025f in local scaled space)
             CardRenderUtil.quad(solid, pose, px1, py2, -0.025f, px2, py2, -0.025f, px2, py1, -0.025f, px1, py1, -0.025f,
                     0, 1, 1, 0, 0, 0, 1, br, bg, bb, Math.max(ba, 220), CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
