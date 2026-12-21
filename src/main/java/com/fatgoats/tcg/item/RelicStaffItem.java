@@ -97,6 +97,8 @@ public class RelicStaffItem extends Item {
             CardDefinition def = getSocketedDef(staff);
             float dmg = 4.0f + (def.atk() / 420.0f);
             if (staff.getOrCreateTag().getBoolean(TAG_FOIL)) dmg *= 1.25f;
+            int prestige = CardHelper.getPrestige(staff);
+            if (prestige > 0) dmg *= (1.0f + prestige * 0.20f);
             CardElement el = def.element();
             Vec3 eye = sp.getEyePosition();
             Vec3 look = sp.getLookAngle();

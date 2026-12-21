@@ -48,10 +48,11 @@ public class TradingCardItem extends Item {
     public Component getName(ItemStack stack) {
         boolean foil = CardHelper.isFoil(stack);
         int grade = CardHelper.getGrade(stack);
-        String prefix = foil ? "✦ " : "";
+        int prestige = CardHelper.getPrestige(stack);
+        String prefix = (prestige > 0 ? "★".repeat(prestige) + " " : "") + (foil ? "✦ " : "");
         String suffix = grade > 0 ? " [" + CardHelper.gradeLabel(grade) + "]" : "";
         return Component.literal(prefix + cardDef.name() + suffix)
-                .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(cardDef.rarity().rgb)));
+                .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(prestige > 0 ? 0xF08CE8 : cardDef.rarity().rgb)));
     }
 
     @Override
@@ -94,6 +95,15 @@ public class TradingCardItem extends Item {
 
         if (foil) {
             tooltip.add(Component.literal("✦ HOLOGRAPHIC FOIL EDITION").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+        }
+        int prestige = CardHelper.getPrestige(stack);
+        if (prestige > 0) {
+            tooltip.add(Component.literal("◆ PRISMATIC " + "★".repeat(prestige) + "  (+" + (prestige * 20) + "% Power)")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+        }
+        if (stack.hasTag() && stack.getTag().contains("PhotoOwner")) {
+            tooltip.add(Component.literal("▣ Trophy Photo • " + stack.getTag().getString("PhotoOwner")
+                    + " (" + stack.getTag().getString("PhotoDate") + ")").withStyle(ChatFormatting.AQUA));
         }
         if (grade > 0) {
             tooltip.add(Component.literal("◆ ACRYLIC SLAB • " + CardHelper.gradeLabel(grade) + " (" + CardHelper.conditionName(grade) + ")")

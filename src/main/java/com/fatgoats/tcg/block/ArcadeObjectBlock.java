@@ -82,10 +82,10 @@ public class ArcadeObjectBlock extends Block implements EntityBlock {
 
             switch (type) {
                 case CLAW_MACHINE -> {
-                    // Left/right joystick nudge on lower left bezel, DROP button on lower right!
-                    if (local.y < 0.72 && local.x < -0.05) {
+                    // Joystick sits at y=0.76..0.94, x=-0.20; DROP button sits lower-right!
+                    if (local.y < 1.05 && local.x < 0.0) {
                         int dx = local.x < -0.22 ? -1 : 1;
-                        int dz = (local.y < 0.48) ? 1 : -1;
+                        int dz = (local.y < 0.78) ? 1 : -1;
                         be.clawNudge(sp, sl, dx, dz);
                     } else if (sp.isShiftKeyDown()) {
                         be.clawNudge(sp, sl, 1, 0);

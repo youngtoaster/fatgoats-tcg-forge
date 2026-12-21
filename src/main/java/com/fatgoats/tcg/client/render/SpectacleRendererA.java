@@ -103,16 +103,25 @@ public final class SpectacleRendererA {
         boxBrass(buffers, pose, -0.16f, 0.02f, -0.12f, 0.16f, 0.24f, 0.12f, 255, 234, 130, fb, overlay);
         pose.popPose();
 
-        // Bracket lines & names!
+        // Bracket connector bars & live names!
         String champ = st.getString("TournChamp");
         ListTag roster = st.getList("TournPlayers", Tag.TAG_STRING);
+        boxBrass(buffers, pose, -0.60f, 1.24f, 0.09f, 0.60f, 1.27f, 0.11f, 255, 224, 130, fb, overlay);
+        boxBrass(buffers, pose, -0.015f, 1.04f, 0.09f, 0.015f, 1.48f, 0.11f, 255, 224, 130, fb, overlay);
         drawPlaque(font, pose, buffers, "TOURNAMENT BRACKET", 0f, 1.76f, 0.11f, 0.0068f, 0xFFFFD966, 0xEE0B1021);
         if (!champ.isEmpty()) {
             drawPlaque(font, pose, buffers, "FINAL: " + st.getString("TournSemi1") + " vs " + st.getString("TournSemi2"),
-                    0f, 1.38f, 0.11f, 0.0052f, 0xFF62D6F5, 0xEE0B1021);
-            drawPlaque(font, pose, buffers, "♛ " + champ, 0f, 1.05f, 0.12f, 0.0076f, 0xFFFFD966, 0xEE181020);
+                    0f, 1.42f, 0.115f, 0.0052f, 0xFF62D6F5, 0xEE0B1021);
+            drawPlaque(font, pose, buffers, "♛ " + champ, 0f, 1.02f, 0.125f, 0.0076f, 0xFFFFD966, 0xEE181020);
         } else {
-            drawPlaque(font, pose, buffers, "SEATS: " + roster.size() + "/4", 0f, 1.28f, 0.11f, 0.0064f, 0xFF63F3E1, 0xEE0B1021);
+            drawPlaque(font, pose, buffers, "SEATS: " + roster.size() + "/4", 0f, 1.54f, 0.115f, 0.0056f, 0xFF63F3E1, 0xEE0B1021);
+            for (int i = 0; i < 4; i++) {
+                String slotName = (i < roster.size()) ? roster.getString(i) : "OPEN / NPC";
+                float sx = (i < 2) ? -0.44f : 0.44f;
+                float sy = (i % 2 == 0) ? 1.32f : 1.06f;
+                drawPlaque(font, pose, buffers, slotName, sx, sy, 0.118f, 0.0044f,
+                        (i < roster.size()) ? 0xFF7CE08A : 0xFFB2C6DD, 0xEE0B1021);
+            }
         }
         if (celebrate) {
             float rp = t / 5.2f;
@@ -180,10 +189,16 @@ public final class SpectacleRendererA {
             boxSolid(buffers, pose, -0.025f, 0.18f, 0.015f, 0.025f, 0.23f, 0.045f, 215, 52, 66, fb, overlay);
             pose.popPose();
         }
-        String[] descs = {"1 DIAMOND", "3 EMERALDS", "ANY FOIL"};
+        String[] descs = {"1 DIAMOND", "3 EMERALDS", "FOIL (KEPT)"};
         drawPlaque(font, pose, buffers, "WANTED BOUNTY", 0f, 1.98f, 0.12f, 0.0072f, 0xFFFFD966, 0xEE180D0A);
         drawPlaque(font, pose, buffers, descs[activeIdx], px[activeIdx], 1.24f, 0.14f, 0.0044f, 0xFF1A1008, 0xFFEED8A8);
         if (claimed) {
+            // Slamming 3D red rubber stamp block!
+            float stampZ = t < 0.35f ? Mth.lerp(t / 0.35f, 0.56f, 0.16f) : Mth.lerp(Math.min(1f, (t - 0.35f) / 0.5f), 0.16f, 0.38f);
+            if (t < 0.9f) {
+                boxSolid(buffers, pose, -0.18f, 1.16f, stampZ, 0.18f, 1.36f, stampZ + 0.08f, 218, 42, 58, fb, overlay);
+                boxWalnut(buffers, pose, -0.06f, 1.20f, stampZ + 0.08f, 0.06f, 1.32f, stampZ + 0.28f, fb, overlay);
+            }
             drawShards(buffers, pose, 0f, 1.32f, 0.24f, Math.min(1f, t / 1.8f), 16, 0xFFD966, 0xFFFF6B6B, overlay);
             drawPlaque(font, pose, buffers, "CLAIMED! " + be.getLabel(), 0f, 1.56f, 0.28f, 0.0085f, 0xFFFF6B6B, 0xEE180A0A);
         } else if (aimed) {

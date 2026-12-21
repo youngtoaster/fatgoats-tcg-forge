@@ -192,8 +192,12 @@ public final class ArcadeShopRenderers {
                 pose.popPose();
             }
             boxGlass(buffers, pose, -0.20f, 0.84f, -0.20f, 0.24f, 1.18f, 0.24f, 255, 236, 150, 32, fb);
-            drawPlaque(font, pose, buffers, st.getString("AppEst") + " · " + st.getInt("AppCenter") + "% CENTER", 0f, 1.38f, 0f, 0.0056f, 0xFFFFD966, 0xEE0D121E);
-            drawPlaque(font, pose, buffers, "SALVAGE: " + st.getInt("AppVal") + "◆", 0f, 1.24f, 0f, 0.0050f, 0xFF63F3E1, 0xEE0D121E);
+            drawPlaque(font, pose, buffers, st.getString("AppEst") + " · " + st.getInt("AppCenter") + "% CENTER", 0f, 1.44f, 0f, 0.0056f, 0xFFFFD966, 0xEE0D121E);
+            if (def != null) {
+                drawPlaque(font, pose, buffers, def.rarity().shortLabel + " · " + def.element().label.toUpperCase()
+                        + (CardHelper.isFoil(s) ? " · FOIL" : ""), 0f, 1.32f, 0f, 0.0046f, 0xFF000000 | def.rarity().rgb, 0xEE0D121E);
+            }
+            drawPlaque(font, pose, buffers, "SALVAGE: " + st.getInt("AppVal") + "◆", 0f, 1.20f, 0f, 0.0050f, 0xFF63F3E1, 0xEE0D121E);
         } else if (aimed) {
             drawPlaque(font, pose, buffers, "HOLD CARD · APPRAISE", 0f, 1.26f, 0f, 0.0058f, 0xFFFFD966, 0xEE0D121E);
         }
@@ -232,6 +236,15 @@ public final class ArcadeShopRenderers {
             } else {
                 ListTag pulled = st.getList("RipCards", Tag.TAG_COMPOUND);
                 float rp = (t - 0.85f) / 3.35f;
+                // Flying ripped top-foil wrapper strip!
+                if (rp < 0.45f) {
+                    float wp = rp / 0.45f;
+                    pose.pushPose();
+                    pose.translate(0.18f * wp, 1.18f + wp * 0.95f, 0.14f * wp);
+                    pose.mulPose(Axis.ZP.rotationDegrees(wp * 420f));
+                    boxBrass(buffers, pose, -0.15f, -0.02f, -0.015f, 0.15f, 0.02f, 0.015f, 255, 224, 130, fb, overlay);
+                    pose.popPose();
+                }
                 int n = pulled.size();
                 for (int i = 0; i < n; i++) {
                     CompoundTag ct = pulled.getCompound(i);

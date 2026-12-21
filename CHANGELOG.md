@@ -1,3 +1,22 @@
+## 12.1.0 · Grand Spectacle Polish & QA
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. All original card faces, backs, wear textures, and foils remain unchanged.
+
+Full QA & animation overhaul across all `v11.0` & `v12.0` objects and items:
+- **Claw Machine Joystick Hitbox Fix (`claw_machine`):** Clicking directly on the 3D joystick (`y < 1.05, x < 0`) now tilts & nudges the gantry properly instead of accidentally dropping the claw!
+- **Lucky Scratch-Off 1st-Person Animation (`scratch_ticket`):** Added `ScratchTicketHandAnim` — right-clicking lifts the 3-panel golden ticket cleanly in 1st person and scrubs a **3D Golden Goat Coin** back and forth scraping sparkling silver foil flakes off panels `1 → 2 → 3`! (Dedicated-server safe via `DistExecutor`.)
+- **Orbiting Holo-Drone Real Magnet (`card_drone`):** Active Holo-Drones now genuinely **magnetically pull nearby dropped cards, packs & items** within `5.5` blocks straight toward you!
+- **Prismatic & Trophy Photo Tooltips + Relic Power Scaling:** Cards ascended at the Prestige Shrine display **`★1–★3`**, rainbow purple titles, **`+20%` Relic Staff damage per tier**, and Trophy Photo prints show **`▣ Trophy Photo • <Owner> (<Date>)`**!
+- **Tournament Bracket Board (`tournament_board`):** Now renders glowing golden bracket connector rails and all **4 live seated player names** before starting!
+- **Daily Streak Kiosk (`streak_kiosk`):** Now lights up the **local player's real consecutive day orbs (`1–7`)** and displays live `STREAK: X/7`!
+- **Bounty Wanted Board (`bounty_board`):** Added a physical **3D slamming red rubber stamp block** on claim and clarified `FOIL (KEPT)` on bounty #3!
+- **Holo Photo Booth (`photo_booth`):** Added a **sliding brass photo dispenser tray** pushing the framed Trophy Card outward after the camera flash!
+- **Walkout Gate (`walkout_gate`):** Added **twin sweeping golden volumetric spotlight cones** during walkouts!
+- **Airdrop & Meteor Overhaul:** Golden Supply Crate now flashes a sky flare column + **4 swinging brass latch doors bursting open** on touchdown + **`TOUCHDOWN!`** plaque; Cosmic Meteor adds a **5-cube fiery comet tail**, pulsing **Celestial Crater Crystal**, and **`IMPACT!`** plaque!
+- **Pack Ripper & Appraisal Desk:** Added **flying ripped top-foil wrapper strip** on slice, and live **Rarity · Element · FOIL** status lines on the Appraisal hologram!
+
 ## 12.0.0 · Grand Spectacle
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17

@@ -126,13 +126,23 @@ public final class SpectacleWorldShowHandler {
                         boxSolid(buffers, pose, -1.1f, 2.2f, -1.1f, 1.1f, 2.55f, 1.1f, 255, 212, 86, fb, ov);
                         boxSolid(buffers, pose, -0.04f, 0.8f, -0.04f, 0.04f, 2.2f, 0.04f, 240, 240, 240, fb, ov);
                     }
-                    // Heavy golden crate
+                    // Heavy golden crate + 4 swinging side latch doors that burst open on touchdown!
                     float burst = fall >= 0.98f ? (p - 0.65f) / 0.35f : 0f;
+                    boxGlass(buffers, pose, -0.14f, 0.96f, -0.14f, 0.14f, 10f, 0.14f, 255, 224, 96, (int) (72 * (1f - burst)), fb);
                     boxBrass(buffers, pose, -0.52f, 0f, -0.52f, 0.52f, 0.96f, 0.52f, 255, 218, 98, fb, ov);
-                    boxSolid(buffers, pose, -0.42f, 0.14f, -0.54f, 0.42f, 0.82f, 0.54f, 28, 34, 58, fb, ov);
+                    float doorOpen = burst * 82f;
+                    for (int side = 0; side < 4; side++) {
+                        pose.pushPose();
+                        pose.mulPose(Axis.YP.rotationDegrees(side * 90f));
+                        pose.translate(0f, 0.06f, 0.52f);
+                        pose.mulPose(Axis.XP.rotationDegrees(doorOpen));
+                        boxSolid(buffers, pose, -0.44f, 0f, 0f, 0.44f, 0.80f, 0.06f, 28, 34, 58, fb, ov);
+                        pose.popPose();
+                    }
                     if (burst > 0f) {
                         drawShockwave(buffers, pose, 0f, 0.3f, 0f, 0.4f + burst * 2.8f, 0xFFD966, (int) (235 * (1f - burst)), true);
                         drawShards(buffers, pose, 0f, 0.8f, 0f, burst, 24, 0xFFD966, 0xFFF08CE8, ov);
+                        drawPlaque(mc.font, pose, buffers, "✦ TOUCHDOWN! ✦", 0f, 2.0f, 0f, 0.014f, 0xFFFFD966, 0xEE0D0A1A);
                     }
                     pose.popPose();
                     drew = true;
@@ -144,14 +154,29 @@ public final class SpectacleWorldShowHandler {
                     pose.pushPose();
                     pose.translate(rel.x + xOff, rel.y + yOff, rel.z);
                     if (fall < 0.99f) {
+                        // Fiery comet tail cubes trailing behind meteor!
+                        for (int ti = 1; ti <= 5; ti++) {
+                            float off = ti * 1.1f;
+                            float sz = 0.52f * (1f - ti * 0.14f);
+                            boxSolid(buffers, pose, off * 0.45f - sz, off - sz, -sz, off * 0.45f + sz, off + sz, sz, 255, 160 - ti * 20, 48, fb, ov);
+                        }
                         pose.mulPose(Axis.YP.rotationDegrees(time * 320f));
                         boxSolid(buffers, pose, -0.75f, -0.75f, -0.75f, 0.75f, 0.75f, 0.75f, 255, 118, 42, fb, ov);
                         boxSolid(buffers, pose, -0.48f, -0.48f, -0.48f, 0.48f, 0.48f, 0.48f, 255, 240, 128, fb, ov);
                     } else {
                         float bp = (p - 0.45f) / 0.55f;
+                        // Pulsing Celestial Crater Crystal + sky pillar!
+                        pose.pushPose();
+                        pose.translate(0f, 0.95f, 0f);
+                        pose.mulPose(Axis.YP.rotationDegrees(time * 90f));
+                        pose.mulPose(Axis.XP.rotationDegrees(45f));
+                        pose.mulPose(Axis.ZP.rotationDegrees(45f));
+                        boxSolid(buffers, pose, -0.32f, -0.32f, -0.32f, 0.32f, 0.32f, 0.32f, 255, 212, 92, fb, ov);
+                        pose.popPose();
                         boxGlass(buffers, pose, -0.35f, 0f, -0.35f, 0.35f, 12f, 0.35f, 255, 185, 86, (int) (130 * (1f - bp)), fb);
                         drawShockwave(buffers, pose, 0f, 0.25f, 0f, 0.5f + bp * 4.2f, 0xFF9654, (int) (240 * (1f - bp)), true);
                         drawShards(buffers, pose, 0f, 0.8f, 0f, bp, 28, 0xFF9654, 0xFFFFE57F, ov);
+                        drawPlaque(mc.font, pose, buffers, "✦ METEOR IMPACT! ✦", 0f, 2.4f, 0f, 0.015f, 0xFFFF9654, 0xEE180C0A);
                     }
                     pose.popPose();
                     drew = true;

@@ -103,6 +103,14 @@ public final class SpectacleRendererB {
             float fh = 1.6f + 0.6f * Mth.sin(t * 14f);
             boxGlass(buffers, pose, -0.48f, 0.18f, 0.24f, -0.40f, fh, 0.32f, 255, 212, 90, 175, fb);
             boxGlass(buffers, pose, 0.40f, 0.18f, 0.24f, 0.48f, fh, 0.32f, 255, 212, 90, 175, fb);
+            // Sweeping overhead golden spotlights!
+            for (float sx : new float[]{-0.46f, 0.46f}) {
+                pose.pushPose();
+                pose.translate(sx, 2.24f, 0.08f);
+                pose.mulPose(Axis.ZP.rotationDegrees((sx < 0 ? 18f : -18f) + Mth.sin(t * 5f) * 10f));
+                boxGlass(buffers, pose, -0.10f, -2.35f, -0.10f, 0.10f, 0f, 0.10f, 255, 232, 130, 52, fb);
+                pose.popPose();
+            }
             drawPlaque(font, pose, buffers, "NOW ENTERING", 0f, 2.74f, 0.26f, 0.0066f, 0xFFFFD966, 0xEE180D0A);
             drawPlaque(font, pose, buffers, be.getSubLabel(), 0f, 2.54f, 0.26f, 0.0094f, 0xFFFFFFFF, 0xEE180D0A);
         } else {
@@ -118,13 +126,22 @@ public final class SpectacleRendererB {
 
         boxObs(buffers, pose, -0.40f, 0f, -0.32f, 0.40f, 1.88f, 0.30f, light, overlay);
         boxBrass(buffers, pose, -0.42f, 1.82f, -0.34f, 0.42f, 1.92f, 0.34f, 255, 224, 140, fb, overlay);
-        // 7 glowing Day Orbs across front face!
+        // 7 glowing Day Orbs synced to the LOCAL PLAYER'S real streak!
+        int myStreak = 0;
+        var localP = net.minecraft.client.Minecraft.getInstance().player;
+        if (localP != null && be.getStateTag().contains("Streaks")) {
+            var streaks = be.getStateTag().getCompound("Streaks");
+            String uid = localP.getUUID().toString();
+            if (streaks.contains(uid)) myStreak = streaks.getCompound(uid).getInt("Streak");
+        }
         for (int i = 0; i < 7; i++) {
             float ox = -0.27f + i * 0.09f;
-            boolean lit = stamped || (i < 3 && Mth.sin(time * 3f + i) > 0f);
+            boolean lit = (i < myStreak);
             boxSolid(buffers, pose, ox - 0.028f, 1.38f, 0.30f, ox + 0.028f, 1.44f, 0.33f,
                     lit ? (i == 6 ? 255 : 99) : 45, lit ? (i == 6 ? 215 : 243) : 55, lit ? (i == 6 ? 90 : 225) : 78, fb, overlay);
         }
+        drawPlaque(font, pose, buffers, "STREAK: " + myStreak + "/7", 0f, 1.54f, 0.34f, 0.0046f,
+                myStreak >= 7 ? 0xFFFFD966 : 0xFF63F3E1, 0xEE0A1020);
         // Brass punch stamper head chomping down!
         float stampY = stamped && t < 0.7f ? Mth.lerp(Mth.sin((t / 0.7f) * (float) Math.PI), 1.12f, 0.88f) : 1.12f;
         boxBrass(buffers, pose, -0.18f, stampY, 0.28f, 0.18f, stampY + 0.10f, 0.42f, 255, 224, 140, fb, overlay);
@@ -162,10 +179,13 @@ public final class SpectacleRendererB {
             } else if (t < 1.85f) {
                 boxGlass(buffers, pose, -0.60f, 0.0f, -0.25f, 0.60f, 2.25f, 0.60f, 255, 255, 255, 200, fb);
             } else {
+                // Real sliding brass dispenser tray pushing out the framed Trophy Photo!
+                float slide = Math.min(1f, (t - 1.85f) / 0.65f);
+                boxBrass(buffers, pose, -0.22f, 0.54f, -0.14f, 0.22f, 0.60f, -0.02f + slide * 0.38f, 255, 224, 140, fb, overlay);
                 CardDefinition def = ModCards.get(be.getCardId());
                 if (def != null) {
                     pose.pushPose();
-                    pose.translate(0f, 1.18f, 0.22f);
+                    pose.translate(0f, 0.90f + slide * 0.28f, -0.04f + slide * 0.34f);
                     pose.scale(0.42f, 0.42f, 0.42f);
                     CardRenderUtil.renderCard3D(pose, buffers, def, false, be.isFoil(), be.getGrade(), fb, overlay, time);
                     pose.popPose();

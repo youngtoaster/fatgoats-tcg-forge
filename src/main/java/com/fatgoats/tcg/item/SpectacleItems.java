@@ -92,6 +92,11 @@ public final class SpectacleItems {
         @Override
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
+            if (level.isClientSide && hand == InteractionHand.MAIN_HAND) {
+                int sc = stack.hasTag() ? Math.min(2, stack.getTag().getInt("Scratched")) : 0;
+                net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                        () -> () -> com.fatgoats.tcg.client.render.ScratchTicketHandAnim.trigger(sc));
+            }
             if (!level.isClientSide && player instanceof ServerPlayer sp && level instanceof ServerLevel sl) {
                 CompoundTag tag = stack.getOrCreateTag();
                 int stage = tag.getInt("Scratched") + 1;
@@ -190,6 +195,22 @@ public final class SpectacleItems {
         @Override
         public boolean isFoil(ItemStack stack) {
             return stack.hasTag() && stack.getTag().getBoolean(TAG_ACTIVE);
+        }
+
+        @Override
+        public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+            if (level.isClientSide || !(entity instanceof ServerPlayer sp) || level.getGameTime() % 4 != 0) return;
+            if (!stack.hasTag() || !stack.getTag().getBoolean(TAG_ACTIVE)) return;
+            // Real magnetic pickup radius (5.5 blocks) for dropped cards, packs & items!
+            net.minecraft.world.phys.AABB box = sp.getBoundingBox().inflate(5.5, 3.0, 5.5);
+            for (ItemEntity ie : level.getEntitiesOfClass(ItemEntity.class, box, e -> !e.hasPickUpDelay() && e.isAlive())) {
+                Vec3 dir = sp.position().add(0, 0.8, 0).subtract(ie.position());
+                double dist = dir.length();
+                if (dist > 0.35 && dist < 5.5) {
+                    ie.setDeltaMovement(ie.getDeltaMovement().add(dir.normalize().scale(0.16)));
+                    ie.hasImpulse = true;
+                }
+            }
         }
 
         @Override
