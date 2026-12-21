@@ -81,6 +81,9 @@ public final class PvPDuelManager {
         int ultA = 0, ultB = 0;
         int koA = 0, koB = 0;
         boolean guardA = false, guardB = false;
+        boolean defModeA = false, defModeB = false;
+        int hype = 0;
+        int summonSeqA = 0, summonSeqB = 0;
         boolean turnA = true;
         int animKind = 0;       // 0=none, 1=strike, 2=guard, 3=ultimate, 4=ko
         boolean animFromA = true;
@@ -404,6 +407,9 @@ public final class PvPDuelManager {
         if (def == null) def = ModCards.random(RNG);
         d.cardB = def.id();
         d.slotHpB = Math.max(400, Math.round(def.hp() * NPC_MULT[d.npcDiff]));
+        d.defModeB = false;
+        d.summonSeqB++;
+        d.hype = Math.min(100, d.hype + 15);
         sl.sendParticles(ParticleTypes.END_ROD, d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.05, d.arenaPos.getZ() + 0.85, 14, 0.25, 0.25, 0.25, 0.05);
         sl.playSound(null, d.arenaPos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.15f);
     }
@@ -422,9 +428,11 @@ public final class PvPDuelManager {
         }
 
         boolean doGuard = (d.ultB < 100 && RNG.nextFloat() < 0.18f);
+        d.defModeB = doGuard || (d.slotHpB > 0 && d.slotHpB < 600 && d.ultB < 100 && RNG.nextFloat() < 0.35f);
         if (doGuard) {
             d.guardB = true;
             d.ultB = Math.min(100, d.ultB + 25);
+            d.hype = Math.min(100, d.hype + 15);
             d.animKind = 2;
             d.animFromA = false;
             d.animDmg = 0;
@@ -433,23 +441,27 @@ public final class PvPDuelManager {
             sl.playSound(null, d.arenaPos, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9f, 1.25f);
         } else {
             boolean isUlt = d.ultB >= 100;
+            boolean hypeCrit = d.hype >= 100;
             float mult = (defDef != null ? atkDef.element().matchupAgainst(defDef.element()) : 1.0f) * NPC_MULT[d.npcDiff];
             if (isUlt) { mult *= 1.65f; d.ultB = 0; }
             else { d.ultB = Math.min(100, d.ultB + 34); }
-            int dmg = Math.max(150, Math.round(atkDef.atk() * mult * (d.guardA ? 0.45f : 1.0f) * (0.40f + RNG.nextFloat() * 0.13f)));
+            if (hypeCrit) { mult *= 1.25f; d.hype = 0; }
+            else { d.hype = Math.min(100, d.hype + (isUlt ? 35 : 20)); }
+            float defReduce = d.defModeA ? 0.58f : 1.0f;
+            int dmg = Math.max(150, Math.round(atkDef.atk() * mult * (d.guardA ? 0.45f : 1.0f) * defReduce * (0.40f + RNG.nextFloat() * 0.13f)));
 
             boolean ko = false;
             d.guardA = false;
             if (!d.cardA.isEmpty()) {
                 d.slotHpA = Math.max(0, d.slotHpA - dmg);
-                if (d.slotHpA <= 0) { ko = true; d.cardA = ""; d.koB++; }
+                if (d.slotHpA <= 0) { ko = true; d.cardA = ""; d.defModeA = false; d.koB++; d.hype = Math.min(100, d.hype + 30); }
             }
             d.lpA = Math.max(0, d.lpA - (ko ? dmg : Math.round(dmg * 0.62f)));
             d.animKind = ko ? 4 : (isUlt ? 3 : 1);
             d.animFromA = false;
             d.animDmg = dmg;
             d.animSeq++;
-            d.lastLog = d.nameB + (isUlt ? " UNLEASHED ULTIMATE" : " struck") + " for " + dmg + (ko ? " (KO!)" : " DMG!");
+            d.lastLog = d.nameB + (isUlt ? " UNLEASHED ULTIMATE" : (hypeCrit ? " HYPE CRIT" : " struck")) + " for " + dmg + (ko ? " (KO!)" : " DMG!");
             sl.playSound(null, d.arenaPos, isUlt ? SoundEvents.TRIDENT_THUNDER : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0f, isUlt ? 1.15f : 0.95f);
             sl.sendParticles(isUlt ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.CRIT,
                     d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.15, d.arenaPos.getZ() + 0.5, isUlt ? 32 : 16, 0.4, 0.3, 0.4, 0.18);
@@ -502,13 +514,26 @@ public final class PvPDuelManager {
                 sp.displayClientMessage(Component.literal("You haven't collected this card.").withStyle(ChatFormatting.RED), true);
                 return;
             }
-            if (isA) { d.cardA = def.id(); d.slotHpA = def.hp(); }
-            else { d.cardB = def.id(); d.slotHpB = def.hp(); }
+            if (isA) { d.cardA = def.id(); d.slotHpA = def.hp(); d.defModeA = false; d.summonSeqA++; }
+            else { d.cardB = def.id(); d.slotHpB = def.hp(); d.defModeB = false; d.summonSeqB++; }
+            d.hype = Math.min(100, d.hype + 15);
             d.lastLog = sp.getScoreboardName() + " summoned " + def.name() + "!";
             sp.level().playSound(null, d.arenaPos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.35f);
             if (sp.level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.END_ROD, d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.05, d.arenaPos.getZ() + (isA ? 0.15 : 0.85), 14, 0.25, 0.25, 0.25, 0.05);
             }
+            broadcastTable(sp.server, d, false);
+            syncPvPHud(sp.server, d, false, false);
+            return;
+        }
+
+        if (action == C2SPvPDuelPacket.TOGGLE_MODE) {
+            if ((isA ? d.cardA : d.cardB).isEmpty()) return;
+            boolean newDef;
+            if (isA) { d.defModeA = !d.defModeA; newDef = d.defModeA; }
+            else { d.defModeB = !d.defModeB; newDef = d.defModeB; }
+            d.lastLog = sp.getScoreboardName() + " switched to " + (newDef ? "DEFENSE POSITION!" : "ATTACK POSITION!");
+            sp.level().playSound(null, d.arenaPos, SoundEvents.ARMOR_EQUIP_GOLD, SoundSource.PLAYERS, 0.9f, newDef ? 0.9f : 1.3f);
             broadcastTable(sp.server, d, false);
             syncPvPHud(sp.server, d, false, false);
             return;
@@ -529,6 +554,7 @@ public final class PvPDuelManager {
         if (action == C2SPvPDuelPacket.GUARD) {
             if (isA) { d.guardA = true; d.ultA = Math.min(100, d.ultA + 25); }
             else { d.guardB = true; d.ultB = Math.min(100, d.ultB + 25); }
+            d.hype = Math.min(100, d.hype + 15);
             d.animKind = 2;
             d.animFromA = isA;
             d.animDmg = 0;
@@ -537,6 +563,7 @@ public final class PvPDuelManager {
             sp.level().playSound(null, d.arenaPos, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9f, 1.25f);
         } else {
             boolean isUlt = (action == C2SPvPDuelPacket.ULTIMATE) && (isA ? d.ultA >= 100 : d.ultB >= 100);
+            boolean hypeCrit = d.hype >= 100;
             float mult = defDef != null ? atkDef.element().matchupAgainst(defDef.element()) : 1.0f;
             if (isUlt) {
                 mult *= 1.85f;
@@ -545,22 +572,26 @@ public final class PvPDuelManager {
                 if (isA) d.ultA = Math.min(100, d.ultA + 35);
                 else d.ultB = Math.min(100, d.ultB + 35);
             }
+            if (hypeCrit) { mult *= 1.25f; d.hype = 0; }
+            else { d.hype = Math.min(100, d.hype + (isUlt ? 35 : 20)); }
             boolean guarded = isA ? d.guardB : d.guardA;
-            int dmg = Math.max(180, Math.round(atkDef.atk() * mult * (guarded ? 0.45f : 1.0f) * (0.45f + RNG.nextFloat() * 0.14f)));
+            boolean defPos = isA ? d.defModeB : d.defModeA;
+            float stanceMult = defPos ? 0.58f : 1.0f;
+            int dmg = Math.max(180, Math.round(atkDef.atk() * mult * (guarded ? 0.45f : 1.0f) * stanceMult * (0.45f + RNG.nextFloat() * 0.14f)));
 
             boolean ko = false;
             if (isA) {
                 d.guardB = false;
                 if (!d.cardB.isEmpty()) {
                     d.slotHpB = Math.max(0, d.slotHpB - dmg);
-                    if (d.slotHpB <= 0) { ko = true; d.cardB = ""; d.koA++; }
+                    if (d.slotHpB <= 0) { ko = true; d.cardB = ""; d.defModeB = false; d.koA++; d.hype = Math.min(100, d.hype + 30); }
                 }
                 d.lpB = Math.max(0, d.lpB - (ko ? dmg : Math.round(dmg * 0.65f)));
             } else {
                 d.guardA = false;
                 if (!d.cardA.isEmpty()) {
                     d.slotHpA = Math.max(0, d.slotHpA - dmg);
-                    if (d.slotHpA <= 0) { ko = true; d.cardA = ""; d.koB++; }
+                    if (d.slotHpA <= 0) { ko = true; d.cardA = ""; d.defModeA = false; d.koB++; d.hype = Math.min(100, d.hype + 30); }
                 }
                 d.lpA = Math.max(0, d.lpA - (ko ? dmg : Math.round(dmg * 0.65f)));
             }
@@ -569,7 +600,7 @@ public final class PvPDuelManager {
             d.animFromA = isA;
             d.animDmg = dmg;
             d.animSeq++;
-            d.lastLog = sp.getScoreboardName() + (isUlt ? " UNLEASHED ULTIMATE" : " struck") + " for " + dmg + (ko ? " (KO!)" : " DMG!");
+            d.lastLog = sp.getScoreboardName() + (isUlt ? " UNLEASHED ULTIMATE" : (hypeCrit ? " HYPE CRIT" : " struck")) + " for " + dmg + (ko ? " (KO!)" : " DMG!");
 
             if (sp.level() instanceof ServerLevel sl) {
                 sl.playSound(null, d.arenaPos, isUlt ? SoundEvents.TRIDENT_THUNDER : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0f, isUlt ? 1.15f : 1.0f);
@@ -744,6 +775,11 @@ public final class PvPDuelManager {
         t.putInt("KoB", d.koB);
         t.putBoolean("GuardA", d.guardA);
         t.putBoolean("GuardB", d.guardB);
+        t.putBoolean("DefModeA", d.defModeA);
+        t.putBoolean("DefModeB", d.defModeB);
+        t.putInt("Hype", d.hype);
+        t.putInt("SummonSeqA", d.summonSeqA);
+        t.putInt("SummonSeqB", d.summonSeqB);
         t.putBoolean("TurnA", d.turnA);
         t.putInt("AnimKind", d.animKind);
         t.putBoolean("AnimFromA", d.animFromA);
@@ -765,6 +801,9 @@ public final class PvPDuelManager {
         t.putInt("MyKo", forA ? d.koA : d.koB);
         t.putInt("OppKo", forA ? d.koB : d.koA);
         t.putInt("MyUlt", forA ? d.ultA : d.ultB);
+        t.putBoolean("MyDefMode", forA ? d.defModeA : d.defModeB);
+        t.putBoolean("OppDefMode", forA ? d.defModeB : d.defModeA);
+        t.putInt("Hype", d.hype);
         t.putBoolean("MyTurn", forA == d.turnA);
         t.putString("Log", d.lastLog);
         return t;

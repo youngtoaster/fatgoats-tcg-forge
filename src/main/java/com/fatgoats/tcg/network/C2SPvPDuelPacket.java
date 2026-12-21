@@ -13,6 +13,7 @@ public record C2SPvPDuelPacket(int action, String cardId) {
     public static final int ULTIMATE = 2;
     public static final int FORFEIT = 3;
     public static final int PLACE_CARD = 4;
+    public static final int TOGGLE_MODE = 5;
 
     public C2SPvPDuelPacket(int action) {
         this(action, "");

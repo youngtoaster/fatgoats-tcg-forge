@@ -65,6 +65,10 @@ public final class DuelTableWorldRenderer {
         int lpA = 4000, lpB = 4000;
         int koA = 0, koB = 0;
         boolean guardA = false, guardB = false;
+        boolean defModeA = false, defModeB = false;
+        int hype = 0;
+        int summonSeqA = 0, summonSeqB = 0;
+        long summonStartA = 0L, summonStartB = 0L;
         boolean turnA = true;
         int animKind = 0;
         boolean animFromA = true;
@@ -99,6 +103,21 @@ public final class DuelTableWorldRenderer {
             this.koB = t.getInt("KoB");
             this.guardA = t.getBoolean("GuardA");
             this.guardB = t.getBoolean("GuardB");
+            this.defModeA = t.getBoolean("DefModeA");
+            this.defModeB = t.getBoolean("DefModeB");
+            this.hype = t.getInt("Hype");
+            int nsA = t.getInt("SummonSeqA");
+            if (nsA != this.summonSeqA) {
+                if (this.summonSeqA > 0) com.fatgoats.tcg.client.DuelArenaAudio.playSummonChime();
+                this.summonSeqA = nsA;
+                this.summonStartA = now;
+            }
+            int nsB = t.getInt("SummonSeqB");
+            if (nsB != this.summonSeqB) {
+                if (this.summonSeqB > 0) com.fatgoats.tcg.client.DuelArenaAudio.playSummonChime();
+                this.summonSeqB = nsB;
+                this.summonStartB = now;
+            }
             this.turnA = t.getBoolean("TurnA");
             int nextSeq = t.getInt("AnimSeq");
             if (nextSeq != this.animSeq) {
@@ -107,6 +126,7 @@ public final class DuelTableWorldRenderer {
                 this.animFromA = t.getBoolean("AnimFromA");
                 this.animDmg = t.getInt("AnimDmg");
                 this.animStartMs = now;
+                com.fatgoats.tcg.client.DuelArenaAudio.playCrowdCheer(this.animKind);
             }
             this.log = t.getString("Log");
         }
@@ -162,7 +182,7 @@ public final class DuelTableWorldRenderer {
             UUID idA, UUID idB, String nameA, String nameB,
             String cardA, String cardB, int slotHpA, int slotHpB,
             int lpA, int lpB, int koA, int koB,
-            boolean guardA, boolean guardB, boolean turnA,
+            boolean guardA, boolean guardB, boolean defModeA, boolean defModeB, int hype, boolean turnA,
             int animKind, boolean animFromA, int animDmg, long animStartMs,
             String log
     ) {}
@@ -179,7 +199,7 @@ public final class DuelTableWorldRenderer {
                         d.idA, d.idB, d.nameA, d.nameB,
                         d.cardA, d.cardB, d.slotHpA, d.slotHpB,
                         d.lpA, d.lpB, d.koA, d.koB,
-                        d.guardA, d.guardB, d.turnA,
+                        d.guardA, d.guardB, d.defModeA, d.defModeB, d.hype, d.turnA,
                         d.animKind, d.animFromA, d.animDmg, d.animStartMs,
                         d.log
                 );
@@ -199,7 +219,7 @@ public final class DuelTableWorldRenderer {
                         d.idA, d.idB, d.nameA, d.nameB,
                         d.cardA, d.cardB, d.slotHpA, d.slotHpB,
                         d.lpA, d.lpB, d.koA, d.koB,
-                        d.guardA, d.guardB, d.turnA,
+                        d.guardA, d.guardB, d.defModeA, d.defModeB, d.hype, d.turnA,
                         d.animKind, d.animFromA, d.animDmg, d.animStartMs,
                         d.log
                 ));
@@ -451,29 +471,40 @@ public final class DuelTableWorldRenderer {
             }
         }
 
-        // Hovering DOUBLE-SIDED 3D Cards in active field lanes so BOTH duelists see BOTH cards clearly!
+        // Hovering DOUBLE-SIDED 3D Cards in active field lanes (ATK vertical vs DEF horizontal + Summon rise!)
+        float sumA = Mth.clamp((now - d.summonStartA) / 850f, 0f, 1f);
+        float sumB = Mth.clamp((now - d.summonStartB) / 850f, 0f, 1f);
         if (defA != null) {
             pose.pushPose();
-            pose.translate(aX, aY, aZ);
-            pose.mulPose(Axis.YP.rotationDegrees(18f));
+            pose.translate(aX, aY - (1f - sumA) * 0.65f, aZ);
+            pose.mulPose(Axis.YP.rotationDegrees(18f + (1f - sumA) * 360f));
             pose.mulPose(Axis.XP.rotationDegrees(aPitch));
-            pose.mulPose(Axis.ZP.rotationDegrees(aRoll));
-            pose.scale(0.98f, 0.98f, 0.98f);
+            pose.mulPose(Axis.ZP.rotationDegrees(aRoll + (d.defModeA ? 90f : 0f)));
+            float sc = 0.98f * Mth.lerp(sumA, 0.35f, 1.0f);
+            pose.scale(sc, sc, sc);
             CardRenderUtil.renderCardDoubleSided3D(pose, buffers, defA, false,
                     CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
             pose.popPose();
         }
         if (defB != null) {
             pose.pushPose();
-            pose.translate(bX, bY, bZ);
-            pose.mulPose(Axis.YP.rotationDegrees(-18f));
+            pose.translate(bX, bY - (1f - sumB) * 0.65f, bZ);
+            pose.mulPose(Axis.YP.rotationDegrees(-18f + (1f - sumB) * 360f));
             pose.mulPose(Axis.XP.rotationDegrees(bPitch));
-            pose.mulPose(Axis.ZP.rotationDegrees(bRoll));
-            pose.scale(0.98f, 0.98f, 0.98f);
+            pose.mulPose(Axis.ZP.rotationDegrees(bRoll + (d.defModeB ? -90f : 0f)));
+            float sc = 0.98f * Mth.lerp(sumB, 0.35f, 1.0f);
+            pose.scale(sc, sc, sc);
             CardRenderUtil.renderCardDoubleSided3D(pose, buffers, defB, false,
                     CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
             pose.popPose();
         }
+
+        // Mini glowing 3D Deck Stack & Graveyard (KO) pedestals flanking each side!
+        CardRenderUtil.renderBox(whiteSolid, pose, 1.98f, 0.0f, -1.30f, 2.34f, 0.28f, -0.82f, 26, 48, 88, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        CardRenderUtil.renderBox(whiteSolid, pose, -2.34f, 0.0f, 0.82f, -1.98f, 0.28f, 1.30f, 82, 26, 42, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        // Graveyard KO stacks
+        if (d.koB > 0) CardRenderUtil.renderBox(whiteSolid, pose, -2.34f, 0.0f, -1.30f, -1.98f, Math.min(0.45f, 0.12f * d.koB), -0.82f, 132, 32, 42, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        if (d.koA > 0) CardRenderUtil.renderBox(whiteSolid, pose, 1.98f, 0.0f, 0.82f, 2.34f, Math.min(0.45f, 0.12f * d.koA), 1.30f, 132, 32, 42, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 
         // Standalone overhead hologram cards (SKIP inside stadium since the 3-screen Jumbotron displays them!)
         if (!hasStadiumJumbotron) {
@@ -514,9 +545,46 @@ public final class DuelTableWorldRenderer {
         }
 
         // ============================================================
-        // PASS 2: TRANSLUCENT VFX (bigger slots, pads, beams, shields, shrink rings)
+        // PASS 2: TRANSLUCENT VFX (Millennium Compass, 3D Summon Pillars, Spell/Trap Slots!)
         // ============================================================
         VertexConsumer glowVc = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
+
+        // Spinning golden Millennium Compass Ring right in the center of the field!
+        pose.pushPose();
+        pose.translate(0f, 0.025f, 0f);
+        pose.mulPose(Axis.YP.rotationDegrees(timeSec * (d.hype >= 100 ? 85f : 26f)));
+        drawRingXZ(glowVc, pose, 0f, 0f, 0f, 0.88f, 0.045f,
+                d.hype >= 100 ? 255 : 245, d.hype >= 100 ? 118 : 206, d.hype >= 100 ? 248 : 98, 195);
+        drawRingXZ(glowVc, pose, 0f, 0f, 0f, 0.56f, 0.032f, 98, 224, 255, 165);
+        pose.popPose();
+
+        // 3D Golden Summoning Portal Pillars when cards materialize onto the field!
+        if (sumA < 1f && defA != null) {
+            float saInv = 1f - sumA;
+            CardRenderUtil.renderBox(glowVc, pose, aX - 0.42f, 0.0f, aZ - 0.42f, aX + 0.42f, 3.2f, aZ + 0.42f,
+                    98, 228, 255, (int) (135 * saInv), CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            drawRingXZ(glowVc, pose, aX, 0.05f + sumA * 1.4f, aZ, 0.45f + sumA * 0.65f, 0.06f, 255, 224, 98, (int) (220 * saInv));
+        }
+        if (sumB < 1f && defB != null) {
+            float sbInv = 1f - sumB;
+            CardRenderUtil.renderBox(glowVc, pose, bX - 0.42f, 0.0f, bZ - 0.42f, bX + 0.42f, 3.2f, bZ + 0.42f,
+                    255, 118, 138, (int) (135 * sbInv), CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            drawRingXZ(glowVc, pose, bX, 0.05f + sumB * 1.4f, bZ, 0.45f + sumB * 0.65f, 0.06f, 255, 224, 98, (int) (220 * sbInv));
+        }
+
+        // Floating DEF Mode translucent cyan energy walls behind defending cards!
+        if (d.defModeA && defA != null) {
+            drawShieldDome(glowVc, pose, aX, aY, aZ, 0.62f, 0.48f, 0.22f, 98, 224, 255, 65);
+        }
+        if (d.defModeB && defB != null) {
+            drawShieldDome(glowVc, pose, bX, bY, bZ, 0.62f, 0.48f, 0.22f, 98, 224, 255, 65);
+        }
+
+        // Extra back-row Spell/Trap glowing holo pads (gives classic Yu-Gi-Oh! 2-row field look!)
+        for (float sx : new float[]{-1.36f, 0.0f, 1.36f}) {
+            drawFlatSlot(glowVc, pose, sx, -1.78f, 0.36f, 0.26f, 180, 118, 248, 85);
+            drawFlatSlot(glowVc, pose, sx, 1.78f, 0.36f, 0.26f, 180, 118, 248, 85);
+        }
 
         // 3 larger glowing card slots per side
         float[] slotXs = {-1.36f, 0.0f, 1.36f};

@@ -25,17 +25,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Placeable Grand Duel Arena Stadium Kit!
- * Builds a complete 25 x 14 x 21 stadium ENTIRELY from custom FatGoats stadium blocks:
- *   - ONE grand centerpiece Duel Arena Table (expands to a massive 5.2 x 6.0 stadium field!)
- *   - Tiered spectator bleachers & panoramic glass balconies overlooking all 4 sides
- *   - Grand entrance archway, gilded pillars & overhead floodlight roof truss
- *   - Suspended 3-screen live overhead Jumbotron camera array STRICTLY linked to the center table!
+ * Placeable Yu-Gi-Oh!-inspired MILLENNIUM COLOSSEUM Stadium Kit!
+ * One click constructs the entire 27W × 17H × 23D Colosseum:
+ *   - Golden Millennium Pyramid entrance with twin glowing obelisk braziers
+ *   - 3-tier stepped Colosseum spectator bowl packed with a live animated cheering crowd
+ *   - 4 corner obelisk floodlight spires + sweeping volumetric spotlights
+ *   - Overhead open-sky star truss ring & floating golden Millennium Sun Crown
+ *   - ONE grand centerpiece Holographic Duel Field strictly linked to 3 enhanced live camera screens!
  */
 public class DuelStadiumKitItem extends Item {
-    private static final int HALF_W = 12; // 25 blocks wide (-12..+12)
-    private static final int HALF_D = 10; // 21 blocks deep (-10..+10)
-    private static final int HEIGHT = 13; // 14 blocks tall (0..13)
+    private static final int HALF_W = 13; // 27 blocks wide (-13..+13)
+    private static final int HALF_D = 11; // 23 blocks deep (-11..+11)
+    private static final int HEIGHT = 16; // 17 blocks tall (0..16)
 
     public DuelStadiumKitItem(Properties props) {
         super(props);
@@ -49,7 +50,7 @@ public class DuelStadiumKitItem extends Item {
 
         if (player.isCrouching()) {
             if (level.isClientSide) {
-                player.displayClientMessage(Component.literal("Stadium Size: 25W × 14H × 21D • 1 Grand Center Table • 3 Linked Camera Screens").withStyle(ChatFormatting.GOLD), true);
+                player.displayClientMessage(Component.literal("Millennium Colosseum: 27W × 17H × 23D • Animated Crowd • Music • 3 Live Cams").withStyle(ChatFormatting.GOLD), true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -60,30 +61,33 @@ public class DuelStadiumKitItem extends Item {
             BlockPos anchor = ctx.getClickedPos().above();
             BlockPos center = anchor.relative(look, HALF_D + 1);
 
-            // Check the entire rotated footprint before touching terrain or consuming a kit.
-            for (int x=-HALF_W; x<=HALF_W; x++) for (int z=-HALF_D; z<=HALF_D; z++) {
-                for (int y=0; y<=HEIGHT; y++) {
-                    BlockPos at = toWorld(center,look,x,y,z);
-                    if (sl.isOutsideBuildHeight(at) || !sl.getWorldBorder().isWithinBounds(at)
-                            || !sl.hasChunkAt(at) || !sl.mayInteract(player,at)
-                            || sl.getBlockEntity(at)!=null || !sl.getBlockState(at).canBeReplaced()) {
-                        player.displayClientMessage(Component.literal("Stadium needs clear space at " + at.toShortString())
-                                .withStyle(ChatFormatting.RED),true);
-                        return InteractionResult.FAIL;
+            // Preserve clear-space check across the entire rotated footprint before touching terrain
+            for (int x = -HALF_W; x <= HALF_W; x++) {
+                for (int z = -HALF_D; z <= HALF_D; z++) {
+                    for (int y = 0; y <= HEIGHT; y++) {
+                        BlockPos at = toWorld(center, look, x, y, z);
+                        if (sl.isOutsideBuildHeight(at) || !sl.getWorldBorder().isWithinBounds(at)
+                                || !sl.hasChunkAt(at) || !sl.mayInteract(player, at)
+                                || sl.getBlockEntity(at) != null || !sl.getBlockState(at).canBeReplaced()) {
+                            player.displayClientMessage(Component.literal("Colosseum needs clear space at " + at.toShortString())
+                                    .withStyle(ChatFormatting.RED), true);
+                            return InteractionResult.FAIL;
+                        }
                     }
                 }
             }
-            buildStadium(sl, center, look, jumbotronFacing);
+
+            buildColosseum(sl, center, look, jumbotronFacing);
 
             if (!player.getAbilities().instabuild) {
                 ctx.getItemInHand().shrink(1);
             }
             player.getCooldowns().addCooldown(this, 60);
-            sl.playSound(null, center, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.4f, 1.15f);
-            sl.playSound(null, center, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.0f, 0.85f);
-            sl.playSound(null, center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.2f);
-            sl.sendParticles(ParticleTypes.FIREWORK, center.getX() + 0.5, center.getY() + 6.0, center.getZ() + 0.5, 65, 6.0, 3.0, 6.0, 0.25);
-            player.sendSystemMessage(Component.literal("✦ GRAND DUEL STADIUM BUILT! Center Duel Table is linked exclusively to all 3 overhead camera screens!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            sl.playSound(null, center, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.5f, 1.2f);
+            sl.playSound(null, center, SoundEvents.RAID_HORN.get(), SoundSource.BLOCKS, 1.2f, 1.0f);
+            sl.playSound(null, center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.25f);
+            sl.sendParticles(ParticleTypes.FIREWORK, center.getX() + 0.5, center.getY() + 8.0, center.getZ() + 0.5, 90, 7.0, 4.0, 7.0, 0.28);
+            player.sendSystemMessage(Component.literal("✦ MILLENNIUM COLOSSEUM CONSTRUCTED! Step inside to hear the duel soundtrack, animated crowd & 3 live broadcast screens!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -98,7 +102,7 @@ public class DuelStadiumKitItem extends Item {
         sl.setBlock(toWorld(center, forward, lx, ly, lz), state, 3);
     }
 
-    private static void buildStadium(ServerLevel sl, BlockPos center, Direction forward, Direction screenFacing) {
+    private static void buildColosseum(ServerLevel sl, BlockPos center, Direction forward, Direction screenFacing) {
         BlockState AIR = Blocks.AIR.defaultBlockState();
         BlockState FLOOR = ModBlocks.ARENA_FLOOR_TILE.get().defaultBlockState();
         BlockState CARPET = ModBlocks.ARENA_CARPET.get().defaultBlockState();
@@ -109,10 +113,11 @@ public class DuelStadiumKitItem extends Item {
         BlockState GLASS = ModBlocks.ARENA_RAIL_GLASS.get().defaultBlockState();
         BlockState TRIM = ModBlocks.ARENA_TRIM_GOLD.get().defaultBlockState();
         BlockState FRAME = ModBlocks.ARENA_JUMBOTRON_FRAME.get().defaultBlockState();
-        BlockState CORE = ModBlocks.ARENA_JUMBOTRON_CORE.get().defaultBlockState().setValue(StadiumBlocks.ArenaJumbotronCoreBlock.FACING, screenFacing);
+        BlockState CORE = ModBlocks.ARENA_JUMBOTRON_CORE.get().defaultBlockState()
+                .setValue(StadiumBlocks.ArenaJumbotronCoreBlock.FACING, screenFacing);
         BlockState TABLE = ModBlocks.DUEL_ARENA.get().defaultBlockState();
 
-        // 1. Clear spacious interior volume
+        // 1. Clear interior sky volume
         for (int lx = -HALF_W; lx <= HALF_W; lx++) {
             for (int lz = -HALF_D; lz <= HALF_D; lz++) {
                 for (int ly = 1; ly <= HEIGHT; ly++) {
@@ -121,102 +126,154 @@ public class DuelStadiumKitItem extends Item {
             }
         }
 
-        // 2. Floor deck (ly = 0) with royal grand carpet ring framing the single center Duel Table!
+        // 2. Millennium Star-Circuit Floor Deck (ly = 0)
         for (int lx = -HALF_W; lx <= HALF_W; lx++) {
             for (int lz = -HALF_D; lz <= HALF_D; lz++) {
+                int dx = Math.abs(lx);
+                int dz = Math.abs(lz - 1);
                 BlockState b = FLOOR;
-                // Grand entrance carpet runner
-                if (Math.abs(lx) <= 1 && lz >= 4 && lz <= HALF_D) b = CARPET;
-                // Center stage glowing outline surrounding the grand 5.2 x 6.0 duel field!
-                else if ((Math.abs(lx) == 4 && Math.abs(lz - 1) <= 4) || (Math.abs(lz - 1) == 4 && Math.abs(lx) <= 4)) b = LIGHT;
-                else if (Math.abs(lx) <= 3 && Math.abs(lz - 1) <= 3) b = TRIM;
-                else if ((Math.abs(lx) == 6 && Math.abs(lz - 1) <= 5) || (Math.abs(lz - 1) == 5 && Math.abs(lx) <= 6)) b = CARPET;
+                // Dramatic diamond Duelist Kingdom circuit ring around the centerpiece field!
+                if (Math.abs(dx + dz - 6) == 0) b = LIGHT;
+                else if (dx <= 3 && dz <= 3) b = (dx == 3 || dz == 3) ? TRIM : FRAME;
+                else if (dx == 5 && dz <= 5 || dz == 5 && dx <= 5) b = TRIM;
+                else if (dx <= 1 && lz >= 5 && lz <= HALF_D) b = CARPET; // Grand Pharaoh Carpet aisle
+                else if ((dx == 2 && lz >= 5 && lz <= HALF_D) && lz % 2 == 0) b = LIGHT;
+                else if ((dx + dz) % 6 == 0 && Math.max(dx, dz) <= 8) b = LIGHT;
                 set(sl, center, forward, lx, 0, lz, b);
             }
         }
 
-        // 3. Perimeter walls, gilded pillars, panoramic glass windows & cornice trim
+        // 3. Stepped Colosseum Perimeter Walls, Gilded Obelisk Columns & Panoramic Glass
         for (int lx = -HALF_W; lx <= HALF_W; lx++) {
             for (int lz = -HALF_D; lz <= HALF_D; lz++) {
-                boolean onXEdge = (Math.abs(lx) == HALF_W);
-                boolean onZEdge = (Math.abs(lz) == HALF_D);
-                if (!onXEdge && !onZEdge) continue;
-
-                boolean corner = onXEdge && onZEdge;
-                boolean pillarCol = corner
-                        || (onZEdge && (Math.abs(lx) == 6 || Math.abs(lx) == 3))
-                        || (onXEdge && (Math.abs(lz) == 5 || lz == 0));
+                boolean onX = Math.abs(lx) == HALF_W;
+                boolean onZ = Math.abs(lz) == HALF_D;
+                if (!onX && !onZ) continue;
+                boolean corner = onX && onZ;
+                boolean obelisk = corner || (onZ && (Math.abs(lx) == 8 || Math.abs(lx) == 4))
+                        || (onX && (Math.abs(lz) == 6 || lz == 0));
 
                 for (int ly = 1; ly <= HEIGHT; ly++) {
-                    if (lz == HALF_D && Math.abs(lx) <= 2 && ly <= 4) continue;
-                    if (lz == HALF_D && Math.abs(lx) == 3 && ly <= 5) {
+                    // Grand Pyramid Entrance Archway on front (+Z)
+                    if (lz == HALF_D && Math.abs(lx) <= 3 && ly <= 5) continue;
+                    if (lz == HALF_D && Math.abs(lx) == 4 && ly <= 7) {
                         set(sl, center, forward, lx, ly, lz, PILLAR);
                         continue;
                     }
-                    if (lz == HALF_D && Math.abs(lx) <= 3 && ly == 5) {
-                        set(sl, center, forward, lx, ly, lz, Math.abs(lx) == 1 ? LIGHT : TRIM);
+                    // Stepped Golden Millennium Pyramid Pediment crowning the entrance!
+                    if (lz == HALF_D && ly == 6 && Math.abs(lx) <= 4) {
+                        set(sl, center, forward, lx, ly, lz, Math.abs(lx) <= 1 ? LIGHT : TRIM);
                         continue;
                     }
-                    BlockState b;
-                    if (ly == HEIGHT) b = TRIM;
-                    else if (ly == HEIGHT - 1 && !pillarCol) b = LIGHT;
-                    else if (pillarCol) b = PILLAR;
-                    else if (ly == 1 || ly == 2 || ly >= 11) b = WALL;
-                    else if (lz == -HALF_D) b = WALL;
-                    else b = GLASS;
-                    set(sl, center, forward, lx, ly, lz, b);
+                    if (lz == HALF_D && ly == 7 && Math.abs(lx) <= 3) {
+                        set(sl, center, forward, lx, ly, lz, Math.abs(lx) == 0 ? LIGHT : TRIM);
+                        continue;
+                    }
+                    if (lz == HALF_D && ly == 8 && Math.abs(lx) <= 2) {
+                        set(sl, center, forward, lx, ly, lz, TRIM);
+                        continue;
+                    }
+                    if (lz == HALF_D && ly == 9 && Math.abs(lx) <= 1) {
+                        set(sl, center, forward, lx, ly, lz, ly == 9 && lx == 0 ? LIGHT : TRIM);
+                        continue;
+                    }
+
+                    // Towering Corner Obelisk Floodlight Spires!
+                    if (corner) {
+                        set(sl, center, forward, lx, ly, lz, ly >= HEIGHT - 1 ? LIGHT : (ly % 4 == 0 ? TRIM : PILLAR));
+                        continue;
+                    }
+
+                    // Upper golden cornice + cyan rim lights
+                    if (ly == HEIGHT) {
+                        if ((Math.abs(lx) + Math.abs(lz)) % 2 == 0) set(sl, center, forward, lx, ly, lz, TRIM);
+                        continue;
+                    }
+                    if (ly == HEIGHT - 1) {
+                        set(sl, center, forward, lx, ly, lz, obelisk ? TRIM : LIGHT);
+                        continue;
+                    }
+                    if (obelisk && ly <= HEIGHT - 2) {
+                        set(sl, center, forward, lx, ly, lz, PILLAR);
+                        continue;
+                    }
+                    if (ly <= 3 || ly >= 13) set(sl, center, forward, lx, ly, lz, WALL);
+                    else if (lz == -HALF_D) set(sl, center, forward, lx, ly, lz, FRAME);
+                    else set(sl, center, forward, lx, ly, lz, GLASS);
                 }
             }
         }
 
-        // 4. Tiered Side Spectator Bleachers + Safety Glass Railings
-        for (int lz = -6; lz <= 7; lz++) {
-            set(sl, center, forward, -11, 1, lz, BLEACHER);
+        // Twin glowing Entrance Obelisk Braziers flanking the doorway outside
+        for (int sx : new int[]{-5, 5}) {
+            set(sl, center, forward, sx, 1, HALF_D - 1, PILLAR);
+            set(sl, center, forward, sx, 2, HALF_D - 1, PILLAR);
+            set(sl, center, forward, sx, 3, HALF_D - 1, TRIM);
+            set(sl, center, forward, sx, 4, HALF_D - 1, LIGHT);
+        }
+
+        // 4. 3-Tier Stepped Amphitheater Spectator Bleachers wrapping Left, Right & Rear!
+        for (int lz = -7; lz <= 8; lz++) {
+            // Left bowl (3 tiers!)
+            set(sl, center, forward, -12, 1, lz, WALL);
+            set(sl, center, forward, -12, 2, lz, WALL);
+            set(sl, center, forward, -12, 3, lz, BLEACHER);
+            set(sl, center, forward, -11, 1, lz, WALL);
             set(sl, center, forward, -11, 2, lz, BLEACHER);
             set(sl, center, forward, -10, 1, lz, BLEACHER);
             set(sl, center, forward, -9, 1, lz, GLASS);
-
-            set(sl, center, forward, 11, 1, lz, BLEACHER);
+            // Right bowl (3 tiers!)
+            set(sl, center, forward, 12, 1, lz, WALL);
+            set(sl, center, forward, 12, 2, lz, WALL);
+            set(sl, center, forward, 12, 3, lz, BLEACHER);
+            set(sl, center, forward, 11, 1, lz, WALL);
             set(sl, center, forward, 11, 2, lz, BLEACHER);
             set(sl, center, forward, 10, 1, lz, BLEACHER);
             set(sl, center, forward, 9, 1, lz, GLASS);
         }
-        // Rear elevated viewing balconies flanking the entrance
-        for (int lx = -9; lx <= 9; lx++) {
-            if (Math.abs(lx) <= 2) continue;
-            set(sl, center, forward, lx, 1, 9, BLEACHER);
+        // Rear curved balconies flanking entrance
+        for (int lx = -10; lx <= 10; lx++) {
+            if (Math.abs(lx) <= 3) continue;
+            set(sl, center, forward, lx, 1, 10, WALL);
+            set(sl, center, forward, lx, 2, 10, WALL);
+            set(sl, center, forward, lx, 3, 10, BLEACHER);
+            set(sl, center, forward, lx, 1, 9, WALL);
             set(sl, center, forward, lx, 2, 9, BLEACHER);
             set(sl, center, forward, lx, 1, 8, BLEACHER);
             set(sl, center, forward, lx, 1, 7, GLASS);
         }
 
-        // 5. Overhead floodlight skylight truss beams
+        // 5. Open-Sky Millennium Truss Ring + Diagonal Energy Beams (ly = 15)
         for (int lx = -HALF_W + 1; lx <= HALF_W - 1; lx++) {
             for (int lz = -HALF_D + 1; lz <= HALF_D - 1; lz++) {
-                if (lx == 0 || lz == 0 || Math.abs(lx) == 6 || Math.abs(lz) == 5) {
-                    set(sl, center, forward, lx, HEIGHT, lz, (Math.abs(lx + lz) % 3 == 0) ? LIGHT : FRAME);
-                }
+                int ax = Math.abs(lx), az = Math.abs(lz);
+                boolean ring = (ax == 8 && az <= 8) || (az == 8 && ax <= 8);
+                boolean cross = (lx == 0 || lz == 0) && (ax <= 12 && az <= 10);
+                if (ring) set(sl, center, forward, lx, HEIGHT - 1, lz, (ax + az) % 2 == 0 ? TRIM : LIGHT);
+                else if (cross && (ax >= 4 || az >= 4)) set(sl, center, forward, lx, HEIGHT - 1, lz, (ax + az) % 3 == 0 ? LIGHT : FRAME);
             }
         }
 
-        // 6. Monumental Suspended Jumbotron Gantry Housing the 3 Live Camera Screens!
+        // 6. Monumental Curved KaibaCorp Broadcast Monolith Housing 3 Live Camera Screens!
+        for (int lx = -10; lx <= 10; lx++) {
+            for (int ly = 6; ly <= 13; ly++) {
+                boolean border = (ly == 6 || ly == 13 || Math.abs(lx) == 10 || Math.abs(lx) == 3);
+                set(sl, center, forward, lx, ly, -10, border ? TRIM : FRAME);
+            }
+        }
+        // Millennium Pyramid Crown glowing atop the Jumbotron!
+        for (int k = 0; k < 3; k++) {
+            for (int lx = -2 + k; lx <= 2 - k; lx++) {
+                set(sl, center, forward, lx, 14 + k, -10, (k == 1 && lx == 0) ? LIGHT : TRIM);
+            }
+        }
         for (int lx = -9; lx <= 9; lx++) {
-            for (int ly = 6; ly <= 12; ly++) {
-                boolean border = (ly == 6 || ly == 12 || Math.abs(lx) == 9 || Math.abs(lx) == 3);
-                set(sl, center, forward, lx, ly, -9, border ? TRIM : FRAME);
-            }
-        }
-        for (int lx : new int[]{-8, -3, 3, 8}) {
-            set(sl, center, forward, lx, 12, -8, FRAME);
-            set(sl, center, forward, lx, 13, -9, FRAME);
-        }
-        for (int lx = -8; lx <= 8; lx++) {
-            set(sl, center, forward, lx, 6, -9, (lx % 2 == 0) ? LIGHT : TRIM);
+            set(sl, center, forward, lx, 6, -10, (lx % 2 == 0) ? LIGHT : TRIM);
         }
 
-        // 7. Place the ONE Grand Centerpiece Duel Arena Table + link the Jumbotron STRICTLY to it!
+        // 7. Place ONE Grand Centerpiece Duel Arena Table + link the Jumbotron strictly to it!
         BlockPos tablePos = toWorld(center, forward, 0, 1, 1);
-        BlockPos corePos = toWorld(center, forward, 0, 9, -9);
+        BlockPos corePos = toWorld(center, forward, 0, 9, -10);
         sl.setBlock(tablePos, TABLE, 3);
         sl.setBlock(corePos, CORE, 3);
         if (sl.getBlockEntity(corePos) instanceof ArenaJumbotronBlockEntity be) {
@@ -226,9 +283,9 @@ public class DuelStadiumKitItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
-        tip.add(Component.literal("Right-click ground to build the Grand Duel Stadium!").withStyle(ChatFormatting.GOLD));
-        tip.add(Component.literal("25×14×21 • 1 Grand Center Table • 3 Linked Camera Screens").withStyle(ChatFormatting.AQUA));
-        tip.add(Component.literal("Screens lock exclusively to the stadium's center table!").withStyle(ChatFormatting.LIGHT_PURPLE));
+        tip.add(Component.literal("Right-click ground to summon the Millennium Colosseum!").withStyle(ChatFormatting.GOLD));
+        tip.add(Component.literal("27×17×23 • Animated Crowd • Duel Music • Sweeping Spotlights").withStyle(ChatFormatting.AQUA));
+        tip.add(Component.literal("1 Grand Center Field • 3 Enhanced Linked Camera Screens").withStyle(ChatFormatting.LIGHT_PURPLE));
         tip.add(Component.literal("Sneak + Right-click for dimensions").withStyle(ChatFormatting.GRAY));
     }
 }

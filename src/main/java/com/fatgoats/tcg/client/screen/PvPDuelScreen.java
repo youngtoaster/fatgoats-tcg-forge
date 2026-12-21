@@ -64,6 +64,8 @@ public class PvPDuelScreen extends VaultScreen {
         int myKo = t.getInt("MyKo");
         int oppKo = t.getInt("OppKo");
         int ult = t.getInt("MyUlt");
+        boolean myDefMode = t.getBoolean("MyDefMode");
+        int hype = t.getInt("Hype");
         shownLife += (myLp-shownLife)*smooth(8);
         shownEnemy += (oppLp-shownEnemy)*smooth(8);
         String log = t.getString("Log");
@@ -86,13 +88,18 @@ public class PvPDuelScreen extends VaultScreen {
         g.drawString(font, oppLabel, topX + topW - 8 - font.width(oppLabel), topY + 4, 0xFFFF9EA6, true);
         VaultTheme.drawProgressBar(g, topX + topW - 8 - barHalf, topY + 16, barHalf, 6, shownEnemy / 4000f, 0xFF6B6B);
 
-        // Separate slim action log pill directly underneath the top bar (zero collisions!)
+        // Separate slim action log + HYPE + MUSIC pill directly underneath top bar!
+        String hypeMusic = "HYPE " + hype + "%";
         if (!log.isEmpty()) {
-            String tLog = VaultTheme.truncate(font, log, topW - 16);
+            String tLog = VaultTheme.truncate(font, hypeMusic + "  •  " + log, topW - 76);
             int lw = font.width(tLog) + 14;
             g.fill(width / 2 - lw / 2, topY + 29, width / 2 + lw / 2, topY + 41, 0xCC0A0D16);
-            g.drawCenteredString(font, tLog, width / 2, topY + 31, VaultTheme.TEXT_WHITE);
+            g.drawCenteredString(font, tLog, width / 2, topY + 31, hype >= 100 ? VaultTheme.FOIL_PINK : VaultTheme.TEXT_WHITE);
         }
+        // One-click Music Mute toggle in top-right corner!
+        int mxBtn = Math.min(width - 62, topX + topW - 58);
+        boolean musicOn = com.fatgoats.tcg.client.DuelArenaAudio.musicEnabled;
+        VaultTheme.drawStyledButton(g, font, mxBtn, topY + 30, 56, 13, musicOn ? "♪ ON" : "♪ OFF", musicOn, inRect(mx, my, mxBtn, topY + 30, 56, 13));
 
         // === OPTIONAL INLINE CARD PICKER DRAWER ===
         if (mcDef!=null) pickerOpen=false;
@@ -132,14 +139,15 @@ public class PvPDuelScreen extends VaultScreen {
 
         int by = barY + 5;
         boolean canAct = myTurn && mcDef != null;
-        int gap = 5;
-        int bw = (barW - 14 - gap * 4) / 5;
+        int gap = 4;
+        int bw = (barW - 14 - gap * 5) / 6;
         int bx = barX + 7;
-        VaultTheme.drawStyledButton(g, font, bx, by, bw, 18, mcDef!=null ? "IN PLAY" : pickerOpen ? "HIDE DECK" : "PLACE CARD", pickerOpen || mcDef == null, inRect(mx, my, bx, by, bw, 18));
+        VaultTheme.drawStyledButton(g, font, bx, by, bw, 18, mcDef != null ? "IN PLAY" : (pickerOpen ? "HIDE" : "SUMMON"), pickerOpen || mcDef == null, inRect(mx, my, bx, by, bw, 18));
         VaultTheme.drawStyledButton(g, font, bx + (bw + gap), by, bw, 18, "STRIKE", canAct, canAct && inRect(mx, my, bx + (bw + gap), by, bw, 18));
-        VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 2, by, bw, 18, "GUARD", canAct, canAct && inRect(mx, my, bx + (bw + gap) * 2, by, bw, 18));
-        VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 3, by, bw, 18, ult >= 100 ? "ULTIMATE!" : "ULT " + ult + "%", canAct && ult >= 100, canAct && ult >= 100 && inRect(mx, my, bx + (bw + gap) * 3, by, bw, 18));
-        VaultTheme.drawDangerButton(g, font, bx + (bw + gap) * 4, by, bw, 18, net.minecraft.Util.getMillis()<forfeitUntil?"Confirm?":"Forfeit", true, inRect(mx, my, bx + (bw + gap) * 4, by, bw, 18));
+        VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 2, by, bw, 18, myDefMode ? "DEF" : "ATK", canAct, canAct && inRect(mx, my, bx + (bw + gap) * 2, by, bw, 18));
+        VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 3, by, bw, 18, "GUARD", canAct, canAct && inRect(mx, my, bx + (bw + gap) * 3, by, bw, 18));
+        VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 4, by, bw, 18, ult >= 100 ? "ULT!" : ult + "%", canAct && ult >= 100, canAct && ult >= 100 && inRect(mx, my, bx + (bw + gap) * 4, by, bw, 18));
+        VaultTheme.drawDangerButton(g, font, bx + (bw + gap) * 5, by, bw, 18, net.minecraft.Util.getMillis() < forfeitUntil ? "Confirm?" : "Forfeit", true, inRect(mx, my, bx + (bw + gap) * 5, by, bw, 18));
     }
 
     private int[] drawerRect() {
@@ -216,25 +224,36 @@ public class PvPDuelScreen extends VaultScreen {
             if (inRect(mx, my, dx, dy, dw, dh)) return true;
         }
 
+        // Music toggle button click
+        int topW = Math.min(440, width - 16);
+        int topX = (width - topW) / 2;
+        int mxBtn = Math.min(width - 62, topX + topW - 58);
+        if (inRect(mx, my, mxBtn, 36, 56, 13)) {
+            com.fatgoats.tcg.client.DuelArenaAudio.musicEnabled = !com.fatgoats.tcg.client.DuelArenaAudio.musicEnabled;
+            playClick();
+            return true;
+        }
+
         int barW = Math.min(460, width - 12);
         int barX = (width - barW) / 2;
         int barY = height - 34;
         int by = barY + 5;
-        int gap = 5;
-        int bw = (barW - 14 - gap * 4) / 5;
+        int gap = 4;
+        int bw = (barW - 14 - gap * 5) / 6;
         int bx = barX + 7;
         if (inRect(mx, my, bx, by, bw, 18)) { if (!ClientCache.PVP_STATE.getString("MyCard").isEmpty()) return true; pickerOpen = !pickerOpen; if (pickerOpen) rebuildPickerCards(); playClick(); return true; }
-        if (inRect(mx,my,bx+(bw+gap)*4,by,bw,18)) {
-            long now=net.minecraft.Util.getMillis();
-            if (now<forfeitUntil) ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.FORFEIT));
-            else forfeitUntil=now+3000;
+        if (inRect(mx, my, bx + (bw + gap) * 5, by, bw, 18)) {
+            long now = net.minecraft.Util.getMillis();
+            if (now < forfeitUntil) ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.FORFEIT));
+            else forfeitUntil = now + 3000;
             playClick();
             return true;
         }
-        if (my>=by && my<by+18 && (!ClientCache.PVP_STATE.getBoolean("MyTurn") || ClientCache.PVP_STATE.getString("MyCard").isEmpty())) return true;
+        if (my >= by && my < by + 18 && (!ClientCache.PVP_STATE.getBoolean("MyTurn") || ClientCache.PVP_STATE.getString("MyCard").isEmpty())) return true;
         if (inRect(mx, my, bx + (bw + gap), by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.ATTACK)); playClick(); return true; }
-        if (inRect(mx, my, bx + (bw + gap) * 2, by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.GUARD)); playClick(); return true; }
-        if (inRect(mx, my, bx + (bw + gap) * 3, by, bw, 18)) { if (ClientCache.PVP_STATE.getInt("MyUlt")<100) return true; ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.ULTIMATE)); playClick(); return true; }
+        if (inRect(mx, my, bx + (bw + gap) * 2, by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.TOGGLE_MODE)); playClick(); return true; }
+        if (inRect(mx, my, bx + (bw + gap) * 3, by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.GUARD)); playClick(); return true; }
+        if (inRect(mx, my, bx + (bw + gap) * 4, by, bw, 18)) { if (ClientCache.PVP_STATE.getInt("MyUlt") < 100) return true; ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.ULTIMATE)); playClick(); return true; }
 
         // Clicking open viewport lets the tiny duelist drag to look up at giant spectators!
         draggingLook = true;

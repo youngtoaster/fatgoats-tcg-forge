@@ -1,3 +1,15 @@
+## 10.0.0 · Millennium Colosseum
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. All original card faces, backs, wear textures, and foils remain unchanged.
+
+- **Millennium Colosseum (`duel_stadium_kit`):** Completely rebuilt as a flashy `27W × 17H × 23D` Yu-Gi-Oh!-inspired obsidian, gold & cyan colosseum featuring a stepped golden Millennium Pyramid entrance with twin glowing obelisk braziers, 3-tier amphitheater spectator bowl, 4 corner obelisk floodlight spires, open-sky star truss ring, and ONE centerpiece Duel Field strictly linked to the curved broadcast monolith.
+- **Animated Crowd & Volumetric Spotlights:** 54 animated 3D fans with jerseys and glowing light-sticks wave across all 3 bleacher tiers and erupt on Strikes, Ultimates & KOs beneath 4 sweeping stadium spotlights and a floating golden Millennium Eye emblem.
+- **Duel Soundtrack & Crowd Roars (`DuelArenaAudio`):** Procedural 120 BPM heroic battle soundtrack (`HARP`/`BASS`/`SNARE`/`BELL`) automatically plays inside/near active duels with summon chimes, crowd roar impacts, and a one-click `♪ ON / OFF` toggle in the duel HUD.
+- **Enhanced 3-Screen Live Broadcast Cameras (`ArenaJumbotronRenderer`):** Upgraded `CAM 1` (Duelist A skin portrait + pedestal + live 3D LP bar), `CAM 2` (Cards at Play mirroring vertical ATK vs horizontal DEF stance + HYPE bar + synchronized VFX), and `CAM 3` (Duelist B / NPC Rival portrait + pedestal + live 3D LP bar), complete with `[ ]` camera reticles, blinking `● ON AIR` indicator, turn glow bezels, and crisp zero-Z-fight holograms directly underneath.
+- **Overhauled Holographic Duel Table & New Duel Features:** Spinning golden Millennium Compass center ring, 2-row Monster + Spell/Trap holo slots, 3D Deck & Graveyard KO stacks, golden Summoning Portal light pillars, **Attack / Defense Position toggle (`TOGGLE_MODE`)** rotating the 3D card horizontally to cut incoming damage by `42%`, and a **Stadium HYPE Meter (`0–100%`)** granting a **`+25% HYPE CRIT`** at max hype!
+
 ## 9.1.0 · Duel tables and card sleeves
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
