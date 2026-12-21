@@ -117,6 +117,21 @@ public class RelicStaffItem extends Item {
                 Vec3 pt = eye.add(look.scale(step * 0.55));
                 sl.sendParticles(pType, pt.x, pt.y, pt.z, 3, 0.14, 0.14, 0.14, 0.04);
             }
+            // #15 Signature Ultimate Finisher Cutscene for Mythic & Secret Rare cards!
+            if (def.rarity().ordinal() >= com.fatgoats.tcg.data.CardRarity.MYTHIC_RARE.ordinal()) {
+                int fin = switch (el) {
+                    case FIRE, DIVINE, CELESTIAL -> com.fatgoats.tcg.network.S2CSpectacleShowPacket.FIN_CROWN;
+                    case LIGHTNING -> com.fatgoats.tcg.network.S2CSpectacleShowPacket.FIN_LIGHTNING;
+                    case DARK, SHADOW -> com.fatgoats.tcg.network.S2CSpectacleShowPacket.FIN_ECLIPSE;
+                    case WIND, ARCANE, NATURE -> com.fatgoats.tcg.network.S2CSpectacleShowPacket.FIN_PRISM;
+                    default -> com.fatgoats.tcg.network.S2CSpectacleShowPacket.FIN_METEOR;
+                };
+                Vec3 fx = eye.add(look.scale(4.0));
+                ModNetwork.sendToTrackingAndSelf(sp, new com.fatgoats.tcg.network.S2CSpectacleShowPacket(
+                        com.fatgoats.tcg.network.S2CSpectacleShowPacket.KIND_FINISHER,
+                        fx.x, fx.y - 0.6, fx.z, el.rgb, fin, sp.getId(),
+                        def.name().toUpperCase(), def.id()));
+            }
 
             // Affect enemies along ray / target zone
             AABB hitBox = sp.getBoundingBox().expandTowards(look.scale(10.0)).inflate(1.8);

@@ -104,5 +104,19 @@
   "block.fatgoats.holo_dummy": "Holographic Training Bot",
   "block.fatgoats.booster_rack": "Booster Box Dispenser",
   "block.fatgoats.appraisal_desk": "Card Appraisal Lamp",
-  "block.fatgoats.pack_ripper": "Pack Ripper Guillotine"
+  "block.fatgoats.pack_ripper": "Pack Ripper Guillotine",
+  "block.fatgoats.summon_altar": "Dragon Summon Altar",
+  "block.fatgoats.tournament_board": "Tournament Bracket Board",
+  "block.fatgoats.deck_portal": "Card-Scanner Archway",
+  "block.fatgoats.bounty_board": "Bounty Wanted Board",
+  "block.fatgoats.prestige_shrine": "Prismatic Prestige Shrine",
+  "block.fatgoats.pack_cannon": "Party Pack Mortar Cannon",
+  "block.fatgoats.showcase_ring": "360\u00b0 Museum Holo Carousel",
+  "block.fatgoats.walkout_gate": "Duelist Walkout Pyro Tunnel",
+  "block.fatgoats.streak_kiosk": "Daily Check-In Streak Kiosk",
+  "block.fatgoats.photo_booth": "Holo Photo Booth",
+  "item.fatgoats.airdrop_flare": "TCG Supply Airdrop Flare",
+  "item.fatgoats.scratch_ticket": "Lucky Scratch-Off Ticket",
+  "item.fatgoats.meteor_beacon": "Cosmic Card Meteor Beacon",
+  "item.fatgoats.card_drone": "Orbiting Card Holo-Drone"
 }

@@ -12,6 +12,17 @@ public final class CardHelper {
     public static final String TAG_FOIL = "Foil";
     public static final String TAG_GRADE = "Grade"; // 0 = ungraded, 1..10 = graded slab
     public static final String TAG_SLEEVE = "Sleeve"; // 0 = none, 1=Clear, 2=Gold, 3=Crimson, 4=Galaxy
+    public static final String TAG_PRESTIGE = "Prestige"; // 0 = normal, 1..3 = Prismatic ★1..★3
+
+    public static int getPrestige(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? 0 : Math.max(0, Math.min(3, tag.getInt(TAG_PRESTIGE)));
+    }
+
+    public static void setPrestige(ItemStack stack, int tier) {
+        if (tier > 0) stack.getOrCreateTag().putInt(TAG_PRESTIGE, Math.min(3, tier));
+        else if (stack.hasTag()) stack.getTag().remove(TAG_PRESTIGE);
+    }
 
     public static int getSleeve(ItemStack stack) {
         CompoundTag tag = stack.getTag();

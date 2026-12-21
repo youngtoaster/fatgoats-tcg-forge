@@ -148,6 +148,23 @@ public final class ModItems {
     public static final RegistryObject<Item> PACK_RIPPER = ITEMS.register("pack_ripper",
             () -> new BlockItem(ModBlocks.PACK_RIPPER.get(), new Item.Properties().rarity(Rarity.RARE)));
 
+    // v12.0.0 Grand Spectacle (10 Block Items + 4 Animated Tool/Event Items!)
+    public static final RegistryObject<Item> SUMMON_ALTAR = ITEMS.register("summon_altar", () -> new BlockItem(ModBlocks.SUMMON_ALTAR.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> TOURNAMENT_BOARD = ITEMS.register("tournament_board", () -> new BlockItem(ModBlocks.TOURNAMENT_BOARD.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> DECK_PORTAL = ITEMS.register("deck_portal", () -> new BlockItem(ModBlocks.DECK_PORTAL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> BOUNTY_BOARD = ITEMS.register("bounty_board", () -> new BlockItem(ModBlocks.BOUNTY_BOARD.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> PRESTIGE_SHRINE = ITEMS.register("prestige_shrine", () -> new BlockItem(ModBlocks.PRESTIGE_SHRINE.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> PACK_CANNON = ITEMS.register("pack_cannon", () -> new BlockItem(ModBlocks.PACK_CANNON.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SHOWCASE_RING = ITEMS.register("showcase_ring", () -> new BlockItem(ModBlocks.SHOWCASE_RING.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> WALKOUT_GATE = ITEMS.register("walkout_gate", () -> new BlockItem(ModBlocks.WALKOUT_GATE.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> STREAK_KIOSK = ITEMS.register("streak_kiosk", () -> new BlockItem(ModBlocks.STREAK_KIOSK.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> PHOTO_BOOTH = ITEMS.register("photo_booth", () -> new BlockItem(ModBlocks.PHOTO_BOOTH.get(), new Item.Properties().rarity(Rarity.RARE)));
+
+    public static final RegistryObject<Item> AIRDROP_FLARE = ITEMS.register("airdrop_flare", () -> new SpectacleItems.AirdropFlareItem(new Item.Properties().stacksTo(8).rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> SCRATCH_TICKET = ITEMS.register("scratch_ticket", () -> new SpectacleItems.ScratchTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> METEOR_BEACON = ITEMS.register("meteor_beacon", () -> new SpectacleItems.MeteorBeaconItem(new Item.Properties().stacksTo(4).rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> CARD_DRONE = ITEMS.register("card_drone", () -> new SpectacleItems.CardDroneItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+
     // Spawn Eggs
     public static final RegistryObject<Item> CARD_MERCHANT_SPAWN_EGG = ITEMS.register("card_merchant_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.CARD_MERCHANT, 0x1E2235, 0xD9A441, new Item.Properties()));

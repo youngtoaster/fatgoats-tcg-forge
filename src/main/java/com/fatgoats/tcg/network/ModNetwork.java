@@ -94,6 +94,9 @@ public final class ModNetwork {
         CHANNEL.registerMessage(nextId++, C2SDisplayActionPacket.class,
                 C2SDisplayActionPacket::encode, C2SDisplayActionPacket::decode, C2SDisplayActionPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(nextId++, S2CSpectacleShowPacket.class,
+                S2CSpectacleShowPacket::encode, S2CSpectacleShowPacket::decode, S2CSpectacleShowPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendToPlayer(ServerPlayer sp, Object msg) {

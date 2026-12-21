@@ -13,6 +13,7 @@ import com.fatgoats.tcg.network.S2CDuelChallengePacket;
 import com.fatgoats.tcg.network.S2CDuelExitShowPacket;
 import com.fatgoats.tcg.network.S2CGradingShowPacket;
 import com.fatgoats.tcg.network.S2COpenScreenPacket;
+import com.fatgoats.tcg.network.S2CSpectacleShowPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -82,6 +83,10 @@ public final class ClientHooks {
 
     public static void startCrackerShow(S2CCrackerShowPacket pkt) {
         CrackerSkyRenderer.trigger(pkt);
+    }
+
+    public static void startSpectacleShow(S2CSpectacleShowPacket pkt) {
+        com.fatgoats.tcg.client.render.SpectacleWorldShowHandler.trigger(pkt);
     }
 
     public static void openScreen(int kind, CompoundTag payload) {

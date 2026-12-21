@@ -3,6 +3,7 @@ package com.fatgoats.tcg.registry;
 import com.fatgoats.tcg.FatGoatsMod;
 import com.fatgoats.tcg.block.ArcadeObjectBlockEntity;
 import com.fatgoats.tcg.block.ArenaJumbotronBlockEntity;
+import com.fatgoats.tcg.block.SpectacleBlockEntity;
 import com.fatgoats.tcg.block.CardDisplayBlockEntity;
 import com.fatgoats.tcg.block.StationMachineBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -53,6 +54,21 @@ public final class ModBlockEntities {
                     ModBlocks.BOOSTER_RACK.get(),
                     ModBlocks.APPRAISAL_DESK.get(),
                     ModBlocks.PACK_RIPPER.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<SpectacleBlockEntity>> SPECTACLE =
+            BLOCK_ENTITIES.register("spectacle", () -> BlockEntityType.Builder.of(
+                    SpectacleBlockEntity::new,
+                    ModBlocks.SUMMON_ALTAR.get(),
+                    ModBlocks.TOURNAMENT_BOARD.get(),
+                    ModBlocks.DECK_PORTAL.get(),
+                    ModBlocks.BOUNTY_BOARD.get(),
+                    ModBlocks.PRESTIGE_SHRINE.get(),
+                    ModBlocks.PACK_CANNON.get(),
+                    ModBlocks.SHOWCASE_RING.get(),
+                    ModBlocks.WALKOUT_GATE.get(),
+                    ModBlocks.STREAK_KIOSK.get(),
+                    ModBlocks.PHOTO_BOOTH.get()
             ).build(null));
 
     private ModBlockEntities() {}

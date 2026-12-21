@@ -1,3 +1,29 @@
+## 12.0.0 · Grand Spectacle
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. All original card faces, backs, wear textures, and foils remain unchanged.
+
+Added **all 15 high-spectacle animated features, blocks, items & cutscenes** — every single one built buffer-safe with zero-Z-fight plaques, custom 3D models, bespoke `32×32` inventory sprites, and multiplayer sync:
+
+1. **Dragon Summon Altar (`summon_altar`):** Offer `3` cards onto orbiting rune pillars — triggers converging lightning bolts, golden magic circle, sky beam & guaranteed **Mythic or Secret Rare** pull!
+2. **Tournament Bracket Board (`tournament_board`):** Automatic 4-player knockout bracket (auto-fills NPC rivals on Shift-click START) with sliding scoreboard, spinning **3D Championship Cup**, fireworks & `300◆ + GOD PACK` champion prize!
+3. **TCG Supply Airdrop Flare (`airdrop_flare`):** Throwable flare that calls down a **glowing golden parachute Supply Crate** from the sky packed with Booster/Chaos/God Packs & `120◆`!
+4. **Card-Scanner Archway (`deck_portal`):** Walk-through gate with sweeping element-matched laser curtain, live collection count & floating card hologram!
+5. **Lucky Scratch-Off Ticket (`scratch_ticket`):** 3-stage interactive scratch ticket — coin-scratch panels `1 → 3` for confetti bursts & **Shards, Foil Spray, Golden Slab, or God Pack**!
+6. **Bounty Wanted Board (`bounty_board`):** Rotating 3D pinned wanted posters with red **`CLAIMED!`** stamp burst & Shard + Booster Pack rewards!
+7. **Prismatic Prestige Shrine (`prestige_shrine`):** Fuse `3` identical copies of a card to ascend it to **PRISMATIC `★1–★3`** (`CardHelper.TAG_PRESTIGE`) with rainbow halo rings & supernova burst!
+8. **Party Pack Mortar Cannon (`pack_cannon`):** Load up to `8` Booster Packs and fire them in a booming recoil blast showering collectible spinning packs across your plaza!
+9. **360° Museum Holo Carousel (`showcase_ring`):** Rotating glass dome showcasing up to `6` real cards/slabs with one-click spotlight zoom!
+10. **Duelist Walkout Pyro Tunnel (`walkout_gate`):** Walk-through entrance gate firing twin golden pyro fountains, raid horn & huge **`NOW ENTERING: <NAME>`** marquee!
+11. **Daily Check-In Streak Kiosk (`streak_kiosk`):** Persistent Day `1 → 7` login streak stamper with 7 glowing day orbs, escalating Shards & **Day 7 God Pack jackpot**!
+12. **Holo Photo Booth (`photo_booth`):** Red carpet booth with **`3-2-1` countdown**, camera flash, ring light & framed **Trophy Photo** copy stamped with owner + date (`25◆`)!
+13. **Cosmic Card Meteor Beacon (`meteor_beacon`):** Calls down a blazing fiery meteor streaking across the sky leaving a pulsing light pillar, guaranteed **Foil Mythic/Secret Rare + `150◆`**!
+14. **Orbiting Card Holo-Drone (`card_drone`):** Toggleable brass-and-cyan hovering companion displaying your favorite card (offhand a card to project!) with **360° barrel-roll sparks**!
+15. **Signature Ultimate Finisher Cutscenes (`S2CSpectacleShowPacket`):** Mythic & Secret Rare cards fired from the **Relic Staff** trigger **5 distinct 3D elemental sky finishers** (`Golden Crown Slam`, `Lightning Storm Vortex`, `Shadow Eclipse Slash`, `Rainbow Prism Beam`, `Chaos Meteor Barrage`) visible to everyone nearby!
+
+Also fixed `ArcadeObjectBlockEntity.dummyStrike` to read `RelicStaffItem.TAG_CARD` (`"SocketedCard"`) so elemental matchups on the **Holographic Training Bot** calculate accurately with the Relic Staff.
+
 ## 11.0.1 · Wheel of Goats Overhaul & Buffer Safety Fix
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17

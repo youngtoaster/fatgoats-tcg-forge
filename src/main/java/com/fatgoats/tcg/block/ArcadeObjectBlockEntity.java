@@ -554,7 +554,7 @@ public class ArcadeObjectBlockEntity extends BlockEntity {
         boolean elemAdv = false;
         String elemTag = "NORMAL";
         if (weapon.is(ModItems.RELIC_STAFF.get()) && weapon.hasTag() && target != null) {
-            String eqId = weapon.getTag().getString("EquippedCard");
+            String eqId = weapon.getTag().getString(com.fatgoats.tcg.item.RelicStaffItem.TAG_CARD);
             CardDefinition atk = ModCards.get(eqId);
             if (atk != null) {
                 base = Math.max(120, atk.atk() / 2);

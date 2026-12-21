@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fatgoats:block/deck_portal",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "fatgoats:block/deck_portal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fatgoats:block/deck_portal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fatgoats:block/deck_portal",
+      "y": 270
+    }
+  }
+}

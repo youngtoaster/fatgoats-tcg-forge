@@ -119,5 +119,27 @@ public final class ModBlocks {
     public static final RegistryObject<Block> PACK_RIPPER = BLOCKS.register("pack_ripper",
             () -> new com.fatgoats.tcg.block.ArcadeObjectBlock(arcadeProps(MapColor.COLOR_RED, SoundType.METAL, 6), com.fatgoats.tcg.block.ArcadeObjectType.PACK_RIPPER));
 
+    // v12.0.0 Grand Spectacle (10 Animated Cutscene & Showcase Blocks!)
+    public static final RegistryObject<Block> SUMMON_ALTAR = BLOCKS.register("summon_altar",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.COLOR_PURPLE, SoundType.POLISHED_DEEPSLATE, 10), com.fatgoats.tcg.block.SpectacleBlockType.SUMMON_ALTAR));
+    public static final RegistryObject<Block> TOURNAMENT_BOARD = BLOCKS.register("tournament_board",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.GOLD, SoundType.METAL, 9), com.fatgoats.tcg.block.SpectacleBlockType.TOURNAMENT_BOARD));
+    public static final RegistryObject<Block> DECK_PORTAL = BLOCKS.register("deck_portal",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.COLOR_CYAN, SoundType.GLASS, 12), com.fatgoats.tcg.block.SpectacleBlockType.DECK_PORTAL));
+    public static final RegistryObject<Block> BOUNTY_BOARD = BLOCKS.register("bounty_board",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.WOOD, SoundType.WOOD, 5), com.fatgoats.tcg.block.SpectacleBlockType.BOUNTY_BOARD));
+    public static final RegistryObject<Block> PRESTIGE_SHRINE = BLOCKS.register("prestige_shrine",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.COLOR_MAGENTA, SoundType.AMETHYST, 13), com.fatgoats.tcg.block.SpectacleBlockType.PRESTIGE_SHRINE));
+    public static final RegistryObject<Block> PACK_CANNON = BLOCKS.register("pack_cannon",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.COLOR_RED, SoundType.METAL, 6), com.fatgoats.tcg.block.SpectacleBlockType.PACK_CANNON));
+    public static final RegistryObject<Block> SHOWCASE_RING = BLOCKS.register("showcase_ring",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.GOLD, SoundType.GLASS, 11), com.fatgoats.tcg.block.SpectacleBlockType.SHOWCASE_RING));
+    public static final RegistryObject<Block> WALKOUT_GATE = BLOCKS.register("walkout_gate",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.GOLD, SoundType.METAL, 12), com.fatgoats.tcg.block.SpectacleBlockType.WALKOUT_GATE));
+    public static final RegistryObject<Block> STREAK_KIOSK = BLOCKS.register("streak_kiosk",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.COLOR_LIGHT_BLUE, SoundType.METAL, 9), com.fatgoats.tcg.block.SpectacleBlockType.STREAK_KIOSK));
+    public static final RegistryObject<Block> PHOTO_BOOTH = BLOCKS.register("photo_booth",
+            () -> new com.fatgoats.tcg.block.SpectacleBlock(arcadeProps(MapColor.COLOR_PINK, SoundType.METAL, 10), com.fatgoats.tcg.block.SpectacleBlockType.PHOTO_BOOTH));
+
     private ModBlocks() {}
 }

@@ -5,6 +5,7 @@ import com.fatgoats.tcg.client.render.ArcadeObjectRenderer;
 import com.fatgoats.tcg.client.render.ArenaJumbotronRenderer;
 import com.fatgoats.tcg.client.render.CardDisplayBlockEntityRenderer;
 import com.fatgoats.tcg.client.render.CardMerchantRenderer;
+import com.fatgoats.tcg.client.render.SpectacleBlockEntityRenderer;
 import com.fatgoats.tcg.client.render.StationMachineRenderer;
 import com.fatgoats.tcg.client.render.UnlockToastOverlay;
 import com.fatgoats.tcg.client.screen.BinderScreen;
@@ -39,6 +40,7 @@ public class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.ARENA_JUMBOTRON.get(), ArenaJumbotronRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STATION_MACHINE.get(), StationMachineRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_OBJECT.get(), ArcadeObjectRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SPECTACLE.get(), SpectacleBlockEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.CARD_MERCHANT.get(), CardMerchantRenderer::new);
     }
 
