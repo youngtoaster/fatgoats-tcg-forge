@@ -1,10 +1,11 @@
 package com.fatgoats.tcg;
 
-import com.fatgoats.tcg.entity.AstralGoatEntity;
 import com.fatgoats.tcg.entity.CardMerchantEntity;
 import com.fatgoats.tcg.network.ModNetwork;
 import com.fatgoats.tcg.registry.*;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.MissingMappingsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -30,7 +31,15 @@ public class FatGoatsMod {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onEntityAttributes);
 
-        MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.addListener(this::retirePets);
+    }
+
+    // Only the retired pet and its egg may be silently dropped from older worlds.
+    private void retirePets(MissingMappingsEvent event) {
+        event.getMappings(ForgeRegistries.Keys.ENTITY_TYPES, MODID).stream()
+                .filter(m -> m.getKey().getPath().equals("astral_goat")).forEach(m -> m.ignore());
+        event.getMappings(ForgeRegistries.Keys.ITEMS, MODID).stream()
+                .filter(m -> m.getKey().getPath().equals("astral_goat_spawn_egg")).forEach(m -> m.ignore());
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -39,7 +48,6 @@ public class FatGoatsMod {
     }
 
     private void onEntityAttributes(final EntityAttributeCreationEvent event) {
-        event.put(ModEntities.ASTRAL_GOAT.get(), AstralGoatEntity.createAttributes().build());
         event.put(ModEntities.CARD_MERCHANT.get(), CardMerchantEntity.createAttributes().build());
     }
 }

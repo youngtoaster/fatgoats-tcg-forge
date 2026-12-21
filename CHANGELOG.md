@@ -1,3 +1,16 @@
+## 9.1.0 · Duel tables and card sleeves
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. The sleeve animation uses network protocol 3. Back up your world before upgrading, as existing Astral Goat pets and spawn eggs are removed.
+
+- The placed table blocks player and mob movement and routes NPCs around it. The expanded field keeps bystanders clear while the duelists occupy their assigned pads.
+- The server and summon picker both require a permanent unlock or a card in the player's inventory. Saved squad entries alone cannot grant access. Players need at least one card to begin.
+- The flat Relic Staff icon no longer renders over the 3D staff in either hand.
+- Removed the Astral Goat companion, egg, command and admin controls. The collector crown now creates a halo. Vanilla goats and NPC duel opponents remain.
+- One sleeve protects one raw card, preserving foil and other card data. The card flies up, slides into a tinted pocket and returns to inventory. Nearby players can watch. If a split stack needs more room, the server leaves both items untouched.
+- The original card faces and backs are unchanged.
+
 ## 9.0.0 · Astral Vault
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17

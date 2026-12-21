@@ -4,6 +4,7 @@ import com.fatgoats.tcg.client.ClientCache;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.data.ModCards;
+import com.fatgoats.tcg.data.DuelRoster;
 import com.fatgoats.tcg.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -57,28 +58,18 @@ public class DuelArenaScreen extends VaultScreen {
         py = (height - ph) / 2;
 
         roster.clear();
-        for (CardDefinition def : ModCards.ALL) {
-            if (ClientCache.DATA.isUnlocked(def.id())) roster.add(def);
-        }
-        if (roster.isEmpty()) {
-            Inventory inv = Minecraft.getInstance().player.getInventory();
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                ItemStack s = inv.getItem(i);
-                if (CardHelper.isCard(s)) {
-                    CardDefinition d = CardHelper.getDef(s);
-                    if (d != null && !roster.contains(d)) roster.add(d);
-                }
-            }
-        }
+        roster.addAll(DuelRoster.available(Minecraft.getInstance().player, ClientCache.DATA));
     }
 
     private void startSquadDuel(CardDefinition lead) {
+        var available = DuelRoster.available(Minecraft.getInstance().player, ClientCache.DATA);
+        if (lead == null || !available.contains(lead)) return;
         playerSquad.clear();
         rivalSquad.clear();
-        if (lead != null) playerSquad.add(lead);
+        playerSquad.add(lead);
         for (String sid : ClientCache.DATA.getSquad()) {
             CardDefinition d = ModCards.get(sid);
-            if (d != null && !playerSquad.contains(d) && playerSquad.size() < 3) playerSquad.add(d);
+            if (d != null && available.contains(d) && !playerSquad.contains(d) && playerSquad.size() < 3) playerSquad.add(d);
         }
         // Build rival squad of same size!
         for (int i = 0; i < playerSquad.size(); i++) {

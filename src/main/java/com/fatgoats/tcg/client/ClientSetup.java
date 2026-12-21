@@ -2,7 +2,6 @@ package com.fatgoats.tcg.client;
 
 import com.fatgoats.tcg.FatGoatsMod;
 import com.fatgoats.tcg.client.render.ArenaJumbotronRenderer;
-import com.fatgoats.tcg.client.render.AstralGoatRenderer;
 import com.fatgoats.tcg.client.render.CardDisplayBlockEntityRenderer;
 import com.fatgoats.tcg.client.render.CardMerchantRenderer;
 import com.fatgoats.tcg.client.render.UnlockToastOverlay;
@@ -36,7 +35,6 @@ public class ClientSetup {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.CARD_DISPLAY.get(), CardDisplayBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARENA_JUMBOTRON.get(), ArenaJumbotronRenderer::new);
-        event.registerEntityRenderer(ModEntities.ASTRAL_GOAT.get(), AstralGoatRenderer::new);
         event.registerEntityRenderer(ModEntities.CARD_MERCHANT.get(), CardMerchantRenderer::new);
     }
 

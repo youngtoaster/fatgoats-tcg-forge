@@ -127,8 +127,6 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.ARENA_JUMBOTRON_CORE.get(), new Item.Properties().rarity(Rarity.EPIC)));
 
     // Spawn Eggs
-    public static final RegistryObject<Item> ASTRAL_GOAT_SPAWN_EGG = ITEMS.register("astral_goat_spawn_egg",
-            () -> new ForgeSpawnEggItem(ModEntities.ASTRAL_GOAT, 0xF5D07A, 0x62D6F5, new Item.Properties()));
     public static final RegistryObject<Item> CARD_MERCHANT_SPAWN_EGG = ITEMS.register("card_merchant_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.CARD_MERCHANT, 0x1E2235, 0xD9A441, new Item.Properties()));
 

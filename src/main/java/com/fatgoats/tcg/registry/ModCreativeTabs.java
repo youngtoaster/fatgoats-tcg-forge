@@ -66,7 +66,6 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ARENA_JUMBOTRON_FRAME.get());
                         output.accept(ModItems.ARENA_JUMBOTRON_CORE.get());
 
-                        output.accept(ModItems.ASTRAL_GOAT_SPAWN_EGG.get());
                         output.accept(ModItems.CARD_MERCHANT_SPAWN_EGG.get());
 
                         // All 36 cards

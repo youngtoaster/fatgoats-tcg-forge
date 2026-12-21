@@ -7,7 +7,6 @@ import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.data.CardRarity;
 import com.fatgoats.tcg.data.FatGoatsConfig;
 import com.fatgoats.tcg.data.ModCards;
-import com.fatgoats.tcg.entity.AstralGoatEntity;
 import com.fatgoats.tcg.entity.CardMerchantEntity;
 import com.fatgoats.tcg.network.C2SUseCardToolPacket;
 import com.fatgoats.tcg.network.ModNetwork;

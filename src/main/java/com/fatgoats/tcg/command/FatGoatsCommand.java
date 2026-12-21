@@ -6,7 +6,6 @@ import com.fatgoats.tcg.capability.PlayerCardDataProvider;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.data.ModCards;
-import com.fatgoats.tcg.entity.AstralGoatEntity;
 import com.fatgoats.tcg.entity.CardMerchantEntity;
 import com.fatgoats.tcg.quest.QuestEvents;
 import com.fatgoats.tcg.registry.ModEntities;
@@ -97,16 +96,6 @@ public class FatGoatsCommand {
                                     if (m != null) {
                                         m.moveTo(sp.getX() + 1.5, sp.getY(), sp.getZ() + 1.5, sp.getYRot(), 0);
                                         sp.serverLevel().addFreshEntity(m);
-                                    }
-                                    return 1;
-                                }))
-                                .then(Commands.literal("goat").executes(ctx -> {
-                                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
-                                    AstralGoatEntity g = ModEntities.ASTRAL_GOAT.get().create(sp.serverLevel());
-                                    if (g != null) {
-                                        g.setOwnerUUID(sp.getUUID());
-                                        g.moveTo(sp.getX() + 1.2, sp.getY() + 1.3, sp.getZ() + 1.2, sp.getYRot(), 0);
-                                        sp.serverLevel().addFreshEntity(g);
                                     }
                                     return 1;
                                 })))

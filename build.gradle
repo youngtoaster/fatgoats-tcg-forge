@@ -14,6 +14,12 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
+// Extra sources and the test structure are only loaded for the headless test server.
+if (project.hasProperty('gameTests')) {
+    sourceSets.main.java.srcDir 'src/gameTest/java'
+    sourceSets.main.resources.srcDir 'src/gameTest/resources'
+}
+
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
     copyIdeResources = true
@@ -28,6 +34,10 @@ minecraft {
                     source sourceSets.main
                 }
             }
+        }
+
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
         }
 
         client {

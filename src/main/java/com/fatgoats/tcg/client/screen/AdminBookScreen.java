@@ -154,8 +154,7 @@ public class AdminBookScreen extends VaultScreen {
         VaultTheme.drawStyledButton(g, font, px + 14, y, cw, h, "Grant +100 Shards", false, inRect(mx, my, px + 14, y, cw, h));
         VaultTheme.drawStyledButton(g, font, px + 22 + cw, y, cw, h, "Grant +1000 Shards", false, inRect(mx, my, px + 22 + cw, y, cw, h));
         y += h + gap;
-        VaultTheme.drawStyledButton(g, font, px + 14, y, cw, h, "Trigger Unlock Cinematic", false, inRect(mx, my, px + 14, y, cw, h));
-        VaultTheme.drawStyledButton(g, font, px + 22 + cw, y, cw, h, "Summon Astral Goat", false, inRect(mx, my, px + 22 + cw, y, cw, h));
+        VaultTheme.drawStyledButton(g, font, px + 14, y, pw - 28, h, "Trigger Unlock Cinematic", false, inRect(mx, my, px + 14, y, pw - 28, h));
     }
 
     private void renderItems(GuiGraphics g, int mx, int my) {
@@ -186,8 +185,7 @@ public class AdminBookScreen extends VaultScreen {
         VaultTheme.drawStyledButton(g, font, px + 14, y, cw, h, "Test Fairy: Beat-Up PSA 1-3", false, inRect(mx, my, px + 14, y, cw, h));
         VaultTheme.drawStyledButton(g, font, px + 22 + cw, y, cw, h, "Server-Wide Fireworks!", true, inRect(mx, my, px + 22 + cw, y, cw, h));
         y += h + gap;
-        VaultTheme.drawStyledButton(g, font, px + 14, y, cw, h, "Summon Card Merchant", false, inRect(mx, my, px + 14, y, cw, h));
-        VaultTheme.drawStyledButton(g, font, px + 22 + cw, y, cw, h, "Summon Astral Goat", false, inRect(mx, my, px + 22 + cw, y, cw, h));
+        VaultTheme.drawStyledButton(g, font, px + 14, y, pw - 28, h, "Summon Card Merchant", false, inRect(mx, my, px + 14, y, pw - 28, h));
     }
 
     @Override
@@ -233,8 +231,7 @@ public class AdminBookScreen extends VaultScreen {
             if (inRect(mx, my, px + 14, y, cw, h)) send(C2SAdminActionPacket.GIVE_SHARDS, tgt, "100");
             else if (inRect(mx, my, px + 22 + cw, y, cw, h)) send(C2SAdminActionPacket.GIVE_SHARDS, tgt, "1000");
             y += h + gap;
-            if (inRect(mx, my, px + 14, y, cw, h)) send(C2SAdminActionPacket.TRIGGER_CINEMATIC, tgt, "");
-            else if (inRect(mx, my, px + 22 + cw, y, cw, h)) send(C2SAdminActionPacket.SUMMON_GOAT, tgt, "");
+            if (inRect(mx, my, px + 14, y, pw - 28, h)) send(C2SAdminActionPacket.TRIGGER_CINEMATIC, tgt, "");
             return true;
         } else if (activeTab == 2) {
             int cols = 4, gap = 4;
@@ -257,8 +254,7 @@ public class AdminBookScreen extends VaultScreen {
             if (inRect(mx, my, px + 14, y, cw, h)) send(C2SAdminActionPacket.TEST_FAIRY_GRADE, tgt, "low");
             else if (inRect(mx, my, px + 22 + cw, y, cw, h)) send(C2SAdminActionPacket.SERVER_FIREWORKS, tgt, "");
             y += h + gap;
-            if (inRect(mx, my, px + 14, y, cw, h)) send(C2SAdminActionPacket.SUMMON_MERCHANT, tgt, "");
-            else if (inRect(mx, my, px + 22 + cw, y, cw, h)) send(C2SAdminActionPacket.SUMMON_GOAT, tgt, "");
+            if (inRect(mx, my, px + 14, y, pw - 28, h)) send(C2SAdminActionPacket.SUMMON_MERCHANT, tgt, "");
             return true;
         }
         return super.vaultClicked(mx, my, button);

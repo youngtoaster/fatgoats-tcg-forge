@@ -1,9 +1,11 @@
 package com.fatgoats.tcg.quest;
 
 import com.fatgoats.tcg.FatGoatsMod;
+import com.fatgoats.tcg.block.DuelBoundary;
 import com.fatgoats.tcg.capability.CapabilityEvents;
 import com.fatgoats.tcg.capability.PlayerCardDataProvider;
 import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.data.DuelRoster;
 import com.fatgoats.tcg.data.ModCards;
 import com.fatgoats.tcg.network.*;
 import com.fatgoats.tcg.registry.ModItems;
@@ -20,6 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -122,8 +125,30 @@ public final class PvPDuelManager {
     private static final Map<UUID, Duel> BY_PLAYER = new ConcurrentHashMap<>();
     private static final Set<Duel> ACTIVE_DUELS = ConcurrentHashMap.newKeySet();
 
-    /** Opens the Duel Lobby showing NPC Battle (Rookie/Champion/Mythic) + every other player within 10 blocks! */
+    private static List<CardDefinition> available(ServerPlayer player) {
+        return DuelRoster.available(player, player.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).orElse(null));
+    }
+
+    private static boolean ready(ServerPlayer player, ServerPlayer opponent) {
+        if (!available(player).isEmpty()) return true;
+        player.displayClientMessage(Component.literal("Collect a card before starting a duel.").withStyle(ChatFormatting.YELLOW), true);
+        if (opponent != null) opponent.displayClientMessage(Component.literal(player.getScoreboardName() + " needs a card to duel."), true);
+        return false;
+    }
+
+    private static boolean fieldFree(ServerPlayer player, BlockPos pos) {
+        var field = DuelBoundary.field(pos);
+        for (Duel duel : ACTIVE_DUELS) {
+            if (duel.dimension.equals(player.level().dimension()) && field.intersects(DuelBoundary.field(duel.arenaPos))) {
+                player.displayClientMessage(Component.literal("A duel is already using this space."), true);
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static void openLobby(ServerPlayer sp, BlockPos arenaPos) {
+        if (!fieldFree(sp, arenaPos) || !ready(sp, null)) return;
         List<String> nearby = new ArrayList<>();
         for (ServerPlayer other : sp.serverLevel().players()) {
             if (other == sp) continue;
@@ -145,6 +170,7 @@ public final class PvPDuelManager {
             challenger.displayClientMessage(Component.literal("One of you is already in a duel!").withStyle(ChatFormatting.YELLOW), true);
             return;
         }
+        if (!fieldFree(challenger, arenaPos) || !ready(challenger, null) || !ready(target, challenger)) return;
         long expire = challenger.level().getGameTime() + 400L; // 20s to answer
         CHALLENGES_BY_TARGET.put(target.getUUID(), new PendingChallenge(challenger.getUUID(), target.getUUID(), arenaPos, expire));
         target.level().playSound(null, target.blockPosition(), SoundEvents.RAID_HORN.get(), SoundSource.PLAYERS, 0.7f, 1.35f);
@@ -189,7 +215,7 @@ public final class PvPDuelManager {
 
     /** Starts a full Live Shrunk-Down Tabletop Duel against an AI NPC rival! */
     public static void startNpcDuel(ServerPlayer a, BlockPos arenaPos, int difficulty) {
-        if (BY_PLAYER.containsKey(a.getUUID())) return;
+        if (BY_PLAYER.containsKey(a.getUUID()) || !fieldFree(a, arenaPos) || !ready(a, null)) return;
         Duel d = new Duel(a.level().dimension(), arenaPos, a, difficulty, a.level().getGameTime());
         ACTIVE_DUELS.add(d);
         BY_PLAYER.put(a.getUUID(), d);
@@ -209,9 +235,8 @@ public final class PvPDuelManager {
     }
 
     public static void startDuelAt(ServerPlayer a, ServerPlayer b, BlockPos arenaPos) {
-        if (a.getUUID().equals(b.getUUID())) return;
-        endFor(a, null);
-        endFor(b, null);
+        if (a == b || a.level() != b.level() || BY_PLAYER.containsKey(a.getUUID()) || BY_PLAYER.containsKey(b.getUUID())) return;
+        if (!fieldFree(a, arenaPos) || !ready(a, b) || !ready(b, a)) return;
 
         Duel d = new Duel(a.level().dimension(), arenaPos, a, b, a.level().getGameTime());
         ACTIVE_DUELS.add(d);
@@ -289,6 +314,10 @@ public final class PvPDuelManager {
                 else if (b != null) endFor(b, a);
                 else ACTIVE_DUELS.remove(d);
                 continue;
+            }
+            var field = DuelBoundary.field(d.arenaPos);
+            for (var visitor : sl.getEntitiesOfClass(LivingEntity.class, field)) {
+                if (visitor != a && visitor != b) DuelBoundary.keepOutside(visitor, field);
             }
             long t = sl.getGameTime() - d.startTick;
 
@@ -469,16 +498,10 @@ public final class PvPDuelManager {
         if (action == C2SPvPDuelPacket.PLACE_CARD) {
             CardDefinition def = ModCards.get(cardId);
             if (def == null || !(isA ? d.cardA : d.cardB).isEmpty()) return;
-            boolean eligible = sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA)
-                    .map(data -> data.isUnlocked(cardId) || data.isInSquad(cardId)).orElse(false);
-            boolean hasCards = sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA)
-                    .map(data -> !data.getUnlocked().isEmpty() || !data.getSquad().isEmpty()).orElse(false);
-            for (int slot=0;slot<sp.getInventory().getContainerSize();slot++) {
-                var carried = com.fatgoats.tcg.data.CardHelper.getDef(sp.getInventory().getItem(slot));
-                if (carried!=null) { hasCards=true; if (carried==def) eligible=true; }
+            if (!available(sp).contains(def)) {
+                sp.displayClientMessage(Component.literal("You haven't collected this card.").withStyle(ChatFormatting.RED), true);
+                return;
             }
-            // Empty collections retain the practice deck from the client picker.
-            if (!eligible && hasCards) return;
             if (isA) { d.cardA = def.id(); d.slotHpA = def.hp(); }
             else { d.cardB = def.id(); d.slotHpB = def.hp(); }
             d.lastLog = sp.getScoreboardName() + " summoned " + def.name() + "!";
@@ -673,6 +696,16 @@ public final class PvPDuelManager {
         }
     }
 
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof ServerPlayer player) {
+            Duel duel = BY_PLAYER.get(player.getUUID());
+            if (duel != null && viewer.level().dimension().equals(duel.dimension)) {
+                ModNetwork.sendToPlayer(viewer, new S2CTableDuelPacket(duel.duelId, tableTag(duel), false));
+            }
+        }
+    }
+
     private static void broadcastTable(MinecraftServer server, Duel d, boolean ended) {
         CompoundTag t = tableTag(d);
         ServerPlayer a = server.getPlayerList().getPlayer(d.idA);
@@ -690,6 +723,7 @@ public final class PvPDuelManager {
 
     private static CompoundTag tableTag(Duel d) {
         CompoundTag t = new CompoundTag();
+        t.putString("Dimension", d.dimension.location().toString());
         t.putInt("X", d.arenaPos.getX());
         t.putInt("Y", d.arenaPos.getY());
         t.putInt("Z", d.arenaPos.getZ());

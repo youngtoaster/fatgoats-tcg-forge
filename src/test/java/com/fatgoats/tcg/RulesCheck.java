@@ -18,6 +18,15 @@ public final class RulesCheck {
             assert card.hp()>0 && card.atk()>0 && card.element().matchupAgainst(card.element())==1f;
             assert RulesCheck.class.getResource("/assets/fatgoats/textures/card/"+card.id()+".png") != null;
         }
+        var stale = new PlayerCardData();
+        assert DuelRoster.available(null, stale).isEmpty();
+        stale.getSquad().add("aaron");
+        stale.unlock("invalid");
+        assert DuelRoster.available(null, stale).isEmpty();
+        stale.unlock("camila");
+        assert DuelRoster.available(null, stale).equals(List.of(ModCards.get("camila")));
+        stale.unlock("aaron");
+        assert DuelRoster.available(null, stale).equals(List.of(ModCards.get("aaron"), ModCards.get("camila")));
         var data = new PlayerCardData();
         for (String id : List.of("aaron","camila","toaster","mikey")) {
             data.unlock(id);
@@ -38,6 +47,6 @@ public final class RulesCheck {
         restored.addShards(-999);
         restored.addStored("toaster",-999);
         assert restored.getShards()==0 && restored.getTotalStored()==0;
-        System.out.println("Passed card catalogue, booster floors, squad, currency, stats and NBT checks.");
+        System.out.println("Passed card catalogue, booster floors, summon eligibility, squad, currency, stats and NBT checks.");
     }
 }

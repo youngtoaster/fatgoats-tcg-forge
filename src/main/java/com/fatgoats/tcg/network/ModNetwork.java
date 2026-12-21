@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Optional;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(FatGoatsMod.MODID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals
@@ -88,6 +88,9 @@ public final class ModNetwork {
         CHANNEL.registerMessage(nextId++, C2SMerchantActionPacket.class,
                 C2SMerchantActionPacket::encode, C2SMerchantActionPacket::decode, C2SMerchantActionPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(nextId++, S2CSleeveShowPacket.class,
+                S2CSleeveShowPacket::encode, S2CSleeveShowPacket::decode, S2CSleeveShowPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(nextId++, C2SDisplayActionPacket.class,
                 C2SDisplayActionPacket::encode, C2SDisplayActionPacket::decode, C2SDisplayActionPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));

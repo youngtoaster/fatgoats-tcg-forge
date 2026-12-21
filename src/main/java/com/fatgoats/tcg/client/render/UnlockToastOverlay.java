@@ -22,6 +22,7 @@ public class UnlockToastOverlay implements IGuiOverlay {
         // 0. First-person Hand Catch -> Hotbar/Inventory Absorb animation (Phases 3 & 4)!
         QuestUnlockAnimator.renderHudCatchAndAbsorb(g, screenWidth, screenHeight);
         CrackerSkyRenderer.renderHudAbsorb(g, screenWidth, screenHeight);
+        SleeveAnimator.drawHud(g, screenWidth, screenHeight, partialTick);
 
         // 0b. Brief radiant sky booster pack explosion flash!
         float flash = BoosterSkyRenderer.getScreenFlashAlpha();

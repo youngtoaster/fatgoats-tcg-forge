@@ -70,6 +70,7 @@ public final class HeldCardHandRenderer {
         event.setCanceled(true);
 
         boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
+        if (SleeveAnimator.inFlight(player, mainHand ? player.getInventory().selected : 40, def.id())) return;
         HumanoidArm arm = mainHand ? player.getMainArm() : player.getMainArm().getOpposite();
         boolean isRight = (arm == HumanoidArm.RIGHT);
         float side = isRight ? 1.0f : -1.0f;

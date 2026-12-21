@@ -95,7 +95,7 @@ public class CardToolPickerScreen extends VaultScreen {
         String subtitle = switch (toolKind) {
             case C2SUseCardToolPacket.FOIL_SPRAY -> "Click any un-foiled card to foil-coat it!";
             case C2SUseCardToolPacket.CRACKER -> "Click any graded slab to crack it back to raw!";
-            case C2SUseCardToolPacket.SLEEVE -> "Click any raw card to protect it (min PSA 5)!";
+            case C2SUseCardToolPacket.SLEEVE -> "Protect one raw card per sleeve (minimum PSA 5).";
             case C2SUseCardToolPacket.DUPLICATOR -> "Click any card to clone an exact copy!";
             case C2SUseCardToolPacket.STAFF_SOCKET -> "Click a card to socket & wield its powers!";
             default -> "Click any damaged PSA 1-9 card to restore +1!";
@@ -176,7 +176,7 @@ public class CardToolPickerScreen extends VaultScreen {
             int y = gridY + (local / cols) * (thumbH + gapY);
             if (inRect(mx, my, x, y, thumbW, thumbH)) {
                 ModNetwork.sendToServer(new C2SUseCardToolPacket(toolKind, eligibleSlots.get(i)));
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.3f, 0.7f));
+                if (toolKind != C2SUseCardToolPacket.SLEEVE) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.3f, 0.7f));
                 onClose();
                 return true;
             }

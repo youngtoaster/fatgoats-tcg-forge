@@ -6,7 +6,6 @@ import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.data.FatGoatsConfig;
 import com.fatgoats.tcg.data.ModCards;
-import com.fatgoats.tcg.entity.AstralGoatEntity;
 import com.fatgoats.tcg.entity.CardMerchantEntity;
 import com.fatgoats.tcg.item.AstralCrownItem;
 import com.fatgoats.tcg.quest.BoosterShowManager;
@@ -54,7 +53,6 @@ public record C2SAdminActionPacket(int action, String targetPlayer, String arg) 
 
     // Spawns & Live Server Shows
     public static final int SUMMON_MERCHANT = 20;
-    public static final int SUMMON_GOAT = 21;
     public static final int SKY_BOOSTER_EVENT = 22;
     public static final int TEST_FAIRY_GRADE = 23;
     public static final int SERVER_FIREWORKS = 24;
@@ -175,15 +173,6 @@ public record C2SAdminActionPacket(int action, String targetPlayer, String arg) 
                         m.moveTo(sp.getX() + 1.5, sp.getY(), sp.getZ() + 1.5, sp.getYRot(), 0);
                         sl.addFreshEntity(m);
                         sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, m.getX(), m.getY() + 1.0, m.getZ(), 24, 0.4, 0.5, 0.4, 0.12);
-                    }
-                }
-                case SUMMON_GOAT -> {
-                    AstralGoatEntity g = ModEntities.ASTRAL_GOAT.get().create(sl);
-                    if (g != null) {
-                        g.setOwnerUUID(target.getUUID());
-                        g.moveTo(target.getX() + 1.2, target.getY() + 1.2, target.getZ() + 1.2, target.getYRot(), 0);
-                        sl.addFreshEntity(g);
-                        sl.sendParticles(ParticleTypes.END_ROD, g.getX(), g.getY() + 0.8, g.getZ(), 24, 0.4, 0.4, 0.4, 0.1);
                     }
                 }
                 case SKY_BOOSTER_EVENT -> {

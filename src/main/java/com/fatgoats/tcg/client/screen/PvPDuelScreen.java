@@ -2,7 +2,7 @@ package com.fatgoats.tcg.client.screen;
 
 import com.fatgoats.tcg.client.ClientCache;
 import com.fatgoats.tcg.data.CardDefinition;
-import com.fatgoats.tcg.data.CardHelper;
+import com.fatgoats.tcg.data.DuelRoster;
 import com.fatgoats.tcg.data.ModCards;
 import com.fatgoats.tcg.network.C2SPvPDuelPacket;
 import com.fatgoats.tcg.network.ModNetwork;
@@ -13,13 +13,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Open-view Live Shrunk-Down Tabletop Duel HUD!
@@ -48,27 +44,8 @@ public class PvPDuelScreen extends VaultScreen {
 
     private void rebuildPickerCards() {
         pickerCards.clear();
-        Set<String> seen = new LinkedHashSet<>();
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) {
-            Inventory inv = mc.player.getInventory();
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                ItemStack s = inv.getItem(i);
-                if (CardHelper.isCard(s)) {
-                    CardDefinition def = CardHelper.getDef(s);
-                    if (def != null && seen.add(def.id())) pickerCards.add(def);
-                }
-            }
-        }
-        for (String id : ClientCache.DATA.getSquad()) {
-            CardDefinition def = ModCards.get(id);
-            if (def != null && seen.add(def.id())) pickerCards.add(def);
-        }
-        for (String id : ClientCache.DATA.getUnlocked()) {
-            CardDefinition def = ModCards.get(id);
-            if (def != null && seen.add(def.id())) pickerCards.add(def);
-        }
-        if (pickerCards.isEmpty()) pickerCards.addAll(ModCards.ALL);
+        pickerCards.addAll(DuelRoster.available(Minecraft.getInstance().player, ClientCache.DATA));
+        pickerPage = 0;
     }
 
     @Override
@@ -179,6 +156,9 @@ public class PvPDuelScreen extends VaultScreen {
         VaultTheme.drawPanel(g, dx, dy, dw, dh, 0x62D6F5);
         g.drawString(font, "SUMMON A CARD TO YOUR FIELD SLOT", dx + 10, dy + 7, VaultTheme.GOLD_BRIGHT, false);
 
+        if (pickerCards.isEmpty()) {
+            g.drawCenteredString(font, "Collect a card before summoning.", dx + dw / 2, dy + 50, VaultTheme.TEXT_AQUA);
+        }
         int tw = 46, th = 61, gap = 8;
         int cols = Math.max(4, (dw - 28 + gap) / (tw + gap));
         int pages = Math.max(1, (int) Math.ceil(pickerCards.size() / (double) cols));

@@ -4,6 +4,7 @@ import com.fatgoats.tcg.capability.CapabilityEvents;
 import com.fatgoats.tcg.capability.PlayerCardDataProvider;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.CardHelper;
+import com.fatgoats.tcg.data.SleeveApplication;
 import com.fatgoats.tcg.item.RelicStaffItem;
 import com.fatgoats.tcg.registry.ModItems;
 import net.minecraft.ChatFormatting;
@@ -103,13 +104,22 @@ public record C2SUseCardToolPacket(int toolKind, int invSlot) {
                     ));
                 }
                 case SLEEVE -> {
-                    if (CardHelper.getGrade(target) > 0 || CardHelper.getSleeve(target) > 0) return;
-                    if (!sp.isCreative() && !consume(sp, ModItems.CARD_SLEEVE.get())) return;
-                    int color = 1 + RNG.nextInt(4); // Clear / Gold / Crimson / Galaxy
-                    CardHelper.setSleeve(target, color);
-                    sl.sendParticles(ParticleTypes.END_ROD, sp.getX(), sp.getY() + 1.2, sp.getZ(), 18, 0.35, 0.35, 0.35, 0.08);
-                    sl.playSound(null, sp.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1.0f, 1.3f);
-                    sp.displayClientMessage(Component.literal("✦ Protected " + def.name() + " in a " + CardHelper.sleeveName(color) + " (Min PSA 5)!").withStyle(ChatFormatting.AQUA), true);
+                    int color = 1 + RNG.nextInt(4);
+                    boolean foil = CardHelper.isFoil(target);
+                    int slot = SleeveApplication.apply(sp.getInventory(), pkt.invSlot, color, sp.isCreative());
+                    if (slot < 0) {
+                        String reason = switch (slot) {
+                            case SleeveApplication.NO_SPACE -> "Free one inventory slot for the protected card.";
+                            case SleeveApplication.MISSING_TOOL -> "You need a Card Protector Sleeve.";
+                            default -> "Choose a raw, unprotected card.";
+                        };
+                        sp.displayClientMessage(Component.literal(reason).withStyle(ChatFormatting.RED), true);
+                        return;
+                    }
+                    sp.inventoryMenu.broadcastChanges();
+                    ModNetwork.sendToTrackingAndSelf(sp, new S2CSleeveShowPacket(
+                            sp.getId(), def.id(), foil, color, pkt.invSlot, slot));
+                    sl.playSound(null, sp.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.7f, 1.3f);
                 }
                 case DUPLICATOR -> {
                     if (!sp.isCreative() && !consume(sp, ModItems.CARD_DUPLICATOR.get())) return;

@@ -38,9 +38,15 @@ for image in (assets/'textures').rglob('*.png'):
         assert w == h == 32, image
     if image.parent.name == 'block' and w != h:
         assert h % w == 0 and json.loads(Path(str(image)+'.mcmeta').read_text())['animation'], image
+staff = json.loads((assets/'models/item/relic_staff.json').read_text())
+assert staff['textures']['layer0'] == 'fatgoats:item/relic_staff'
+for hand in ['lefthand','righthand']:
+    assert staff['display']['thirdperson_'+hand]['scale'] == [0,0,0]
 if len(sys.argv)>1:
     with ZipFile(sys.argv[1]) as jar:
         assert jar.testzip() is None
+        assert not any('astral_goat' in path or 'AstralGoat' in path for path in jar.namelist())
+        assert 'com/fatgoats/tcg/client/render/SleeveAnimator.class' in jar.namelist()
         for path in root.rglob('*'):
             if path.is_file() and path.suffix not in ['.toml','.mcmeta']:
                 assert jar.read(path.relative_to(root).as_posix()) == path.read_bytes(), path

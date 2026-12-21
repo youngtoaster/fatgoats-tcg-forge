@@ -1,6 +1,7 @@
 package com.fatgoats.tcg.client.render;
 
 import com.fatgoats.tcg.FatGoatsMod;
+import com.fatgoats.tcg.block.DuelBoundary;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.ModCards;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -52,6 +53,7 @@ public final class DuelTableWorldRenderer {
     private static final class TableDuelClient {
         final String duelId;
         BlockPos arenaPos;
+        String dimension;
         boolean isNpc = false;
         int npcDiff = 0;
         UUID idA, idB;
@@ -78,6 +80,7 @@ public final class DuelTableWorldRenderer {
         }
 
         void apply(CompoundTag t, long now) {
+            this.dimension = t.getString("Dimension");
             this.arenaPos = new BlockPos(t.getInt("X"), t.getInt("Y"), t.getInt("Z"));
             this.isNpc = t.getBoolean("IsNpc");
             this.npcDiff = t.getInt("NpcDiff");
@@ -254,7 +257,16 @@ public final class DuelTableWorldRenderer {
         if (mc.player == null || mc.level == null) return;
         UUID me = mc.player.getUUID();
         for (TableDuelClient d : DUELS.values()) {
-            if (!d.involves(me) || d.arenaPos == null) continue;
+            if (d.arenaPos == null) continue;
+            if (!d.involves(me)) {
+                if (!mc.level.dimension().location().toString().equals(d.dimension)
+                        || (mc.level.getPlayerByUUID(d.idA) == null && (d.isNpc || mc.level.getPlayerByUUID(d.idB) == null))) {
+                    DUELS.remove(d.duelId);
+                    continue;
+                }
+                DuelBoundary.keepOutside(mc.player, DuelBoundary.field(d.arenaPos));
+                continue;
+            }
             if (d.shrunk) {
                 boolean isA = me.equals(d.idA);
                 double tx = d.arenaPos.getX() + 0.5;
