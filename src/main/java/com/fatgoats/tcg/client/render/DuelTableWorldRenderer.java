@@ -766,48 +766,148 @@ public final class DuelTableWorldRenderer {
                 x, y - 0.63f, 0.05f, 0.013f, 0xFFCFE2FF);
     }
 
-    /** Renders a stylized miniature 3D NPC Goat Duelist standing across the table facing the player! */
+    /**
+     * Overhauled Yu-Gi-Oh!-inspired 3D NPC Goat Duelist Rival!
+     * Renders BOTH across the Duel Table AND inside CAM 3 of the Millennium Colosseum Jumbotron!
+     * 3 distinct tiers:
+     *   diff 0 (Rookie):    Emerald jacket, lime visor, teal hair, bronze Duel Disk
+     *   diff 1 (Champion):  Royal sapphire trench coat, golden crown, cyan Duel Disk & halo
+     *   diff 2 (Master):    Crimson-obsidian Millennium armor, giant spinning Eye Halo & burning ruby horns!
+     */
     public static void renderNpcRivalAvatar(VertexConsumer vc, PoseStack pose, int diff, float scale,
                                              float liftY, boolean attacking, float at, float timeSec) {
-        int capeR = diff == 2 ? 168 : (diff == 1 ? 42 : 52);
-        int capeG = diff == 2 ? 32 : (diff == 1 ? 112 : 148);
-        int capeB = diff == 2 ? 48 : (diff == 1 ? 215 : 88);
-        int eyeR = diff == 2 ? 255 : (diff == 1 ? 110 : 255);
-        int eyeG = diff == 2 ? 90 : (diff == 1 ? 232 : 224);
-        int eyeB = diff == 2 ? 90 : (diff == 1 ? 255 : 112);
+        int coatR = diff == 2 ? 148 : (diff == 1 ? 30 : 38);
+        int coatG = diff == 2 ? 22 : (diff == 1 ? 84 : 138);
+        int coatB = diff == 2 ? 42 : (diff == 1 ? 196 : 86);
+        int trimR = diff == 2 ? 255 : (diff == 1 ? 255 : 228);
+        int trimG = diff == 2 ? 196 : (diff == 1 ? 222 : 186);
+        int trimB = diff == 2 ? 82 : (diff == 1 ? 112 : 98);
+        int eyeR = diff == 2 ? 255 : (diff == 1 ? 98 : 124);
+        int eyeG = diff == 2 ? 68 : (diff == 1 ? 238 : 255);
+        int eyeB = diff == 2 ? 86 : (diff == 1 ? 255 : 148);
+        int hairR = diff == 2 ? 32 : (diff == 1 ? 28 : 48);
+        int hairG = diff == 2 ? 22 : (diff == 1 ? 48 : 88);
+        int hairB = diff == 2 ? 44 : (diff == 1 ? 96 : 78);
 
-        float bob = Mth.sin(timeSec * 3.0f) * 0.04f;
-        float armPitch = attacking ? -75f * Mth.sin(Math.min(1f, at * 1.4f) * (float) Math.PI) : (Mth.sin(timeSec * 2.2f) * 8f);
+        float bob = Mth.sin(timeSec * 3.0f) * 0.045f;
+        float capeWave = 14f + Mth.sin(timeSec * 3.6f) * 8f + (attacking ? 18f : 0f);
+        float rightArmPitch = attacking ? -82f * Mth.sin(Math.min(1f, at * 1.4f) * (float) Math.PI) : (-12f + Mth.sin(timeSec * 2.2f) * 8f);
         int L = CardRenderUtil.FULL_BRIGHT, O = OverlayTexture.NO_OVERLAY;
 
         pose.pushPose();
         pose.translate(0f, liftY, 0f);
         pose.scale(scale, scale, scale);
-        // Legs
-        CardRenderUtil.renderBox(vc, pose, -0.24f, 0f, -0.14f, -0.02f, 0.72f, 0.14f, 38, 42, 58, 255, L, O);
-        CardRenderUtil.renderBox(vc, pose, 0.02f, 0f, -0.14f, 0.24f, 0.72f, 0.14f, 38, 42, 58, 255, L, O);
-        // Armored torso + cape
-        CardRenderUtil.renderBox(vc, pose, -0.28f, 0.72f + bob, -0.16f, 0.28f, 1.44f + bob, 0.16f, capeR, capeG, capeB, 255, L, O);
-        CardRenderUtil.renderBox(vc, pose, -0.24f, 0.35f + bob, -0.22f, 0.24f, 1.40f + bob, -0.16f, Math.max(20, capeR - 30), Math.max(20, capeG - 25), Math.max(20, capeB - 20), 255, L, O);
-        // Arms (right arm swings dramatically when attacking!)
+
+        // Heroic planted legs + armored greaves + knee guards!
+        for (int side : new int[]{-1, 1}) {
+            float lx = side * 0.145f;
+            CardRenderUtil.renderBox(vc, pose, lx - 0.105f, 0.24f, -0.12f, lx + 0.105f, 0.74f, 0.12f, 30, 34, 52, 255, L, O);
+            CardRenderUtil.renderBox(vc, pose, lx - 0.118f, 0.0f, -0.14f, lx + 0.118f, 0.28f, 0.17f, 22, 24, 36, 255, L, O);
+            CardRenderUtil.renderBox(vc, pose, lx - 0.11f, 0.44f, 0.11f, lx + 0.11f, 0.54f, 0.15f, trimR, trimG, trimB, 255, L, O);
+            CardRenderUtil.renderBox(vc, pose, lx - 0.12f, 0.04f, 0.155f, lx + 0.12f, 0.10f, 0.18f, eyeR, eyeG, eyeB, 255, L, O);
+        }
+
+        // High-collar Yu-Gi-Oh! armored duelist torso + glowing chest crest + belt!
+        CardRenderUtil.renderBox(vc, pose, -0.29f, 0.72f + bob, -0.17f, 0.29f, 1.44f + bob, 0.17f, coatR, coatG, coatB, 255, L, O);
+        // Sculpted lapels & gilded chest core
+        CardRenderUtil.renderBox(vc, pose, -0.18f, 0.86f + bob, 0.168f, -0.10f, 1.44f + bob, 0.195f, trimR, trimG, trimB, 255, L, O);
+        CardRenderUtil.renderBox(vc, pose, 0.10f, 0.86f + bob, 0.168f, 0.18f, 1.44f + bob, 0.195f, trimR, trimG, trimB, 255, L, O);
+        CardRenderUtil.renderBox(vc, pose, -0.075f, 1.06f + bob, 0.175f, 0.075f, 1.24f + bob, 0.205f, eyeR, eyeG, eyeB, 255, L, O);
+        // Wide high duelist collar!
+        CardRenderUtil.renderBox(vc, pose, -0.32f, 1.38f + bob, -0.20f, 0.32f, 1.60f + bob, -0.06f, coatR, coatG, coatB, 255, L, O);
+        CardRenderUtil.renderBox(vc, pose, -0.33f, 1.56f + bob, -0.21f, 0.33f, 1.62f + bob, -0.05f, trimR, trimG, trimB, 255, L, O);
+        // Gilded duelist belt & glowing buckle
+        CardRenderUtil.renderBox(vc, pose, -0.30f, 0.70f + bob, -0.185f, 0.30f, 0.82f + bob, 0.185f, trimR, trimG, trimB, 255, L, O);
+        CardRenderUtil.renderBox(vc, pose, -0.08f, 0.69f + bob, 0.18f, 0.08f, 0.83f + bob, 0.215f, eyeR, eyeG, eyeB, 255, L, O);
+
+        // Wide pointed armored shoulder pauldrons!
+        for (int side : new int[]{-1, 1}) {
+            float sx = side < 0 ? -0.46f : 0.26f;
+            CardRenderUtil.renderBox(vc, pose, sx, 1.32f + bob, -0.20f, sx + 0.20f, 1.52f + bob, 0.20f, trimR, trimG, trimB, 255, L, O);
+            if (diff == 2) {
+                CardRenderUtil.renderBox(vc, pose, sx + (side < 0 ? -0.06f : 0.14f), 1.48f + bob, -0.06f,
+                        sx + (side < 0 ? 0.06f : 0.26f), 1.72f + bob, 0.06f, 255, 68, 86, 255, L, O);
+            }
+        }
+
+        // Split billowing Duelist trench coat-tails / cape!
         pose.pushPose();
-        pose.translate(-0.36f, 1.38f + bob, 0f);
-        pose.mulPose(Axis.XP.rotationDegrees(armPitch));
-        CardRenderUtil.renderBox(vc, pose, -0.11f, -0.66f, -0.11f, 0.11f, 0.06f, 0.11f, capeR, capeG, capeB, 255, L, O);
+        pose.translate(0f, 1.36f + bob, -0.18f);
+        pose.mulPose(Axis.XP.rotationDegrees(capeWave));
+        CardRenderUtil.renderBox(vc, pose, -0.32f, -1.16f, -0.05f, -0.03f, 0.0f, 0.0f, Math.max(18, coatR - 26), Math.max(14, coatG - 22), Math.max(20, coatB - 20), 255, L, O);
+        CardRenderUtil.renderBox(vc, pose, 0.03f, -1.16f, -0.05f, 0.32f, 0.0f, 0.0f, Math.max(18, coatR - 26), Math.max(14, coatG - 22), Math.max(20, coatB - 20), 255, L, O);
+        CardRenderUtil.renderBox(vc, pose, -0.33f, -1.18f, -0.055f, 0.33f, -1.10f, 0.005f, trimR, trimG, trimB, 255, L, O);
         pose.popPose();
+
+        // Right arm — Dramatic Attack Point / Summon Pose!
         pose.pushPose();
-        pose.translate(0.36f, 1.38f + bob, 0f);
-        pose.mulPose(Axis.XP.rotationDegrees(-armPitch * 0.4f));
-        CardRenderUtil.renderBox(vc, pose, -0.11f, -0.66f, -0.11f, 0.11f, 0.06f, 0.11f, capeR, capeG, capeB, 255, L, O);
+        pose.translate(-0.37f, 1.36f + bob, 0f);
+        pose.mulPose(Axis.XP.rotationDegrees(rightArmPitch));
+        CardRenderUtil.renderBox(vc, pose, -0.105f, -0.64f, -0.105f, 0.105f, 0.04f, 0.105f, coatR, coatG, coatB, 255, L, O);
+        CardRenderUtil.renderBox(vc, pose, -0.115f, -0.68f, -0.115f, 0.115f, -0.54f, 0.115f, trimR, trimG, trimB, 255, L, O);
+        if (attacking) {
+            CardRenderUtil.renderBox(vc, pose, -0.13f, -0.78f, -0.13f, 0.13f, -0.62f, 0.13f, eyeR, eyeG, eyeB, 255, L, O);
+        }
         pose.popPose();
-        // Head + horns + glowing duelist visor eyes
-        CardRenderUtil.renderBox(vc, pose, -0.24f, 1.44f + bob, -0.22f, 0.24f, 1.92f + bob, 0.22f, 224, 214, 198, 255, L, O);
-        CardRenderUtil.renderBox(vc, pose, -0.26f, 1.66f + bob, 0.20f, 0.26f, 1.78f + bob, 0.24f, eyeR, eyeG, eyeB, 255, L, O);
-        // Golden goat horns / crown
-        CardRenderUtil.renderBox(vc, pose, -0.28f, 1.92f + bob, -0.06f, -0.16f, 2.22f + bob, 0.06f, 245, 206, 102, 255, L, O);
-        CardRenderUtil.renderBox(vc, pose, 0.16f, 1.92f + bob, -0.06f, 0.28f, 2.22f + bob, 0.06f, 245, 206, 102, 255, L, O);
-        if (diff >= 1) {
-            CardRenderUtil.renderBox(vc, pose, -0.14f, 1.92f + bob, -0.14f, 0.14f, 2.08f + bob, 0.14f, 245, 206, 102, 255, L, O);
+
+        // Left arm — Strapped 3D Yu-Gi-Oh! DUEL DISK with glowing card slots!!
+        pose.pushPose();
+        pose.translate(0.37f, 1.36f + bob, 0f);
+        pose.mulPose(Axis.XP.rotationDegrees(-46f + Mth.sin(timeSec * 2.0f) * 5f));
+        CardRenderUtil.renderBox(vc, pose, -0.105f, -0.62f, -0.105f, 0.105f, 0.04f, 0.105f, coatR, coatG, coatB, 255, L, O);
+        // Sculpted Duel Disk blade + LED strip + 4 glowing mini card slots!
+        CardRenderUtil.renderBox(vc, pose, 0.05f, -0.52f, -0.06f, 0.28f, -0.34f, 0.44f, 200, 212, 232, 255, L, O);
+        CardRenderUtil.renderBox(vc, pose, 0.08f, -0.35f, -0.04f, 0.26f, -0.31f, 0.42f, eyeR, eyeG, eyeB, 255, L, O);
+        for (int s = 0; s < 4; s++) {
+            float sz = -0.02f + s * 0.11f;
+            CardRenderUtil.renderBox(vc, pose, 0.11f, -0.33f, sz, 0.23f, -0.26f, sz + 0.08f, 255, 240, 150, 255, L, O);
+        }
+        pose.popPose();
+
+        // Sculpted Head + Glowing Visor Eyes + Anime Spiky Hair!
+        CardRenderUtil.renderBox(vc, pose, -0.23f, 1.44f + bob, -0.21f, 0.23f, 1.90f + bob, 0.21f, 224, 198, 174, 255, L, O);
+        // Glowing visor band & sharp brow
+        CardRenderUtil.renderBox(vc, pose, -0.255f, 1.65f + bob, 0.18f, 0.255f, 1.78f + bob, 0.245f, 18, 20, 32, 255, L, O);
+        CardRenderUtil.renderBox(vc, pose, -0.22f, 1.68f + bob, 0.22f, 0.22f, 1.75f + bob, 0.26f, eyeR, eyeG, eyeB, 255, L, O);
+        // Swept spiky anime hair silhouette!
+        CardRenderUtil.renderBox(vc, pose, -0.26f, 1.84f + bob, -0.24f, 0.26f, 1.98f + bob, 0.20f, hairR, hairG, hairB, 255, L, O);
+        for (int s = -1; s <= 1; s++) {
+            pose.pushPose();
+            pose.translate(s * 0.16f, 1.96f + bob, -0.04f);
+            pose.mulPose(Axis.ZP.rotationDegrees(-s * 24f));
+            pose.mulPose(Axis.XP.rotationDegrees(-18f));
+            CardRenderUtil.renderBox(vc, pose, -0.08f, 0f, -0.10f, 0.08f, 0.24f, 0.10f,
+                    s == 0 ? trimR : hairR, s == 0 ? trimG : hairG, s == 0 ? trimB : hairB, 255, L, O);
+            pose.popPose();
+        }
+
+        // Multi-segment Curved Golden Goat Horns!
+        for (int side : new int[]{-1, 1}) {
+            pose.pushPose();
+            pose.translate(side * 0.22f, 1.90f + bob, 0f);
+            pose.mulPose(Axis.ZP.rotationDegrees(-side * 22f));
+            CardRenderUtil.renderBox(vc, pose, -0.06f, 0f, -0.06f, 0.06f, 0.20f, 0.06f, trimR, trimG, trimB, 255, L, O);
+            pose.translate(0f, 0.19f, 0f);
+            pose.mulPose(Axis.ZP.rotationDegrees(-side * 28f));
+            CardRenderUtil.renderBox(vc, pose, -0.045f, 0f, -0.045f, 0.045f, 0.18f, 0.045f, 255, 232, 130, 255, L, O);
+            pose.popPose();
+        }
+
+        // Tier-2 Champion Crown OR Tier-3 Shadow Master Spinning Millennium Eye Halo!
+        if (diff == 1) {
+            CardRenderUtil.renderBox(vc, pose, -0.18f, 1.94f + bob, -0.16f, 0.18f, 2.08f + bob, 0.16f, 255, 218, 92, 255, L, O);
+            CardRenderUtil.renderBox(vc, pose, -0.05f, 2.04f + bob, 0.14f, 0.05f, 2.16f + bob, 0.18f, 99, 243, 225, 255, L, O);
+        } else if (diff >= 2) {
+            pose.pushPose();
+            pose.translate(0f, 1.72f + bob, -0.34f);
+            pose.mulPose(Axis.ZP.rotationDegrees(timeSec * 45f));
+            for (int k = 0; k < 8; k++) {
+                float a = k * (float) (Math.PI * 2.0 / 8.0);
+                float hx = Mth.cos(a) * 0.56f, hy = Mth.sin(a) * 0.56f;
+                CardRenderUtil.renderBox(vc, pose, hx - 0.045f, hy - 0.045f, -0.03f, hx + 0.045f, hy + 0.045f, 0.03f, 255, 218, 92, 255, L, O);
+            }
+            CardRenderUtil.renderBox(vc, pose, -0.12f, -0.12f, -0.04f, 0.12f, 0.12f, 0.04f, 255, 68, 86, 255, L, O);
+            pose.popPose();
         }
         pose.popPose();
     }

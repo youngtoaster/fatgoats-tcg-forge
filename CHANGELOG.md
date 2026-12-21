@@ -1,3 +1,15 @@
+## 13.0.0 · Royal Merchant & Rival Duelist Overhaul
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. All original card faces, backs, wear textures, and foils remain unchanged.
+
+- **Overhauled Wandering Card Merchant (`CardMerchantRenderer`):** Completely redesigned into a detailed Royal Arcane TCG Dealer featuring articulated walking boots with brass buckles, split flared obsidian trench coat with crimson satin vest, gilded lapels, emerald cravat jewel & brass buttons, swaying crimson velvet cape, **collector's leather backpack with 3 peeking foil cards**, right-hand **brass-and-crystal Dealer's Cane**, glowing golden monocle with cyan lens & dangling chain, grand velvet top-hat with **tucked Ace card & aqua plume feather**, a **floating 3-card holographic foil fan**, and a crisp close-range `"✦ CARD MERCHANT ✦"` nameplate!
+- **Overhauled Arena NPC Rival Duelists (`DuelTableWorldRenderer.renderNpcRivalAvatar`):** Upgraded **both** the tabletop Duelist AND the **Millennium Colosseum Jumbotron `CAM 3`** portrait into high-detail Yu-Gi-Oh!-inspired characters with armored greaves, high-collar trench coats, pointed shoulder pauldrons, split billowing coat-tails, **strapped 3D Duel Disks with glowing card slots**, swept spiky anime hair, glowing cyber visors, and curved multi-segment golden goat horns — with **3 distinct difficulty tiers**:
+  - **Rookie (`0`):** Emerald duelist coat, bronze Duel Disk & lime visor.
+  - **Champion (`1`):** Royal sapphire high-collar coat, gilded sovereign crown & cyan Duel Disk.
+  - **Shadow Master (`2`):** Crimson-obsidian Millennium armor, burning shoulder spikes, and a **giant spinning golden Millennium Eye Halo**!
+
 ## 12.1.0 · Grand Spectacle Polish & QA
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
