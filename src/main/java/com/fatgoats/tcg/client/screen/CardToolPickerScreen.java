@@ -1,6 +1,7 @@
 package com.fatgoats.tcg.client.screen;
 
 import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.registry.ModItems;
 import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.network.C2SUseCardToolPacket;
 import com.fatgoats.tcg.network.ModNetwork;
@@ -103,6 +104,15 @@ public class CardToolPickerScreen extends VaultScreen {
         VaultTheme.drawPanel(g, px, py, pw, ph, accent);
         g.fill(px + 1, py + 1, px + pw - 1, py + 36, VaultTheme.PANEL_HEADER);
         g.fill(px + 1, py + 36, px + pw - 1, py + 37, 0xAA000000 | accent);
+        var icon = switch (toolKind) {
+            case C2SUseCardToolPacket.FOIL_SPRAY -> ModItems.FOIL_SPRAY;
+            case C2SUseCardToolPacket.CRACKER -> ModItems.CARD_CRACKER;
+            case C2SUseCardToolPacket.SLEEVE -> ModItems.CARD_SLEEVE;
+            case C2SUseCardToolPacket.DUPLICATOR -> ModItems.CARD_DUPLICATOR;
+            case C2SUseCardToolPacket.STAFF_SOCKET -> ModItems.RELIC_STAFF;
+            default -> ModItems.CARD_RESTORER;
+        };
+        g.renderItem(new ItemStack(icon.get()),px+12,py+10);
         g.drawCenteredString(font, title, px + pw / 2, py + 8, 0xFF000000 | accent);
         g.drawCenteredString(font, subtitle, px + pw / 2, py + 22, VaultTheme.TEXT_WHITE);
 

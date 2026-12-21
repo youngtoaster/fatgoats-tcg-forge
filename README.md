@@ -7,6 +7,8 @@ The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java 
 
 ## Astral Vault
 
+![The 31 new item icons](docs/inventory.png)
+
 Install the same build on the server and clients. Version 9 changes the network protocol. Remove the previous JAR before starting Minecraft. The existing card IDs and player save format are unchanged.
 
 The [9.0 update notes](CHANGELOG.md) cover the redesigned screens, item art, new recipes, combat changes and animation work. The [latest release](https://github.com/youngtoaster/fatgoats-tcg-forge/releases/latest) includes the installable mod.

@@ -10,16 +10,15 @@ abstract class VaultScreen extends Screen {
     private float scale;
     private long previous;
     private float dt;
-    private int viewportWidth, viewportHeight;
 
     protected VaultScreen(Component title) { super(title); }
 
     @Override protected final void init() {
-        if (width != viewportWidth || height != viewportHeight) {
-            scale = Math.min(1f, Math.min(width / 524f, height / 300f));
-            viewportWidth = width = (int)Math.ceil(width / scale);
-            viewportHeight = height = (int)Math.ceil(height / scale);
-        }
+        int actualWidth = minecraft.getWindow().getGuiScaledWidth();
+        int actualHeight = minecraft.getWindow().getGuiScaledHeight();
+        scale = Math.min(1f, Math.min(actualWidth / 524f, actualHeight / 300f));
+        width = (int)Math.ceil(actualWidth / scale);
+        height = (int)Math.ceil(actualHeight / scale);
         layout();
     }
 

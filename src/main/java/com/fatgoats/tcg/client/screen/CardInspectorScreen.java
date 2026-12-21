@@ -24,6 +24,8 @@ public class CardInspectorScreen extends VaultScreen {
     private final boolean initialFoil;
     private final int grade;
     private final boolean fromBinder;
+    private final net.minecraft.client.gui.screens.Screen parent;
+    private long salvageUntil;
 
     private boolean showBack = false;
     private float flipAngle = 0f; // animated 0 -> 180
@@ -35,6 +37,8 @@ public class CardInspectorScreen extends VaultScreen {
 
     public CardInspectorScreen(String cardId, boolean foil, int grade, boolean fromBinder) {
         super(Component.literal("Card Inspector"));
+        var previous = Minecraft.getInstance().screen;
+        this.parent = previous instanceof BinderScreen || previous instanceof MultiDisplayScreen ? previous : null;
         this.def = ModCards.get(cardId);
         this.initialFoil = foil;
         this.grade = grade;
@@ -91,7 +95,7 @@ public class CardInspectorScreen extends VaultScreen {
         pose.popPose();
         CardRenderUtil.endBrightGuiCard();
 
-        g.drawCenteredString(font, "Drag to rotate 3D", cx, py + 201, VaultTheme.TEXT_MUTED);
+        g.drawCenteredString(font, "Drag to tilt  /  Space to flip", cx, py + 201, VaultTheme.TEXT_MUTED);
         VaultTheme.drawStyledButton(g, font, px + 14, py + 219, 148, 18, showBack ? "Show Front" : "Flip Card", false, inRect(mouseX, mouseY, px + 14, py + 219, 148, 18));
 
         // Right: Full 4-Stat RPG Profile, Badges, Lore & Actions
@@ -155,11 +159,22 @@ public class CardInspectorScreen extends VaultScreen {
 
         int bw3 = (rw - 12) / 3;
         VaultTheme.drawStyledButton(g, font, rx, by2, bw3, 17, inSquad ? "♛ In Squad" : "+ Squad", inSquad, inRect(mouseX, mouseY, rx, by2, bw3, 17));
-        VaultTheme.drawStyledButton(g, font, rx + bw3 + 6, by2, bw3, 17, "Salvage +" + def.rarity().salvageShards, false, inRect(mouseX, mouseY, rx + bw3 + 6, by2, bw3, 17));
+        VaultTheme.drawStyledButton(g, font, rx + bw3 + 6, by2, bw3, 17, net.minecraft.Util.getMillis()<salvageUntil ? "Confirm?" : "Salvage +" + def.rarity().salvageShards, false, inRect(mouseX, mouseY, rx + bw3 + 6, by2, bw3, 17));
         VaultTheme.drawStyledButton(g, font, rx + (bw3 + 6) * 2, by2, bw3, 17, foil ? "✦ Foil Held" : "Infuse Foil", foil, inRect(mouseX, mouseY, rx + (bw3 + 6) * 2, by2, bw3, 17));
 
         // Top-right back button
-        VaultTheme.drawStyledButton(g, font, px + pw - 54, py + 8, 44, 14, fromBinder ? "← Back" : "Close", false, inRect(mouseX, mouseY, px + pw - 54, py + 8, 44, 14));
+        VaultTheme.drawStyledButton(g, font, px + pw - 54, py + 8, 44, 14, parent!=null || fromBinder ? "← Back" : "Close", false, inRect(mouseX, mouseY, px + pw - 54, py + 8, 44, 14));
+    }
+
+    @Override public void onClose() {
+        if (parent!=null) Minecraft.getInstance().setScreen(parent);
+        else if (fromBinder) Minecraft.getInstance().setScreen(new BinderScreen());
+        else super.onClose();
+    }
+
+    @Override public boolean keyPressed(int key, int scan, int modifiers) {
+        if (key==org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE) { showBack=!showBack; return true; }
+        return super.keyPressed(key,scan,modifiers);
     }
 
     private void drawMiniStat(GuiGraphics g, int x, int y, int w, String label, int val, float max, int color) {
@@ -188,12 +203,18 @@ public class CardInspectorScreen extends VaultScreen {
         if (inRect(mx, my, rx, by1, bw, 17)) { ModNetwork.sendToServer(new C2SBinderActionPacket(C2SBinderActionPacket.WITHDRAW_ONE, def.id(), 1)); return true; }
         if (inRect(mx, my, rx + bw + 8, by1, bw, 17)) { ModNetwork.sendToServer(new C2SBinderActionPacket(C2SBinderActionPacket.DEPOSIT_ONE, def.id(), 1)); return true; }
         if (inRect(mx, my, rx, by2, bw3, 17)) { ModNetwork.sendToServer(new C2SBinderActionPacket(C2SBinderActionPacket.TOGGLE_SQUAD, def.id(), 0)); return true; }
-        if (inRect(mx, my, rx + bw3 + 6, by2, bw3, 17)) { ModNetwork.sendToServer(new C2SBinderActionPacket(C2SBinderActionPacket.SALVAGE_ONE, def.id(), 1)); return true; }
+        if (inRect(mx, my, rx + bw3 + 6, by2, bw3, 17)) {
+            long now=net.minecraft.Util.getMillis();
+            if (now<salvageUntil) {
+                salvageUntil=0;
+                ModNetwork.sendToServer(new C2SBinderActionPacket(C2SBinderActionPacket.SALVAGE_ONE,def.id(),1));
+            } else salvageUntil=now+3500;
+            return true;
+        }
         if (inRect(mx, my, rx + (bw3 + 6) * 2, by2, bw3, 17)) { ModNetwork.sendToServer(new C2SBinderActionPacket(C2SBinderActionPacket.INFUSE_FOIL, def.id(), 1)); return true; }
 
         if (inRect(mx, my, px + pw - 54, py + 8, 44, 14)) {
-            if (fromBinder) Minecraft.getInstance().setScreen(new BinderScreen());
-            else onClose();
+            onClose();
             return true;
         }
         return super.vaultClicked(mx, my, button);

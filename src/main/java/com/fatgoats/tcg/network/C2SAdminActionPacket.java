@@ -76,7 +76,13 @@ public record C2SAdminActionPacket(int action, String targetPlayer, String arg) 
             ServerLevel sl = sp.serverLevel();
             FatGoatsConfig cfg = FatGoatsConfig.get(sp.server);
             ServerPlayer target = pkt.targetPlayer.isEmpty() ? sp : sp.server.getPlayerList().getPlayerByName(pkt.targetPlayer);
-            if (target == null) target = sp;
+            if (target == null) {
+                sp.displayClientMessage(Component.literal("Player has gone offline. Select another player.").withStyle(ChatFormatting.RED),true);
+                List<String> online = new ArrayList<>();
+                for (ServerPlayer p : sp.server.getPlayerList().getPlayers()) online.add(p.getScoreboardName());
+                ModNetwork.sendToPlayer(sp,new S2CSyncAdminConfigPacket(cfg.toNBT(),online,false));
+                return;
+            }
 
             switch (pkt.action) {
                 case TOGGLE_QUESTS -> { cfg.questsEnabled = !cfg.questsEnabled; cfg.setDirty(); }

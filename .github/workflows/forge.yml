@@ -40,7 +40,7 @@ jobs:
         run: |
           jar=build/libs/fatgoats-1.20.1-${{ steps.version.outputs.version }}.jar
           unzip -tq "$jar"
-          if test -f tools/check.py; then python3 tools/check.py "$jar"; fi
+          python3 tools/check.py "$jar"
       - uses: actions/upload-artifact@v4
         with:
           name: Forge
