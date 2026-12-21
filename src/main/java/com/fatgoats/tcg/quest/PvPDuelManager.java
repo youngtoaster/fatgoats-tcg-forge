@@ -136,7 +136,8 @@ public final class PvPDuelManager {
 
     public static void sendChallenge(ServerPlayer challenger, BlockPos arenaPos, String targetName) {
         ServerPlayer target = challenger.server.getPlayerList().getPlayerByName(targetName);
-        if (target == null || target == challenger) {
+        if (target == null || target == challenger || target.level()!=challenger.level()
+                || (target.distanceToSqr(challenger)>100 && target.blockPosition().distSqr(arenaPos)>100)) {
             challenger.displayClientMessage(Component.literal("Player not found nearby: " + targetName).withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -160,6 +161,14 @@ public final class PvPDuelManager {
             target.displayClientMessage(Component.literal("Challenger is no longer online.").withStyle(ChatFormatting.RED), true);
             return;
         }
+        if (target.level()!=challenger.level() || target.level().getGameTime()>ch.expireTick()
+                || BY_PLAYER.containsKey(target.getUUID()) || BY_PLAYER.containsKey(challenger.getUUID())
+                || !ch.arenaPos().closerToCenterThan(challenger.position(),7)
+                || (target.distanceToSqr(challenger)>100 && target.blockPosition().distSqr(ch.arenaPos())>100)
+                || !target.level().getBlockState(ch.arenaPos()).is(com.fatgoats.tcg.registry.ModBlocks.DUEL_ARENA.get())) {
+            target.displayClientMessage(Component.literal("Challenge expired or table unavailable"),true);
+            return;
+        }
         startDuelAt(challenger, target, ch.arenaPos());
     }
 
@@ -180,7 +189,7 @@ public final class PvPDuelManager {
 
     /** Starts a full Live Shrunk-Down Tabletop Duel against an AI NPC rival! */
     public static void startNpcDuel(ServerPlayer a, BlockPos arenaPos, int difficulty) {
-        endFor(a, null);
+        if (BY_PLAYER.containsKey(a.getUUID())) return;
         Duel d = new Duel(a.level().dimension(), arenaPos, a, difficulty, a.level().getGameTime());
         ACTIVE_DUELS.add(d);
         BY_PLAYER.put(a.getUUID(), d);
@@ -459,8 +468,17 @@ public final class PvPDuelManager {
 
         if (action == C2SPvPDuelPacket.PLACE_CARD) {
             CardDefinition def = ModCards.get(cardId);
-            if (def == null) def = pickDefaultCard(sp);
-            if (def == null) return;
+            if (def == null || !(isA ? d.cardA : d.cardB).isEmpty()) return;
+            boolean eligible = sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA)
+                    .map(data -> data.isUnlocked(cardId) || data.isInSquad(cardId)).orElse(false);
+            boolean hasCards = sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA)
+                    .map(data -> !data.getUnlocked().isEmpty() || !data.getSquad().isEmpty()).orElse(false);
+            for (int slot=0;slot<sp.getInventory().getContainerSize();slot++) {
+                var carried = com.fatgoats.tcg.data.CardHelper.getDef(sp.getInventory().getItem(slot));
+                if (carried!=null) { hasCards=true; if (carried==def) eligible=true; }
+            }
+            // Empty collections retain the practice deck from the client picker.
+            if (!eligible && hasCards) return;
             if (isA) { d.cardA = def.id(); d.slotHpA = def.hp(); }
             else { d.cardB = def.id(); d.slotHpB = def.hp(); }
             d.lastLog = sp.getScoreboardName() + " summoned " + def.name() + "!";
@@ -473,7 +491,8 @@ public final class PvPDuelManager {
             return;
         }
 
-        if (isA != d.turnA) return;
+        if (isA != d.turnA || action < C2SPvPDuelPacket.ATTACK || action > C2SPvPDuelPacket.ULTIMATE) return;
+        if (action==C2SPvPDuelPacket.ULTIMATE && (isA ? d.ultA : d.ultB)<100) return;
         String myId = isA ? d.cardA : d.cardB;
         String oppId = isA ? d.cardB : d.cardA;
         if (myId.isEmpty()) {
@@ -548,17 +567,6 @@ public final class PvPDuelManager {
         }
         broadcastTable(sp.server, d, false);
         syncPvPHud(sp.server, d, false, false);
-    }
-
-    private static CardDefinition pickDefaultCard(ServerPlayer sp) {
-        return sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).map(d -> {
-            if (!d.getSquad().isEmpty()) {
-                CardDefinition c = ModCards.get(d.getSquad().get(0));
-                if (c != null) return c;
-            }
-            if (!d.getUnlocked().isEmpty()) return ModCards.get(d.getUnlocked().iterator().next());
-            return ModCards.randomWeighted(RNG);
-        }).orElse(ModCards.randomWeighted(RNG));
     }
 
     private static void finishMatch(MinecraftServer server, Duel d, ServerPlayer winner, ServerPlayer loser) {

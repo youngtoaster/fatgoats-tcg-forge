@@ -152,7 +152,7 @@ public final class CrackerSkyRenderer {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Font font = mc.font;
         long now = System.currentTimeMillis();
-        float timeSec = (now % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         for (CrackInstance s : SHOWS) {
             long elapsed = now - s.startMs();
@@ -250,11 +250,11 @@ public final class CrackerSkyRenderer {
                     for (int k = 0; k < 32; k++) {
                         float theta = k * 2.39996f;
                         float phi = -0.6f + (k % 8) * 0.22f;
-                        float speed = 2.8f + (k % 5) * 0.85f;
+                        float speed = (2.8f + (k % 5) * 0.85f)*(1f-.26f*et);
                         float sx = (float) (Math.cos(theta) * Math.cos(phi)) * speed * et;
                         float sy = (float) Math.sin(phi) * speed * et + 1.1f * et - 2.6f * et * et;
                         float sz = (float) (Math.sin(theta) * Math.cos(phi)) * speed * et;
-                        float sw = 0.12f + (k % 3) * 0.05f;
+                        float sw = (0.12f + (k % 3) * 0.05f)*(1f-et*et);
                         pose.pushPose();
                         pose.translate(cx + sx, cy + sy, cz + sz);
                         pose.mulPose(Axis.XP.rotationDegrees(et * (280f + k * 22f)));

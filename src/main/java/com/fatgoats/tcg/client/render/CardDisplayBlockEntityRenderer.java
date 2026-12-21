@@ -29,7 +29,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
         Direction facing = state.hasProperty(CardDisplayBlock.FACING) ? state.getValue(CardDisplayBlock.FACING) : Direction.NORTH;
         boolean lit = state.hasProperty(CardDisplayBlock.LIT) && state.getValue(CardDisplayBlock.LIT);
         DisplayType type = be.getDisplayType();
-        float timeSec = (System.currentTimeMillis() % 100000L) / 1000.0f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
         int cardLight = lit ? CardRenderUtil.FULL_BRIGHT : packedLight;
 
         pose.pushPose();
@@ -63,6 +63,18 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             int ab = rgb & 0xFF;
             VertexConsumer avc = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
             pose.pushPose();
+            // Stagger glints across adjacent exhibits, even in a long row.
+            float phase = (be.getBlockPos().asLong() & 255)*.03125f;
+            for(int i=0;i<6;i++) {
+                float u = (timeSec*.33f+phase+i/6f)%1f;
+                double angle = timeSec*1.6+phase+i*Math.PI/3;
+                float x = (float)Math.cos(angle)*.40f;
+                float z = (float)Math.sin(angle)*.40f;
+                float y = .08f+u*.83f;
+                float size = .017f*(float)Math.sin(u*Math.PI);
+                CardRenderUtil.renderBox(avc,pose,x-size,y-size*2,z-size,x+size,y+size*2,z+size,
+                        ar,ag,ab,185,CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+            }
             pose.translate(0f, 0.03f, 0f);
             pose.mulPose(Axis.YP.rotationDegrees(timeSec * 45f));
             CardRenderUtil.renderBox(avc, pose, -0.46f, 0f, -0.46f, 0.46f, 0.025f, -0.41f, ar, ag, ab, 175, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);

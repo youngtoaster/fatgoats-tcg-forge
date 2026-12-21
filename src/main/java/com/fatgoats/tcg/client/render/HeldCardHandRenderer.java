@@ -29,6 +29,32 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = FatGoatsMod.MODID, value = Dist.CLIENT)
 public final class HeldCardHandRenderer {
 
+    private static final Turn[] turns = {new Turn(), new Turn()};
+
+    private static final class Turn {
+        String id;
+        float start, end;
+        long since;
+
+        float angle(String next, boolean back) {
+            long now = net.minecraft.Util.getMillis();
+            float target = back ? 180 : 0;
+            if (!next.equals(id) || now-since>5000 && target==end) {
+                id=next;
+                start=end=target;
+                since=now;
+            }
+            float u = Math.min(1f,(now-since)/340f);
+            float current = Mth.lerp(u*u*(3-2*u),start,end);
+            if (target!=end) {
+                start=current;
+                end=target;
+                since=now;
+            }
+            return current;
+        }
+    }
+
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
         ItemStack stack = event.getItemStack();
@@ -58,7 +84,7 @@ public final class HeldCardHandRenderer {
         MultiBufferSource buffers = event.getMultiBufferSource();
         int rawLight = event.getPackedLight();
         int cardLight = LightTexture.pack(Math.max(LightTexture.block(rawLight), 12), Math.max(LightTexture.sky(rawLight), 12));
-        float timeSec = (System.currentTimeMillis() % 100000L) / 1000.0f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         boolean flipped = CardHelper.isFlipped(stack);
         boolean foil = CardHelper.isFoil(stack);
@@ -75,9 +101,14 @@ public final class HeldCardHandRenderer {
         pose.mulPose(Axis.YP.rotationDegrees(side * -14.0f));
         pose.mulPose(Axis.ZP.rotationDegrees(side * 2.5f));
         pose.mulPose(Axis.XP.rotationDegrees(-3.0f));
+        float angle=turns[mainHand?0:1].angle(def.id(),flipped);
+        float lift=Mth.sin(angle*Mth.DEG_TO_RAD);
+        pose.translate(0, .045f*lift+.006f*Mth.sin(timeSec*2f), -.09f*lift);
+        pose.mulPose(Axis.ZP.rotationDegrees(side*lift*9f));
+        pose.mulPose(Axis.YP.rotationDegrees(side*angle));
         pose.scale(scale, scale, scale);
 
-        CardRenderUtil.renderCard3D(pose, buffers, def, flipped, foil, grade,
+        CardRenderUtil.renderCard3D(pose, buffers, def, false, foil, grade,
                 cardLight, OverlayTexture.NO_OVERLAY, timeSec);
         int sleeve = CardHelper.getSleeve(stack);
         if (sleeve > 0 && grade == 0) CardRenderUtil.renderSleeveOverlay(pose, buffers, sleeve, cardLight);

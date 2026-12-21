@@ -5,7 +5,6 @@ import com.fatgoats.tcg.data.ModCards;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -14,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
-public class BoosterPackScreen extends Screen {
+public class BoosterPackScreen extends VaultScreen {
     private static final ResourceLocation PACK_TEX = new ResourceLocation("fatgoats", "textures/item/booster_pack.png");
 
     private final String[] ids = new String[3];
@@ -22,6 +21,7 @@ public class BoosterPackScreen extends Screen {
     private final boolean[] isNew = new boolean[3];
     private final boolean[] revealed = new boolean[3];
     private final long[] revealMs = new long[3];
+    private final int shards;
     private boolean packTorn = false;
     private long tearMs = 0L;
 
@@ -29,6 +29,7 @@ public class BoosterPackScreen extends Screen {
 
     public BoosterPackScreen(CompoundTag payload) {
         super(Component.literal("Booster Pack Reveal"));
+        shards=payload.getInt("Shards");
         ListTag list = payload.getList("Pulls", Tag.TAG_COMPOUND);
         for (int i = 0; i < 3 && i < list.size(); i++) {
             CompoundTag t = list.getCompound(i);
@@ -39,7 +40,7 @@ public class BoosterPackScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         pw = Math.min(440, width - 20);
         ph = Math.min(248, height - 16);
         px = (width - pw) / 2;
@@ -47,13 +48,13 @@ public class BoosterPackScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void paint(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         VaultTheme.drawBackdrop(g, width, height);
         VaultTheme.drawPanel(g, px, py, pw, ph, 0xD9A441);
 
         if (!packTorn) {
             g.drawCenteredString(font, "✦ FATGOATS BOOSTER PACK ✦", px + pw / 2, py + 16, VaultTheme.GOLD_BRIGHT);
-            g.drawCenteredString(font, "Click the sealed pack to rip it open!  (+15 Goat Shards)", px + pw / 2, py + 30, VaultTheme.TEXT_MUTED);
+            g.drawCenteredString(font, "Open the seal to reveal your three cards", px + pw / 2, py + 30, VaultTheme.TEXT_MUTED);
 
             long ms = System.currentTimeMillis();
             int bob = (int) (Math.sin(ms * 0.004) * 5);
@@ -73,7 +74,7 @@ public class BoosterPackScreen extends Screen {
         // Flash decay after tearing
         long sinceTear = System.currentTimeMillis() - tearMs;
         g.drawCenteredString(font, "✦ PACK TORN! REVEAL YOUR PULLS ✦", px + pw / 2, py + 12, VaultTheme.GOLD_BRIGHT);
-        g.drawCenteredString(font, "Guaranteed Ultra Rare+ in Slot 3  •  +15 Goat Shards awarded", px + pw / 2, py + 24, VaultTheme.TEXT_AQUA);
+        g.drawCenteredString(font, "Guaranteed Ultra Rare+ in Slot 3  •  +" + shards + " Goat Shards awarded", px + pw / 2, py + 24, VaultTheme.TEXT_AQUA);
 
         int cw = 96, ch = 128, gap = 24;
         int startX = px + (pw - (cw * 3 + gap * 2)) / 2;
@@ -87,14 +88,18 @@ public class BoosterPackScreen extends Screen {
             boolean hov = inRect(mouseX, mouseY, x, cy, cw, ch);
 
             if (revealed[i]) {
-                float age = Math.min(1f, (System.currentTimeMillis() - revealMs[i]) / 260f);
-                float sx = Math.max(0.08f, age);
+                float age = Math.max(0f, Math.min(1f, (System.currentTimeMillis() - revealMs[i]) / 420f));
+                float sx = Math.abs((float)Math.cos(Math.PI * age));
                 int drawW = Math.max(4, (int) (cw * sx));
                 int drawX = x + (cw - drawW) / 2;
 
                 int border = foils[i] ? VaultTheme.FOIL_PINK : (0xFF000000 | def.rarity().rgb);
                 g.fill(drawX - 3, cy - 3, drawX + drawW + 3, cy + ch + 3, (0x55000000 | (border & 0xFFFFFF)));
                 g.fill(drawX - 1, cy - 1, drawX + drawW + 1, cy + ch + 1, border);
+                if (age < .5f) {
+                    g.blit(CardDefinition.BACK_TEXTURE,drawX,cy,0,0,drawW,ch,drawW,ch);
+                    continue;
+                }
                 g.blit(def.frontTexture(), drawX, cy, 0, 0, drawW, ch, drawW, ch);
                 if (foils[i]) {
                     RenderSystem.enableBlend();
@@ -129,8 +134,10 @@ public class BoosterPackScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean vaultClicked(double mx, double my, int button) {
         if (!packTorn) {
+            if (!inRect(mx,my,px+pw/2-64,py+43,128,144)
+                    && !inRect(mx,my,px+pw/2-64,py+ph-32,128,20)) return false;
             packTorn = true;
             tearMs = System.currentTimeMillis();
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.35f));
@@ -152,12 +159,12 @@ public class BoosterPackScreen extends Screen {
         int by = py + ph - 26;
         if (inRect(mx, my, px + pw / 2 - 110, by, 100, 18)) {
             long now = System.currentTimeMillis();
-            for (int i = 0; i < 3; i++) if (!revealed[i]) { revealed[i] = true; revealMs[i] = now; }
+            for (int i = 0; i < 3; i++) if (!revealed[i]) { revealed[i] = true; revealMs[i] = now + 170L*i; }
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.3f));
             return true;
         }
         if (inRect(mx, my, px + pw / 2 + 10, by, 100, 18)) { onClose(); return true; }
-        return super.mouseClicked(mx, my, button);
+        return super.vaultClicked(mx, my, button);
     }
 
     private boolean inRect(double mx, double my, int x, int y, int w, int h) {

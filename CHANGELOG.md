@@ -1,3 +1,20 @@
+## 9.0.0 · Astral Vault
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Install the same 9.0.0 JAR on the server and all clients. Remove the previous version from the mods folder first. The network protocol changed. Card IDs and saved player data use the existing format.
+
+- All 15 screens share scaled layouts and input handling. The new midnight, turquoise and brass palette extends to the arena, 31 inventory icons, display materials and three sculpted stations.
+- Use Ctrl+F in the Vault or Forge tab to find a card by ability, quest, name, rarity or element. Page Up and Page Down navigate lists. Right-click rarity, element or sort to cycle backwards.
+- Choose the exact card for trades, display inserts, sales, both grading slabs and fusion. Review the sale value or fusion tier before confirming. Bulk storage and salvage skip sleeved cards. The staff returns the sleeve when you swap cards.
+- The new gacha reel highlights the server's prize. Craft the gacha machine, fusion anvil, vending stand and Hall of Fame in survival. All four drop their items when broken.
+- Booster slot three always draws Ultra Rare or better. With sky shows off, the interactive pack opens with a staggered flip. Grading also has a results screen when the sky show is disabled.
+- Held cards turn smoothly with R. New slab grade marks, glints, merchant gestures, goat expressions, quest orbits and duel impacts bring the collection to life.
+- Live duels show elemental advantage, animated life totals and a confirmation before forfeiting. Active cards stay in play until knocked out. Server-managed matches award prizes. Empty collections retain a practice deck.
+- Scroll through all nearby duelists. Challenge acceptance checks distance and table availability. Trades cancel if the agreed shard balance is no longer available.
+- Stadium placement checks the entire 25 × 14 × 21 space before building. Admin resets require a second click within four seconds.
+- Every original face, back, wear texture and foil image is preserved. Builds verify the card assets and check the packaged JAR before release.
+
 # Changelog — FatGoats TCG (Minecraft Forge 1.20.1)
 
 All notable releases for the **FatGoats TCG** Minecraft Java `1.20.1` Forge mod (`mod_id: fatgoats`, Forge `47.3.0`).

@@ -151,7 +151,7 @@ public final class QuestUnlockAnimator {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         float partialTick = event.getPartialTick();
         long now = System.currentTimeMillis();
-        float timeSec = (now % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         for (AnimInstance inst : ACTIVE.values()) {
             long elapsed = now - inst.startMs();
@@ -204,7 +204,8 @@ public final class QuestUnlockAnimator {
                 orbitT = ot;
                 // Smooth start & gentle finish across 3 full revolutions (6π rad)
                 float loops = 3.0f;
-                float angle = startRad + ot * loops * (float) (Math.PI * 2.0);
+                float orbitProgress = ot - .095f*(float)Math.sin(ot*Math.PI*2);
+                float angle = startRad + orbitProgress * loops * (float) (Math.PI * 2.0);
                 // Subtle breathing radius that gracefully tightens near the end
                 float radius = 1.55f + (float) Math.sin(ot * Math.PI * 3.0) * 0.22f - (ot > 0.85f ? ((ot - 0.85f) / 0.15f) * 0.45f : 0f);
                 cardX = (float) Math.cos(angle) * radius;

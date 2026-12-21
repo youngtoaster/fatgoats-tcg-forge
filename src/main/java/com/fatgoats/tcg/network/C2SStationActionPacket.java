@@ -29,7 +29,7 @@ import java.util.function.Supplier;
  * Handles #9 Card Fusion Anvil (fuse 2 same-rarity cards -> higher rarity or Secret Foil!),
  * #10 Pack Gacha Machine (60 Shards spin!), and #8 Vending Stand buy/sell actions!
  */
-public record C2SStationActionPacket(int action, int arg1, int arg2) {
+public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecraft.core.BlockPos pos) {
     public static final int FUSE_CARDS = 0;
     public static final int GACHA_SPIN = 1;
     public static final int VENDING_BUY_PACK = 2;
@@ -42,10 +42,11 @@ public record C2SStationActionPacket(int action, int arg1, int arg2) {
         buf.writeVarInt(p.action);
         buf.writeVarInt(p.arg1);
         buf.writeVarInt(p.arg2);
+        buf.writeBlockPos(p.pos);
     }
 
     public static C2SStationActionPacket decode(FriendlyByteBuf buf) {
-        return new C2SStationActionPacket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+        return new C2SStationActionPacket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBlockPos());
     }
 
     public static void handle(C2SStationActionPacket pkt, Supplier<NetworkEvent.Context> ctx) {
@@ -53,12 +54,20 @@ public record C2SStationActionPacket(int action, int arg1, int arg2) {
             ServerPlayer sp = ctx.get().getSender();
             if (sp == null || !(sp.level() instanceof ServerLevel sl)) return;
 
+            if (!pkt.pos.closerToCenterThan(sp.position(), 7) || !sl.hasChunkAt(pkt.pos)) return;
+            var block = sl.getBlockState(pkt.pos).getBlock();
+            boolean valid = switch (pkt.action) {
+                case FUSE_CARDS -> block instanceof com.fatgoats.tcg.block.SpecialTcgBlocks.FusionAnvilBlock;
+                case GACHA_SPIN -> block instanceof com.fatgoats.tcg.block.SpecialTcgBlocks.GachaMachineBlock;
+                default -> block instanceof com.fatgoats.tcg.block.SpecialTcgBlocks.VendingStandBlock;
+            };
+            if (!valid || !sp.isAlive() || sp.isSpectator()) return;
             switch (pkt.action) {
                 case FUSE_CARDS -> handleFusion(sp, sl, pkt.arg1, pkt.arg2);
                 case GACHA_SPIN -> handleGacha(sp, sl);
                 case VENDING_BUY_PACK -> buyWithShards(sp, 75, new ItemStack(ModItems.BOOSTER_PACK.get(), 1));
                 case VENDING_BUY_GOD -> buyWithShards(sp, 400, new ItemStack(ModItems.GOD_PACK.get(), 1));
-                case VENDING_SELL_CARD -> sellFirstCard(sp);
+                case VENDING_SELL_CARD -> sellCard(sp,pkt.arg1);
             }
         });
         ctx.get().setPacketHandled(true);
@@ -127,11 +136,13 @@ public record C2SStationActionPacket(int action, int arg1, int arg2) {
         else if (r < 0.87) prize = new ItemStack(ModItems.CARD_RESTORER.get(), 1);
         else prize = new ItemStack(ModItems.BOOSTER_PACK.get(), 1);
 
+        String prizeName = prize.getHoverName().getString();
+        ModNetwork.sendToPlayer(sp, new S2COpenScreenPacket(S2COpenScreenPacket.PRIZE, prize.serializeNBT()));
         if (!sp.getInventory().add(prize)) sp.drop(prize, false);
         CapabilityEvents.sync(sp);
         sl.sendParticles(ParticleTypes.FIREWORK, sp.getX(), sp.getY() + 1.4, sp.getZ(), 28, 0.45, 0.45, 0.45, 0.18);
         sl.playSound(null, sp.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.9f, 1.35f);
-        sp.displayClientMessage(Component.literal("✦ GACHA PRIZE: " + prize.getHoverName().getString() + "!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+        sp.displayClientMessage(Component.literal("✦ GACHA PRIZE: " + prizeName + "!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
     }
 
     private static void buyWithShards(ServerPlayer sp, int cost, ItemStack out) {
@@ -143,26 +154,25 @@ public record C2SStationActionPacket(int action, int arg1, int arg2) {
             sp.displayClientMessage(Component.literal("Need " + cost + " Goat Shards!").withStyle(ChatFormatting.RED), true);
             return;
         }
+        String name = out.getHoverName().getString();
         if (!sp.getInventory().add(out)) sp.drop(out, false);
         CapabilityEvents.sync(sp);
         sp.level().playSound(null, sp.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.9f, 1.25f);
-        sp.displayClientMessage(Component.literal("✦ Purchased " + out.getHoverName().getString() + "!").withStyle(ChatFormatting.GREEN), true);
+        sp.displayClientMessage(Component.literal("✦ Purchased " + name + "!").withStyle(ChatFormatting.GREEN), true);
     }
 
-    private static void sellFirstCard(ServerPlayer sp) {
-        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
-            ItemStack s = sp.getInventory().getItem(i);
-            if (!CardHelper.isCard(s)) continue;
-            CardDefinition def = CardHelper.getDef(s);
-            if (def == null) continue;
-            int value = def.rarity().salvageShards * (CardHelper.isFoil(s) ? 2 : 1);
-            s.shrink(1);
-            sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> d.addShards(value));
+    private static void sellCard(ServerPlayer sp, int slot) {
+        if (slot < 0 || slot >= sp.getInventory().getContainerSize()) return;
+        ItemStack stack = sp.getInventory().getItem(slot);
+        if (!CardHelper.isCard(stack)) return;
+        CardDefinition def = CardHelper.getDef(stack);
+        int value = def.rarity().salvageShards * (CardHelper.isFoil(stack) ? 2 : 1);
+        sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(data -> {
+            stack.shrink(1);
+            data.addShards(value);
             CapabilityEvents.sync(sp);
-            sp.level().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.35f);
-            sp.displayClientMessage(Component.literal("✦ Sold " + def.name() + " for +" + value + " Goat Shards!").withStyle(ChatFormatting.AQUA), true);
-            return;
-        }
-        sp.displayClientMessage(Component.literal("No card in inventory to sell.").withStyle(ChatFormatting.RED), true);
+            sp.level().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .9f, 1.35f);
+            sp.displayClientMessage(Component.literal("Sold " + def.name() + " for " + value + " shards").withStyle(ChatFormatting.AQUA), true);
+        });
     }
 }

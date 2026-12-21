@@ -46,6 +46,21 @@ public class CardMerchantRenderer extends EntityRenderer<CardMerchantEntity> {
         // Leather card satchel slung on hip
         CardRenderUtil.renderBox(white, pose, 0.25f, 0.42f, -0.14f, 0.36f, 0.72f, 0.12f, 108, 66, 34, 255, packedLight, ov);
         CardRenderUtil.renderBox(white, pose, 0.35f, 0.56f, -0.05f, 0.37f, 0.64f, 0.05f, 245, 208, 122, 255, packedLight, ov);
+        // Gloved hands, clasp and coat buttons.
+        for (int side : new int[]{-1,1}) {
+            float cx=side*.305f;
+            CardRenderUtil.renderBox(white,pose,cx-.057f,.60f,-.07f,cx+.057f,.72f,.12f,87,47,44,255,packedLight,ov);
+            CardRenderUtil.renderBox(white,pose,cx-.064f,.72f,-.11f,cx+.064f,.76f,.15f,248,193,89,255,packedLight,ov);
+        }
+        for(int i=0;i<3;i++) {
+            float y=.78f+.10f*i;
+            CardRenderUtil.renderBox(white,pose,-.02f,y,.165f,.02f,y+.04f,.18f,255,214,114,255,packedLight,ov);
+        }
+        pose.pushPose();
+        pose.translate(0,1.26f,0);
+        pose.mulPose(Axis.YP.rotationDegrees((float)Math.sin(t*.73)*12));
+        pose.mulPose(Axis.XP.rotationDegrees((float)Math.sin(t*1.8)*4));
+        pose.translate(0,-1.26f,0);
         // Sculpted head + eyes + golden monocle
         CardRenderUtil.renderBox(white, pose, -0.20f, 1.26f, -0.20f, 0.20f, 1.66f, 0.20f, 204, 156, 122, 255, packedLight, ov);
         CardRenderUtil.renderBox(white, pose, -0.13f, 1.44f, 0.201f, -0.06f, 1.50f, 0.215f, 28, 28, 38, 255, packedLight, ov);
@@ -56,12 +71,14 @@ public class CardMerchantRenderer extends EntityRenderer<CardMerchantEntity> {
         CardRenderUtil.renderBox(white, pose, -0.27f, 1.66f, -0.27f, 0.27f, 1.72f, 0.27f, 18, 20, 32, 255, packedLight, ov);
         CardRenderUtil.renderBox(white, pose, -0.18f, 1.72f, -0.18f, 0.18f, 2.02f, 0.18f, 24, 26, 42, 255, packedLight, ov);
         CardRenderUtil.renderBox(white, pose, -0.185f, 1.72f, -0.185f, 0.185f, 1.78f, 0.185f, 245, 208, 122, 255, packedLight, ov);
+        CardRenderUtil.renderBox(white,pose,.067f,1.435f,.22f,.132f,1.504f,.225f,74,216,219,255,CardRenderUtil.FULL_BRIGHT,ov);
+        pose.popPose();
         // Arms + holding a floating glowing holographic showcase card!
         CardRenderUtil.renderBox(white, pose, -0.36f, 0.68f, -0.10f, -0.25f, 1.18f, 0.14f, 22, 24, 42, 255, packedLight, ov);
         CardRenderUtil.renderBox(white, pose, 0.25f, 0.68f, -0.10f, 0.36f, 1.18f, 0.14f, 22, 24, 42, 255, packedLight, ov);
 
         // Floating miniature foil card beside the merchant!
-        CardDefinition showcase = ModCards.get("toaster");
+        CardDefinition showcase = ModCards.ALL.get(Math.floorMod(entity.tickCount/140 + entity.getId(),ModCards.ALL.size()));
         if (showcase != null) {
             pose.pushPose();
             pose.translate(-0.46f, 1.16f + (float) Math.sin(t * 2f) * 0.06f, 0.22f);

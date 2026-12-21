@@ -60,6 +60,19 @@ public class DuelStadiumKitItem extends Item {
             BlockPos anchor = ctx.getClickedPos().above();
             BlockPos center = anchor.relative(look, HALF_D + 1);
 
+            // Check the entire rotated footprint before touching terrain or consuming a kit.
+            for (int x=-HALF_W; x<=HALF_W; x++) for (int z=-HALF_D; z<=HALF_D; z++) {
+                for (int y=0; y<=HEIGHT; y++) {
+                    BlockPos at = toWorld(center,look,x,y,z);
+                    if (sl.isOutsideBuildHeight(at) || !sl.getWorldBorder().isWithinBounds(at)
+                            || !sl.hasChunkAt(at) || !sl.mayInteract(player,at)
+                            || sl.getBlockEntity(at)!=null || !sl.getBlockState(at).canBeReplaced()) {
+                        player.displayClientMessage(Component.literal("Stadium needs clear space at " + at.toShortString())
+                                .withStyle(ChatFormatting.RED),true);
+                        return InteractionResult.FAIL;
+                    }
+                }
+            }
             buildStadium(sl, center, look, jumbotronFacing);
 
             if (!player.getAbilities().instabuild) {

@@ -56,7 +56,7 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                         int moved = 0;
                         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                             ItemStack s = sp.getInventory().getItem(i);
-                            if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0) {
+                            if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0 && CardHelper.getSleeve(s) == 0) {
                                 CardDefinition def = CardHelper.getDef(s);
                                 if (def != null) {
                                     int cnt = s.getCount();
@@ -72,13 +72,13 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                             sp.level().playSound(null, sp.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.9f, 1.15f);
                             sp.displayClientMessage(Component.literal("✦ Stored " + moved + " card(s) in your Vault!").withStyle(ChatFormatting.GOLD), true);
                         } else {
-                            sp.displayClientMessage(Component.literal("No ungraded cards in inventory to store.").withStyle(ChatFormatting.GRAY), true);
+                            sp.displayClientMessage(Component.literal("Only raw, unsleeved cards can be stored.").withStyle(ChatFormatting.GRAY), true);
                         }
                     }
                     case DEPOSIT_ONE -> {
                         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                             ItemStack s = sp.getInventory().getItem(i);
-                            if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0) {
+                            if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0 && CardHelper.getSleeve(s) == 0) {
                                 CardDefinition def = CardHelper.getDef(s);
                                 if (def != null && def.id().equals(pkt.cardId)) {
                                     data.addStored(def.id(), 1);
@@ -158,7 +158,7 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                         } else {
                             for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                                 ItemStack s = sp.getInventory().getItem(i);
-                                if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0 && pkt.cardId.equals(CardHelper.getDef(s).id())) {
+                                if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0 && CardHelper.getSleeve(s) == 0 && pkt.cardId.equals(CardHelper.getDef(s).id())) {
                                     if (CardHelper.isFoil(s)) gain *= 2;
                                     s.shrink(1);
                                     took = true;

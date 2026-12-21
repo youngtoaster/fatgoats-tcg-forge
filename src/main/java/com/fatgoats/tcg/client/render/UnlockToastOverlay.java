@@ -26,13 +26,13 @@ public class UnlockToastOverlay implements IGuiOverlay {
         // 0b. Brief radiant sky booster pack explosion flash!
         float flash = BoosterSkyRenderer.getScreenFlashAlpha();
         if (flash > 0.01f) {
-            int fa = (int) (Math.min(1f, flash) * 200);
+            int fa = (int) (Math.min(1f, flash) * 110);
             g.fill(0, 0, screenWidth, screenHeight, (fa << 24) | 0xFFF2BE);
         }
         // 0c. Brief electric lightning slam flash from Thor's Hammer Card Cracker!
         float cFlash = CrackerSkyRenderer.getScreenFlashAlpha();
         if (cFlash > 0.01f) {
-            int ca = (int) (Math.min(1f, cFlash) * 215);
+            int ca = (int) (Math.min(1f, cFlash) * 120);
             g.fill(0, 0, screenWidth, screenHeight, (ca << 24) | 0xB8EEFF);
         }
 
@@ -79,7 +79,7 @@ public class UnlockToastOverlay implements IGuiOverlay {
         int w = 244;
         int h = 72;
         int x = screenWidth - (int) ((w + 14) * slide);
-        int y = 14;
+        int y = screenWidth < 512 && pinnedId!=null && !pinnedId.isEmpty() ? 58 : 14;
 
         VaultTheme.drawPanel(g, x, y, w, h, def.rarity().rgb);
         g.fill(x + 5, y + 4, x + 51, y + 66, 0xFF000000 | def.rarity().rgb);
@@ -90,6 +90,7 @@ public class UnlockToastOverlay implements IGuiOverlay {
         VaultTheme.drawPill(g, font, x + 56, y + 34, def.rarity().shortLabel, def.rarity().rgb);
         VaultTheme.drawPill(g, font, x + 56 + VaultTheme.pillWidth(font, def.rarity().shortLabel) + 4, y + 34, def.element().code, def.element().rgb);
         VaultTheme.drawRarityStars(g, x + 56, y + 51, Math.min(5, def.rarity().stars), def.rarity().rgb);
+        VaultTheme.drawProgressBar(g,x+56,y+64,w-66,2,1f-elapsed/(float)ClientCache.TOAST_DURATION_MS,def.rarity().rgb);
         String stats = "HP " + def.hp() + "  ATK " + def.atk();
         g.drawString(font, stats, x + w - 8 - font.width(stats), y + 50, VaultTheme.TEXT_MUTED, false);
     }

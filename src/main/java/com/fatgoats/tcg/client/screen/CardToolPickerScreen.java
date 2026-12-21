@@ -6,7 +6,6 @@ import com.fatgoats.tcg.network.C2SUseCardToolPacket;
 import com.fatgoats.tcg.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -22,7 +21,7 @@ import java.util.List;
  *   0=Cream (+1 grade), 1=Foil Spray, 2=Card Cracker (de-slab),
  *   3=Card Sleeve (min PSA 5), 4=Binder Bomb (duplicate), 5=Relic Staff (socket card!).
  */
-public class CardToolPickerScreen extends Screen {
+public class CardToolPickerScreen extends VaultScreen {
     private final int toolKind;
     private final List<Integer> eligibleSlots = new ArrayList<>();
     private int scrollPage = 0;
@@ -34,7 +33,7 @@ public class CardToolPickerScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         pw = Math.min(430, width - 16);
         ph = Math.min(242, height - 14);
         px = (width - pw) / 2;
@@ -74,7 +73,7 @@ public class CardToolPickerScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void paint(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         VaultTheme.drawBackdrop(g, width, height);
         int accent = switch (toolKind) {
             case C2SUseCardToolPacket.FOIL_SPRAY -> 0xF08CE8;
@@ -151,7 +150,7 @@ public class CardToolPickerScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean vaultClicked(double mx, double my, int button) {
         int by = py + ph - 24;
         if (inRect(mx, my, px + pw - 66, by, 52, 16)) { onClose(); return true; }
         if (totalPages() > 1) {
@@ -172,11 +171,11 @@ public class CardToolPickerScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.vaultClicked(mx, my, button);
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    protected boolean vaultScrolled(double mx, double my, double delta) {
         scrollPage = Mth.clamp(scrollPage - (int) Math.signum(delta), 0, totalPages() - 1);
         return true;
     }

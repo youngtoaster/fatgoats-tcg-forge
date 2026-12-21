@@ -8,7 +8,6 @@ import com.fatgoats.tcg.network.C2SPvPDuelPacket;
 import com.fatgoats.tcg.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -28,7 +27,9 @@ import java.util.Set;
  * hovering cards, opponent tiny player, giant spectators, AND overhead jumbotron holograms!
  * Drag anywhere on the open screen to look around at the giant outside world!
  */
-public class PvPDuelScreen extends Screen {
+public class PvPDuelScreen extends VaultScreen {
+    private long forfeitUntil;
+    private float shownLife, shownEnemy;
     private boolean pickerOpen = false;
     private int pickerPage = 0;
     private final List<CardDefinition> pickerCards = new ArrayList<>();
@@ -39,7 +40,9 @@ public class PvPDuelScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
+        shownLife = ClientCache.PVP_STATE.getInt("MyLp");
+        shownEnemy = ClientCache.PVP_STATE.getInt("OppLp");
         rebuildPickerCards();
     }
 
@@ -69,7 +72,7 @@ public class PvPDuelScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
+    protected void paint(GuiGraphics g, int mx, int my, float partialTick) {
         CompoundTag t = ClientCache.PVP_STATE;
         boolean myTurn = t.getBoolean("MyTurn");
         String opp = t.getString("OppName");
@@ -84,6 +87,8 @@ public class PvPDuelScreen extends Screen {
         int myKo = t.getInt("MyKo");
         int oppKo = t.getInt("OppKo");
         int ult = t.getInt("MyUlt");
+        shownLife += (myLp-shownLife)*smooth(8);
+        shownEnemy += (oppLp-shownEnemy)*smooth(8);
         String log = t.getString("Log");
 
         // === TOP COMPACT SCOREBOARD BAR (ZERO overlap across all window sizes!) ===
@@ -95,14 +100,14 @@ public class PvPDuelScreen extends Screen {
         g.fill(topX, topY, topX + topW, topY + 27, 0xD80A0D16);
 
         g.drawString(font, "YOU " + myLp + " LP • " + myKo + " KO", topX + 8, topY + 4, 0xFF8CEEFF, true);
-        VaultTheme.drawProgressBar(g, topX + 8, topY + 16, barHalf, 6, myLp / 4000f, 0x62D6F5);
+        VaultTheme.drawProgressBar(g, topX + 8, topY + 16, barHalf, 6, shownLife / 4000f, 0x62D6F5);
 
         String centerBadge = myTurn ? "YOUR TURN!" : opp.toUpperCase() + "'S TURN";
         g.drawCenteredString(font, VaultTheme.truncate(font, centerBadge, 110), width / 2, topY + 5, myTurn ? VaultTheme.TEXT_GREEN : VaultTheme.GOLD_BRIGHT);
 
-        String oppLabel = opp + " " + oppLp + " LP • " + oppKo + " KO";
+        String oppLabel = VaultTheme.truncate(font,opp,78) + " " + oppLp + " LP • " + oppKo + " KO";
         g.drawString(font, oppLabel, topX + topW - 8 - font.width(oppLabel), topY + 4, 0xFFFF9EA6, true);
-        VaultTheme.drawProgressBar(g, topX + topW - 8 - barHalf, topY + 16, barHalf, 6, oppLp / 4000f, 0xFF6B6B);
+        VaultTheme.drawProgressBar(g, topX + topW - 8 - barHalf, topY + 16, barHalf, 6, shownEnemy / 4000f, 0xFF6B6B);
 
         // Separate slim action log pill directly underneath the top bar (zero collisions!)
         if (!log.isEmpty()) {
@@ -113,10 +118,16 @@ public class PvPDuelScreen extends Screen {
         }
 
         // === OPTIONAL INLINE CARD PICKER DRAWER ===
+        if (mcDef!=null) pickerOpen=false;
         if (pickerOpen) {
             renderPickerDrawer(g, mx, my);
         } else {
-            g.drawCenteredString(font, "Drag empty sky to look around at the giant spectators", width / 2, height - 70, 0xAAFFFFFF);
+            String hint = mcDef==null ? "Choose a card to summon" : "Drag to look around";
+            if (mcDef!=null && ocDef!=null) {
+                float effect=mcDef.element().matchupAgainst(ocDef.element());
+                hint=mcDef.element().label+" vs "+ocDef.element().label+"  /  "+Math.round(effect*100)+"% attack";
+            }
+            g.drawCenteredString(font,hint,width/2,height-73,VaultTheme.GOLD_BRIGHT);
         }
 
         // === BOTTOM COMPACT ACTION BAR (FULL card names cleanly readable above buttons!) ===
@@ -147,11 +158,11 @@ public class PvPDuelScreen extends Screen {
         int gap = 5;
         int bw = (barW - 14 - gap * 4) / 5;
         int bx = barX + 7;
-        VaultTheme.drawStyledButton(g, font, bx, by, bw, 18, pickerOpen ? "HIDE DECK" : "PLACE CARD", pickerOpen || mcDef == null, inRect(mx, my, bx, by, bw, 18));
+        VaultTheme.drawStyledButton(g, font, bx, by, bw, 18, mcDef!=null ? "IN PLAY" : pickerOpen ? "HIDE DECK" : "PLACE CARD", pickerOpen || mcDef == null, inRect(mx, my, bx, by, bw, 18));
         VaultTheme.drawStyledButton(g, font, bx + (bw + gap), by, bw, 18, "STRIKE", canAct, canAct && inRect(mx, my, bx + (bw + gap), by, bw, 18));
         VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 2, by, bw, 18, "GUARD", canAct, canAct && inRect(mx, my, bx + (bw + gap) * 2, by, bw, 18));
         VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 3, by, bw, 18, ult >= 100 ? "ULTIMATE!" : "ULT " + ult + "%", canAct && ult >= 100, canAct && ult >= 100 && inRect(mx, my, bx + (bw + gap) * 3, by, bw, 18));
-        VaultTheme.drawDangerButton(g, font, bx + (bw + gap) * 4, by, bw, 18, "Forfeit", true, inRect(mx, my, bx + (bw + gap) * 4, by, bw, 18));
+        VaultTheme.drawDangerButton(g, font, bx + (bw + gap) * 4, by, bw, 18, net.minecraft.Util.getMillis()<forfeitUntil?"Confirm?":"Forfeit", true, inRect(mx, my, bx + (bw + gap) * 4, by, bw, 18));
     }
 
     private int[] drawerRect() {
@@ -182,7 +193,11 @@ public class PvPDuelScreen extends Screen {
             CardDefinition def = pickerCards.get(idx);
             int cx = gx + i * (tw + gap);
             boolean hov = inRect(mx, my, cx, gy, tw, th);
-            VaultTheme.drawCardThumb(g, font, def, cx, gy, tw, th, true, false, 0, 0, hov);
+            if (hov) {
+                String stats = def.element().code+"  HP "+def.hp()+"  ATK "+def.atk();
+                g.drawString(font,stats,dx+dw-font.width(stats)-10,dy+7,VaultTheme.TEXT_AQUA,false);
+            }
+            VaultTheme.drawCardThumb(g, font, def, cx, gy, tw, th, true, ClientCache.DATA.isFoil(def.id()), 0, 0, hov);
             g.drawCenteredString(font, VaultTheme.truncate(font, def.name(), tw + 6), cx + tw / 2, gy + th + 4, 0xFF000000 | def.rarity().rgb);
         }
 
@@ -193,8 +208,8 @@ public class PvPDuelScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (button != 0) return super.mouseClicked(mx, my, button);
+    protected boolean vaultClicked(double mx, double my, int button) {
+        if (button != 0) return super.vaultClicked(mx, my, button);
 
         if (pickerOpen) {
             int[] r = drawerRect();
@@ -228,11 +243,18 @@ public class PvPDuelScreen extends Screen {
         int gap = 5;
         int bw = (barW - 14 - gap * 4) / 5;
         int bx = barX + 7;
-        if (inRect(mx, my, bx, by, bw, 18)) { pickerOpen = !pickerOpen; if (pickerOpen) rebuildPickerCards(); playClick(); return true; }
+        if (inRect(mx, my, bx, by, bw, 18)) { if (!ClientCache.PVP_STATE.getString("MyCard").isEmpty()) return true; pickerOpen = !pickerOpen; if (pickerOpen) rebuildPickerCards(); playClick(); return true; }
+        if (inRect(mx,my,bx+(bw+gap)*4,by,bw,18)) {
+            long now=net.minecraft.Util.getMillis();
+            if (now<forfeitUntil) ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.FORFEIT));
+            else forfeitUntil=now+3000;
+            playClick();
+            return true;
+        }
+        if (my>=by && my<by+18 && (!ClientCache.PVP_STATE.getBoolean("MyTurn") || ClientCache.PVP_STATE.getString("MyCard").isEmpty())) return true;
         if (inRect(mx, my, bx + (bw + gap), by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.ATTACK)); playClick(); return true; }
         if (inRect(mx, my, bx + (bw + gap) * 2, by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.GUARD)); playClick(); return true; }
-        if (inRect(mx, my, bx + (bw + gap) * 3, by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.ULTIMATE)); playClick(); return true; }
-        if (inRect(mx, my, bx + (bw + gap) * 4, by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.FORFEIT)); playClick(); return true; }
+        if (inRect(mx, my, bx + (bw + gap) * 3, by, bw, 18)) { if (ClientCache.PVP_STATE.getInt("MyUlt")<100) return true; ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.ULTIMATE)); playClick(); return true; }
 
         // Clicking open viewport lets the tiny duelist drag to look up at giant spectators!
         draggingLook = true;
@@ -240,19 +262,25 @@ public class PvPDuelScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    protected boolean vaultDragged(double mx, double my, int button, double dx, double dy) {
         if (draggingLook && minecraft != null && minecraft.player != null) {
             minecraft.player.setYRot(minecraft.player.getYRot() + (float) dx * 0.45f);
             minecraft.player.setXRot(Mth.clamp(minecraft.player.getXRot() + (float) dy * 0.45f, -85f, 85f));
             return true;
         }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        return super.vaultDragged(mx, my, button, dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    protected boolean vaultReleased(double mx, double my, int button) {
         draggingLook = false;
-        return super.mouseReleased(mx, my, button);
+        return super.vaultReleased(mx, my, button);
+    }
+
+    @Override protected boolean vaultScrolled(double x,double y,double delta) {
+        if (!pickerOpen) return false;
+        pickerPage=Math.max(0,pickerPage-(int)Math.signum(delta));
+        return true;
     }
 
     private void playClick() {

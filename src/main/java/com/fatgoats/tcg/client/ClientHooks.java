@@ -22,6 +22,7 @@ import java.util.List;
 public final class ClientHooks {
     public static void syncData(CompoundTag tag) {
         ClientCache.DATA.loadNBT(tag);
+        if (Minecraft.getInstance().screen instanceof BinderScreen binder) binder.rebuildList();
     }
 
     public static void syncAdminConfig(CompoundTag tag, List<String> online, boolean openScreen) {
@@ -85,7 +86,11 @@ public final class ClientHooks {
 
     public static void openScreen(int kind, CompoundTag payload) {
         Minecraft mc = Minecraft.getInstance();
+        BlockPos pos = new BlockPos(payload.getInt("X"),payload.getInt("Y"),payload.getInt("Z"));
         switch (kind) {
+            case S2COpenScreenPacket.PRIZE -> {
+                if (mc.screen instanceof StationScreen station) station.result(net.minecraft.world.item.ItemStack.of(payload));
+            }
             case S2COpenScreenPacket.BINDER -> mc.setScreen(new BinderScreen());
             case S2COpenScreenPacket.INSPECTOR -> mc.setScreen(new CardInspectorScreen(
                     payload.getString("Id"),
@@ -94,23 +99,23 @@ public final class ClientHooks {
                     payload.getBoolean("FromBinder")
             ));
             case S2COpenScreenPacket.BOOSTER -> mc.setScreen(new BoosterPackScreen(payload));
-            case S2COpenScreenPacket.GRADING -> mc.setScreen(new GradingScreen(null, 0, false));
+            case S2COpenScreenPacket.GRADING -> mc.setScreen(new GradingScreen(null, 0, false, payload.getBoolean("Golden")));
             case S2COpenScreenPacket.GRADE_RESULT -> mc.setScreen(new GradingScreen(
                     payload.getString("Id"),
                     payload.getInt("Grade"),
-                    payload.getBoolean("Foil")
+                    payload.getBoolean("Foil"), payload.getBoolean("Golden")
             ));
             case S2COpenScreenPacket.DUEL -> mc.setScreen(new DuelArenaScreen(
                     new BlockPos(payload.getInt("X"), payload.getInt("Y"), payload.getInt("Z"))
             ));
-            case S2COpenScreenPacket.MERCHANT -> mc.setScreen(new MerchantScreen());
+            case S2COpenScreenPacket.MERCHANT -> mc.setScreen(new MerchantScreen(payload.getInt("EntityId")));
             case S2COpenScreenPacket.MULTI_DISPLAY -> mc.setScreen(new MultiDisplayScreen(
                     new BlockPos(payload.getInt("X"), payload.getInt("Y"), payload.getInt("Z"))
             ));
             case S2COpenScreenPacket.CARD_TOOL_PICKER -> mc.setScreen(new CardToolPickerScreen(payload.getInt("ToolKind")));
-            case S2COpenScreenPacket.VENDING -> mc.setScreen(new StationScreen(StationScreen.VENDING));
-            case S2COpenScreenPacket.FUSION -> mc.setScreen(new StationScreen(StationScreen.FUSION));
-            case S2COpenScreenPacket.GACHA -> mc.setScreen(new StationScreen(StationScreen.GACHA));
+            case S2COpenScreenPacket.VENDING -> mc.setScreen(new StationScreen(StationScreen.VENDING, pos));
+            case S2COpenScreenPacket.FUSION -> mc.setScreen(new StationScreen(StationScreen.FUSION, pos));
+            case S2COpenScreenPacket.GACHA -> mc.setScreen(new StationScreen(StationScreen.GACHA, pos));
         }
     }
 

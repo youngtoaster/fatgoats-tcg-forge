@@ -16,7 +16,6 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -34,7 +33,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-public class BinderScreen extends Screen {
+public class BinderScreen extends VaultScreen {
     private static final String[] TABS = {"VAULT", "MILESTONES", "FORGE", "QUESTS"};
     private static final String[] FILTERS = {"All", "Owned", "Locked", "Foil", "Squad"};
     private static final String[] SORTS = {"#", "Name", "Rarity", "HP", "ATK", "Power"};
@@ -75,7 +74,7 @@ public class BinderScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         pw = Math.min(504, width - 16);
         ph = Math.min(282, height - 12);
         px = (width - pw) / 2;
@@ -89,10 +88,12 @@ public class BinderScreen extends Screen {
 
         gridAreaW = showSideRail ? (railX - (px + 12) - 8) : (pw - 24);
 
+        String query = searchBox==null ? "" : searchBox.getValue();
         searchBox = new EditBox(font, px + 14, py + 56, 86, 13, Component.literal("Search"));
         searchBox.setMaxLength(32);
         searchBox.setBordered(true);
-        searchBox.setHint(Component.literal("Search..."));
+        searchBox.setHint(Component.literal("Find  Ctrl+F"));
+        searchBox.setValue(query);
         searchBox.setResponder(s -> {
             scrollPage = 0;
             scrollRow = 0;
@@ -134,9 +135,9 @@ public class BinderScreen extends Screen {
         }
     }
 
-    private void rebuildList() {
+    public void rebuildList() {
         filtered.clear();
-        String q = searchBox == null ? "" : searchBox.getValue().trim().toLowerCase(Locale.ROOT);
+        String q = (activeTab != 0 && activeTab != 2) || searchBox == null ? "" : searchBox.getValue().trim().toLowerCase(Locale.ROOT);
         CardRarity[] rarities = CardRarity.values();
         CardElement[] elems = CardElement.values();
 
@@ -160,6 +161,8 @@ public class BinderScreen extends Screen {
             if (activeTab == 3 && unlocked) continue;
             if (!q.isEmpty() && !def.name().toLowerCase(Locale.ROOT).contains(q)
                     && !def.element().label.toLowerCase(Locale.ROOT).contains(q)
+                    && !def.ability().toLowerCase(Locale.ROOT).contains(q)
+                    && !def.questDesc().toLowerCase(Locale.ROOT).contains(q)
                     && !def.character().toLowerCase(Locale.ROOT).contains(q)
                     && !def.rarity().label.toLowerCase(Locale.ROOT).contains(q)) continue;
             filtered.add(def);
@@ -175,6 +178,7 @@ public class BinderScreen extends Screen {
                 default -> Comparator.comparingInt(CardDefinition::index);
             };
             filtered.sort(cmp);
+            if (selectedCardId != null && !filtered.contains(ModCards.get(selectedCardId))) selectedCardId=null;
         }
     }
 
@@ -184,7 +188,7 @@ public class BinderScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void paint(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         updateSearchVisibility();
         VaultTheme.drawBackdrop(g, width, height);
         VaultTheme.drawPanel(g, px, py, pw, ph, 0xD9A441);
@@ -193,7 +197,7 @@ public class BinderScreen extends Screen {
         int effMY = showResetModal ? -9999 : mouseY;
 
         renderHeader(g, effMX, effMY);
-        super.render(g, effMX, effMY, partialTick);
+        super.paint(g, effMX, effMY, partialTick);
 
         if (activeTab == 0) renderVaultTab(g, effMX, effMY);
         else if (activeTab == 1) renderMilestonesTab(g, effMX, effMY);
@@ -440,7 +444,7 @@ public class BinderScreen extends Screen {
             pose.pushPose();
             pose.translate(cx, cy, 140f);
             pose.scale(cardScale, -cardScale, cardScale);
-            float timeSec = (System.currentTimeMillis() % 100000L) / 1000f;
+            float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
             pose.mulPose(Axis.XP.rotationDegrees((float) Math.cos(timeSec * 1.4f) * 5f));
             pose.mulPose(Axis.YP.rotationDegrees((float) Math.sin(timeSec * 1.7f) * 16f));
             MultiBufferSource.BufferSource buf = g.bufferSource();
@@ -731,7 +735,7 @@ public class BinderScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    protected boolean vaultScrolled(double mouseX, double mouseY, double delta) {
         if (showResetModal) return true;
         int dir = -(int) Math.signum(delta);
         if (activeTab == 0) {
@@ -751,7 +755,7 @@ public class BinderScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean vaultClicked(double mx, double my, int button) {
         if (showResetModal) {
             int mw = Math.min(340, width - 28);
             int mh = 158;
@@ -778,7 +782,7 @@ public class BinderScreen extends Screen {
             return true;
         }
 
-        if (super.mouseClicked(mx, my, button)) return true;
+        if (super.vaultClicked(mx, my, button)) return true;
 
         int tx = px + 14;
         int tabW = pw < 440 ? 68 : 78;
@@ -847,7 +851,7 @@ public class BinderScreen extends Screen {
             String sLabel = "Sort: " + SORTS[sortIdx];
             int sw = font.width(sLabel) + 12;
             if (inRect(mx, my, px + 136, py + 92, sw, 13)) {
-                sortIdx = (sortIdx + 1) % SORTS.length;
+                sortIdx = Math.floorMod(sortIdx + (button==1?-1:1), SORTS.length);
                 rebuildList();
                 return true;
             }
@@ -906,7 +910,7 @@ public class BinderScreen extends Screen {
         String rLabel = rarityIdx == 0 ? "Rar: All" : CardRarity.values()[rarityIdx - 1].shortLabel;
         int rw = font.width(rLabel) + 9;
         if (inRect(mx, my, rx, r2y, rw, 13)) {
-            rarityIdx = (rarityIdx + 1) % (CardRarity.values().length + 1);
+            rarityIdx = Math.floorMod(rarityIdx + (button==1?-1:1), CardRarity.values().length + 1);
             scrollPage = 0;
             rebuildList();
             return true;
@@ -915,7 +919,7 @@ public class BinderScreen extends Screen {
         String eLabel = elemIdx == 0 ? "El: All" : CardElement.values()[elemIdx - 1].code;
         int ew = font.width(eLabel) + 9;
         if (inRect(mx, my, rx, r2y, ew, 13)) {
-            elemIdx = (elemIdx + 1) % (CardElement.values().length + 1);
+            elemIdx = Math.floorMod(elemIdx + (button==1?-1:1), CardElement.values().length + 1);
             scrollPage = 0;
             rebuildList();
             return true;
@@ -924,7 +928,7 @@ public class BinderScreen extends Screen {
         String sLabel = "Sort: " + SORTS[sortIdx];
         int sw = font.width(sLabel) + 9;
         if (inRect(mx, my, rx, r2y, sw, 13)) {
-            sortIdx = (sortIdx + 1) % SORTS.length;
+            sortIdx = Math.floorMod(sortIdx + (button==1?-1:1), SORTS.length);
             rebuildList();
             return true;
         }
@@ -992,6 +996,17 @@ public class BinderScreen extends Screen {
         if (showResetModal && keyCode == GLFW.GLFW_KEY_ESCAPE) {
             showResetModal = false;
             return true;
+        }
+        if (!showResetModal && searchBox.visible && hasControlDown() && keyCode==GLFW.GLFW_KEY_F) {
+            setFocused(searchBox);
+            searchBox.setFocused(true);
+            searchBox.moveCursorToEnd();
+            searchBox.setHighlightPos(0);
+            return true;
+        }
+        if (!showResetModal && !searchBox.isFocused()) {
+            if (keyCode==GLFW.GLFW_KEY_PAGE_DOWN) return vaultScrolled(0,0,-1);
+            if (keyCode==GLFW.GLFW_KEY_PAGE_UP) return vaultScrolled(0,0,1);
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }

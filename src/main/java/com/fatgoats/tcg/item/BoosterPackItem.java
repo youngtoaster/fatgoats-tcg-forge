@@ -45,17 +45,7 @@ public class BoosterPackItem extends Item {
 
             FatGoatsConfig cfg = FatGoatsConfig.get(sp.server);
             for (int i = 0; i < 3; i++) {
-                CardDefinition def;
-                if (i == 2) {
-                    // Guaranteed slot 3: Ultra Rare or better!
-                    int tries = 0;
-                    do {
-                        def = ModCards.randomWeighted(RNG);
-                        tries++;
-                    } while (def.rarity() == CardRarity.RARE && tries < 20);
-                } else {
-                    def = ModCards.randomWeighted(RNG);
-                }
+                CardDefinition def = ModCards.randomWeighted(RNG, i==2 ? CardRarity.ULTRA_RARE : CardRarity.RARE);
 
                 double foilChance = switch (def.rarity()) {
                     case SECRET_RARE -> 0.50;
@@ -109,6 +99,19 @@ public class BoosterPackItem extends Item {
                         ids[1], foils[1], isNew[1],
                         ids[2], foils[2], isNew[2]
                 ));
+            } else {
+                var payload = new net.minecraft.nbt.CompoundTag();
+                var pulls = new net.minecraft.nbt.ListTag();
+                for (int i=0;i<3;i++) {
+                    var card = new net.minecraft.nbt.CompoundTag();
+                    card.putString("Id",ids[i]);
+                    card.putBoolean("IsNew",isNew[i]);
+                    card.putBoolean("Foil",foils[i]);
+                    pulls.add(card);
+                }
+                payload.put("Pulls",pulls);
+                payload.putInt("Shards",shardGain);
+                ModNetwork.sendToPlayer(sp,com.fatgoats.tcg.network.S2COpenScreenPacket.booster(payload));
             }
             sp.displayClientMessage(Component.literal("✦ Booster Pack opened! (+" + shardGain + " Shards)").withStyle(ChatFormatting.GOLD), true);
         }

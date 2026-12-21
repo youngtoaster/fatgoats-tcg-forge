@@ -20,7 +20,7 @@ public final class CardRenderUtil {
     public static final ResourceLocation DARK_OAK = new ResourceLocation("fatgoats", "textures/block/dark_oak.png");
     public static final ResourceLocation OBSIDIAN_GOLD = new ResourceLocation("fatgoats", "textures/block/obsidian_gold.png");
     public static final ResourceLocation BRASS = new ResourceLocation("fatgoats", "textures/block/brass.png");
-    public static final ResourceLocation HOLO_PAD = new ResourceLocation("fatgoats", "textures/block/holo_pad.png");
+    public static final ResourceLocation HOLO_PAD = new ResourceLocation("fatgoats", "textures/block/projector_pad.png");
     public static final ResourceLocation GLASS = new ResourceLocation("fatgoats", "textures/block/showcase_glass.png");
 
     public static final int FULL_BRIGHT = 0x00F000F0;
@@ -92,14 +92,15 @@ public final class CardRenderUtil {
         quad(edgeVc, pose, hw, -hh, hd, hw, -hh, -hd, hw, hh, -hd, hw, hh, hd, 0, 1, 1, 0, 1, 0, 0, er, eg, eb, 255, packedLight, overlay);
 
         if (foil) {
-            float uShift = (timeSec * 0.35f) % 1.0f;
+            float uShift = (timeSec * .24f + def.index()*.137f) % 1f;
+            int intensity = 39 + (int)(16*Math.sin(timeSec * 2.3 + def.index()));
             VertexConsumer foilVc = buffers.getBuffer(RenderType.entityTranslucent(CardDefinition.FOIL_TEXTURE));
             float fz = hd + 0.0025f;
             quad(foilVc, pose, -hw, -hh, fz, hw, -hh, fz, hw, hh, fz, -hw, hh, fz,
-                    uShift, 1, uShift + 0.7f, 0, 0, 0, 1, 255, 255, 255, 44, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                    uShift, 1, uShift + 0.7f, 0, 0, 0, 1, 255, 255, 255, intensity, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             float bz = -hd - 0.0025f;
             quad(foilVc, pose, hw, -hh, bz, -hw, -hh, bz, -hw, hh, bz, hw, hh, bz,
-                    uShift, 1, uShift + 0.7f, 0, 0, 0, -1, 255, 255, 255, 44, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                    uShift, 1, uShift + 0.7f, 0, 0, 0, -1, 255, 255, 255, intensity, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
     }
 
@@ -193,14 +194,15 @@ public final class CardRenderUtil {
 
         // Animated holographic foil iridescent sheen! (Gentle alpha so artwork stays crisp & bright)
         if (foil) {
-            float uShift = (timeSec * 0.35f) % 1.0f;
+            float uShift = (timeSec * .24f + def.index()*.137f) % 1f;
+            int intensity = 39 + (int)(16*Math.sin(timeSec * 2.3 + def.index()));
             VertexConsumer foilVc = buffers.getBuffer(RenderType.entityTranslucent(CardDefinition.FOIL_TEXTURE));
             float fz = hd + 0.0025f;
             quad(foilVc, pose, -hw, -hh, fz, hw, -hh, fz, hw, hh, fz, -hw, hh, fz,
-                    uShift, 1, uShift + 0.7f, 0, 0, 0, 1, 255, 255, 255, 44, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                    uShift, 1, uShift + 0.7f, 0, 0, 0, 1, 255, 255, 255, intensity, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             float bz = -hd - 0.0025f;
             quad(foilVc, pose, hw, -hh, bz, -hw, -hh, bz, -hw, hh, bz, hw, hh, bz,
-                    uShift, 1, uShift + 0.7f, 0, 0, 0, -1, 255, 255, 255, 44, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                    uShift, 1, uShift + 0.7f, 0, 0, 0, -1, 255, 255, 255, intensity, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
 
         // Translucent Acrylic PSA Slab encasing + gilded/color-coded top grade banner!
@@ -221,6 +223,13 @@ public final class CardRenderUtil {
             renderBox(labelVc, pose, -sw, sh - 0.02f, -sd, sw, shTop, sd, gr, gg, gb, 255, FULL_BRIGHT, overlay);
             renderBox(labelVc, pose, -sw + 0.02f, sh - 0.005f, -sd - 0.002f, sw - 0.02f, shTop - 0.015f, sd + 0.002f, 20, 22, 32, 255, FULL_BRIGHT, overlay);
 
+            // Ten grade marks remain legible from either side of a slab.
+            for (int i=0; i<10; i++) {
+                float x = (i-4.5f)*.073f;
+                boolean filled = i<grade;
+                renderBox(labelVc,pose,x-.027f,sh+.018f,-sd-.004f,x+.027f,shTop-.032f,sd+.004f,
+                        filled?gr:48,filled?gg:55,filled?gb:72,255,FULL_BRIGHT,overlay);
+            }
             VertexConsumer glassVc = buffers.getBuffer(RenderType.entityTranslucent(GLASS));
             renderBox(glassVc, pose, -sw, -sh, -sd, sw, shTop, sd, 225, 240, 255, 56, packedLight, OverlayTexture.NO_OVERLAY);
             pose.popPose();

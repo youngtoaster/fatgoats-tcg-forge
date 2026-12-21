@@ -4,11 +4,9 @@ import com.fatgoats.tcg.client.ClientCache;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.data.ModCards;
-import com.fatgoats.tcg.network.C2SDuelFinishPacket;
 import com.fatgoats.tcg.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -18,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
-public class DuelArenaScreen extends Screen {
+public class DuelArenaScreen extends VaultScreen {
     private static final Random RNG = new Random();
     private static final String[] DIFFS = {"Rookie", "Champion", "Mythic Boss"};
     private static final float[] DIFF_MULT = {0.82f, 1.05f, 1.30f};
@@ -52,7 +50,7 @@ public class DuelArenaScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         pw = Math.min(468, width - 18);
         ph = Math.min(258, height - 16);
         px = (width - pw) / 2;
@@ -161,10 +159,7 @@ public class DuelArenaScreen extends Screen {
             }
             finished = true;
             playerWon = true;
-            int em = switch (difficulty) { case 1 -> 6; case 2 -> 12; default -> 3; };
-            int sh = switch (difficulty) { case 1 -> 60; case 2 -> 120; default -> 25; };
-            lastLog = "VICTORY! +" + em + " Emeralds & +" + sh + " Goat Shards!";
-            ModNetwork.sendToServer(new C2SDuelFinishPacket(true, difficulty));
+            lastLog = "Practice victory! Play at a live table for rewards.";
             return;
         }
 
@@ -183,8 +178,7 @@ public class DuelArenaScreen extends Screen {
             }
             finished = true;
             playerWon = false;
-            lastLog = "Defeated! (+10 consolation Goat Shards)";
-            ModNetwork.sendToServer(new C2SDuelFinishPacket(false, difficulty));
+            lastLog = "Practice complete. Try a different lead card.";
             return;
         }
 
@@ -196,7 +190,7 @@ public class DuelArenaScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void paint(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         VaultTheme.drawBackdrop(g, width, height);
         int shake = (System.currentTimeMillis() - shakeStartMs < 180) ? (int) (Math.sin(System.currentTimeMillis() * 0.12) * 3) : 0;
         VaultTheme.drawPanel(g, px + shake, py, pw, ph, 0xD9A441);
@@ -283,7 +277,7 @@ public class DuelArenaScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean vaultClicked(double mx, double my, int button) {
         if (playerSquad.isEmpty()) {
             int dx = px + (pw - 268) / 2;
             for (int i = 0; i < 3; i++) {
@@ -316,17 +310,17 @@ public class DuelArenaScreen extends Screen {
         if (inRect(mx, my, sx + bw + 6, by, bw, 18)) { takeMove(1); return true; }
         if (inRect(mx, my, sx + (bw + 6) * 2, by, bw, 18)) { takeMove(2); return true; }
         if (inRect(mx, my, sx + (bw + 6) * 3, by, bw, 18)) { takeMove(3); return true; }
-        return super.mouseClicked(mx, my, button);
+        return super.vaultClicked(mx, my, button);
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    protected boolean vaultScrolled(double mouseX, double mouseY, double delta) {
         if (playerSquad.isEmpty()) {
             int maxRow = Math.max(0, (int) Math.ceil(roster.size() / 6.0) - 2);
             scrollRow = Math.max(0, Math.min(scrollRow - (int) Math.signum(delta), maxRow));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.vaultScrolled(mouseX, mouseY, delta);
     }
 
     private boolean inRect(double mx, double my, int x, int y, int w, int h) {

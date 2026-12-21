@@ -104,7 +104,7 @@ public final class GradingSkyRenderer {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Font font = mc.font;
         long now = System.currentTimeMillis();
-        float timeSec = (now % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         Iterator<GradeShow> it = SHOWS.iterator();
         while (it.hasNext()) {
@@ -176,9 +176,9 @@ public final class GradingSkyRenderer {
                 // SLAPPED! Spins furiously like a top, smoothly decelerating onto front face!
                 float st = (elapsed - SLAP_MS) / (float) (REVEAL_MS - SLAP_MS);
                 float easeOut = 1f - (float) Math.pow(1f - st, 3.2);
-                // 6 full furious revolutions = 2160°, settling EXACTLY at 0° facing the player!
-                cardYaw = (1f - easeOut) * 2160f;
-                cardRoll = (float) Math.sin(st * Math.PI * 10f) * (1f - easeOut) * 14f;
+                // Three revolutions, settling EXACTLY at 0° facing the player!
+                cardYaw = (1f - easeOut)*1080f - (float)Math.sin(st*Math.PI*3)*st*(1-st)*32f;
+                cardRoll = (float) Math.sin(st * Math.PI * 6f) * (1f-st) * 12f;
                 cy = (float) Math.sin(st * Math.PI) * 0.25f;
                 shownGrade = s.grade();
                 slabOffsetY = 0.0f;

@@ -57,7 +57,7 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
         Font font = mc.font;
         Direction facing = be.getBlockState().getValue(StadiumBlocks.ArenaJumbotronCoreBlock.FACING);
         long now = System.currentTimeMillis();
-        float timeSec = (now % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         // STRICTLY lock to the stadium's single center table when linked & register so table skips duplicate holograms!
         net.minecraft.core.BlockPos linked = be.getLinkedTablePos();
@@ -97,8 +97,12 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
             int idx = (int) (timeSec * 0.25f) % ModCards.ALL.size();
             CardDefinition feat = ModCards.ALL.get(idx);
             pose.pushPose();
-            pose.translate(0.0f, -0.05f, SCREEN_Z + 0.36f);
-            pose.mulPose(Axis.YP.rotationDegrees(Mth.sin(timeSec * 1.4f) * 22f));
+            float beat = timeSec % 4f;
+            float edge = Math.min(1f,Math.min(beat,4f-beat)/.42f);
+            float sweep = 1f-edge*edge*(3f-2f*edge);
+            pose.translate(0.0f, -0.05f + Mth.sin(timeSec*2f)*.085f, SCREEN_Z + 0.36f);
+            pose.mulPose(Axis.YP.rotationDegrees((beat<2?1:-1)*sweep*90f));
+            pose.mulPose(Axis.YP.rotationDegrees(Mth.sin(timeSec * 1.4f) * 22f * (1-sweep)));
             pose.scale(1.55f, 1.55f, 1.55f);
             CardRenderUtil.renderCard3D(pose, buffers, feat, false, true, 0,
                     CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);

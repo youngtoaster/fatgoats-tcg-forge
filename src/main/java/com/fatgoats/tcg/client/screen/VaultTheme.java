@@ -13,62 +13,58 @@ import java.util.Set;
 
 public final class VaultTheme {
     public static final int BG_DIM = 0xD805060A;
-    public static final int PANEL_BG = 0xF50E1019;
-    public static final int PANEL_HEADER = 0xFF141827;
-    public static final int PANEL_INNER = 0xF2151927;
+    public static final int PANEL_BG = 0xFF0B1021;
+    public static final int PANEL_HEADER = 0xFF16223A;
+    public static final int PANEL_INNER = 0xFF101B30;
     public static final int PANEL_ELEVATED = 0xFF1B2032;
-    public static final int GOLD = 0xFFD9A441;
-    public static final int GOLD_BRIGHT = 0xFFF7D782;
-    public static final int GOLD_DIM = 0xFF5D4822;
+    public static final int GOLD = 0xFFF5AD54;
+    public static final int GOLD_BRIGHT = 0xFFFFDE8E;
+    public static final int GOLD_DIM = 0xFF405578;
     public static final int TEXT_WHITE = 0xFFF8F4EA;
-    public static final int TEXT_MUTED = 0xFF9EA6BA;
-    public static final int TEXT_DIM = 0xFF666E84;
+    public static final int TEXT_MUTED = 0xFFB2C6DD;
+    public static final int TEXT_DIM = 0xFF8EA1BD;
     public static final int TEXT_GREEN = 0xFF7CE08A;
     public static final int TEXT_RED = 0xFFFF6B6B;
     public static final int RED_BG = 0xFF2B1217;
     public static final int RED_BG_HOVER = 0xFF421820;
     public static final int RED_BORDER = 0xFFE05252;
-    public static final int TEXT_AQUA = 0xFF62D6F5;
+    public static final int TEXT_AQUA = 0xFF63F3E1;
     public static final int FOIL_PINK = 0xFFF08CE8;
 
-    /** Animated subtle golden & aqua dust motes across the modal backdrop. */
+    private static final long START = net.minecraft.Util.getMillis();
+    public static float seconds() { return (net.minecraft.Util.getMillis() - START) / 1000f; }
+
     public static void drawBackdrop(GuiGraphics g, int width, int height) {
-        g.fillGradient(0, 0, width, height, 0xDF060810, 0xEE0B0E1A);
-        long ms = System.currentTimeMillis();
-        // Soft top-center ambient glow
-        int gx = width / 2;
-        g.fillGradient(gx - 180, 0, gx + 180, height / 2, 0x18F5D07A, 0x00000000);
-        for (int i = 0; i < 28; i++) {
-            float seed = i * 97.31f;
-            float x = ((seed * 13.7f + (ms * (0.007f + (i % 4) * 0.0025f))) % width);
-            float y = ((seed * 7.1f - (ms * (0.010f + (i % 3) * 0.0035f))) % height + height) % height;
-            int alpha = (int) (30 + 48 * Math.sin(ms * 0.0022 + i));
-            int rgb = (i % 4 == 0) ? 0x62D6F5 : (i % 5 == 0 ? 0xF08CE8 : 0xF5D07A);
-            int col = (alpha << 24) | rgb;
-            int sz = (i % 6 == 0) ? 2 : 1;
-            g.fill((int) x, (int) y, (int) x + sz, (int) y + sz, col);
+        g.fillGradient(0, 0, width, height, 0xE1091023, 0xF11D1235);
+        float t = seconds();
+        // Two drifting star layers. Keep time relative to avoid losing subpixel movement.
+        for (int i = 0; i < 56; i++) {
+            int x = (int)((i * 71.37 + t * (1 + i % 3)) % width);
+            int y = height - (int)((i * 41.97 + t * (5 + i % 7)) % height);
+            int alpha = (int)(79 + 56 * Math.sin(t * 2.2 + i));
+            int c = (alpha << 24) | (i % 3 == 0 ? 0x67F6DE : 0xFFD385);
+            g.fill(x, y, x + 1, y + 1, c);
+            if (i % 5 == 0) {
+                g.fill(x-1,y,x+2,y+1,c);
+                g.fill(x,y-2,x+1,y+3,c);
+            }
         }
     }
 
-    /** Multi-layered gilded obsidian vault panel with crisp corner filigree. */
     public static void drawPanel(GuiGraphics g, int x, int y, int w, int h, int accentRgb) {
-        int border = 0xFF000000 | accentRgb;
-        g.fill(x + 4, y + 4, x + w + 5, y + h + 5, 0x77000000);
-        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, (0x28000000 | (accentRgb & 0xFFFFFF)));
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, border);
-        g.fill(x, y, x + w, y + h, PANEL_BG);
-        g.fill(x + 1, y + 1, x + w - 1, y + 2, 0x35FFFFFF);
-        g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 0x44000000);
-        // Corner brass L-brackets
-        int c = GOLD_BRIGHT;
-        g.fill(x - 2, y - 2, x + 8, y, c);
-        g.fill(x - 2, y - 2, x, y + 8, c);
-        g.fill(x + w - 8, y - 2, x + w + 2, y, c);
-        g.fill(x + w, y - 2, x + w + 2, y + 8, c);
-        g.fill(x - 2, y + h, x + 8, y + h + 2, c);
-        g.fill(x - 2, y + h - 8, x, y + h + 2, c);
-        g.fill(x + w - 8, y + h, x + w + 2, y + h + 2, c);
-        g.fill(x + w, y + h - 8, x + w + 2, y + h + 2, c);
+        int accent = accentRgb & 0xffffff;
+        g.fill(x-2,y+3,x+w+3,y+h+5,0x77000000);
+        g.fill(x-2,y-2,x+w+2,y+h+2,0xff070c18);
+        g.fillGradient(x-1,y-1,x+w+1,y+h+1,0xff000000 | accent,0xff455878);
+        g.fillGradient(x,y,x+w,y+h,0xff16223b,PANEL_BG);
+        g.fillGradient(x,y,x+w,y+Math.min(42,h),0x18000000|accent,accent);
+        for(int cx : new int[]{x, x+w}) for(int cy : new int[]{y, y+h}) {
+            int dx = cx == x ? 1 : -1, dy = cy == y ? 1 : -1;
+            g.fill(cx,cy,cx+dx*14,cy-dy*2,GOLD);
+            g.fill(cx,cy,cx-dx*2,cy+dy*10,GOLD);
+            g.fill(cx-2,cy-2,cx+2,cy+2,GOLD_BRIGHT);
+            g.fill(cx-1,cy-1,cx+1,cy+1,0xff000000|accent);
+        }
     }
 
     public static void drawSubPanel(GuiGraphics g, int x, int y, int w, int h) {
@@ -77,7 +73,7 @@ public final class VaultTheme {
 
     public static void drawSubPanel(GuiGraphics g, int x, int y, int w, int h, int borderRgb) {
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, (0xFF000000 | (borderRgb & 0xFFFFFF)));
-        g.fill(x, y, x + w, y + h, PANEL_INNER);
+        g.fillGradient(x, y, x + w, y + h, PANEL_INNER, 0xff0a1122);
         g.fill(x, y, x + w, y + 1, 0x1AFFFFFF);
     }
 
@@ -255,8 +251,9 @@ public final class VaultTheme {
             int x, int y, int w, int h,
             boolean unlocked, boolean foil, int storedCount, int grade, boolean hovered, boolean inSquad, boolean selected
     ) {
-        int drawY = hovered ? y - 2 : y;
-        int border = selected ? 0xFFFFFFFF : (hovered ? GOLD_BRIGHT : (inSquad ? 0xFF62D6F5 : (foil && unlocked ? FOIL_PINK : (unlocked ? (0xFF000000 | def.rarity().rgb) : 0xFF282D40))));
+        int drawY = hovered ? y - 3 + Math.round((float)Math.sin(seconds()*5)) : y;
+        if (selected) g.fill(x-3,drawY-3,x+w+3,drawY+h+3,0xff31a7ab);
+        int border = selected ? 0xFFFFFFFF : (hovered ? GOLD_BRIGHT : (inSquad ? 0xFF63F3E1 : (foil && unlocked ? FOIL_PINK : (unlocked ? (0xFF000000 | def.rarity().rgb) : 0xFF282D40))));
 
         if (hovered) {
             g.fill(x + 1, y + h, x + w + 1, y + h + 3, 0x55000000);
@@ -321,7 +318,7 @@ public final class VaultTheme {
                 g.setColor(1f, 1f, 1f, 1f);
                 RenderSystem.disableBlend();
             }
-            String gl = "PSA " + grade;
+            String gl = (w < 39 ? "" : "PSA ") + grade;
             int gw = font.width(gl) + 4;
             g.fill(x + 1, drawY + h - 11, x + gw + 1, drawY + h - 1, 0xEE090A10);
             g.drawString(font, gl, x + 3, drawY + h - 10, CardHelper.gradeColor(grade), false);
@@ -329,13 +326,20 @@ public final class VaultTheme {
     }
 
     public static void drawStyledButton(GuiGraphics g, Font font, int x, int y, int w, int h, String label, boolean active, boolean hovered) {
-        int bg = active ? 0xFF332610 : (hovered ? 0xFF23283D : 0xFF141827);
-        int border = active ? GOLD_BRIGHT : (hovered ? GOLD : GOLD_DIM);
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, border);
-        g.fill(x, y, x + w, y + h, bg);
-        if (active || hovered) g.fill(x, y, x + w, y + 1, 0x44FFFFFF);
-        int color = active ? GOLD_BRIGHT : (hovered ? TEXT_WHITE : TEXT_MUTED);
-        g.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2, color);
+        int border = hovered ? TEXT_AQUA : active ? GOLD : GOLD_DIM;
+        int top = hovered ? 0xff235766 : active ? 0xff53354a : 0xff243654;
+        int base = hovered ? 0xff113447 : active ? 0xff342036 : 0xff142037;
+        g.fill(x-1,y,x+w+1,y+h+1,border);
+        g.fill(x,y-1,x+w,y+h,border);
+        g.fillGradient(x,y,x+w,y+h,top,base);
+        g.fill(x+1,y,x+w-1,y+1,0x28ffffff);
+        if (hovered || active) {
+            int m = x + w/2;
+            int radius = Math.min(w/2, hovered ? 10 + (int)(3*Math.sin(seconds()*6)) : 5);
+            g.fill(m-radius,y+h-1,m+radius,y+h+1,border);
+        }
+        int color = hovered ? TEXT_WHITE : active ? GOLD_BRIGHT : 0xffd3e2f5;
+        g.drawCenteredString(font, truncate(font,label,w-3), x+w/2, y+(h-8)/2, color);
     }
 
     public static void drawDangerButton(GuiGraphics g, Font font, int x, int y, int w, int h, String label, boolean enabled, boolean hovered) {
@@ -345,7 +349,7 @@ public final class VaultTheme {
         g.fill(x, y, x + w, y + h, bg);
         if (enabled && hovered) g.fill(x, y, x + w, y + 1, 0x44FFFFFF);
         int color = !enabled ? 0xFF8A5D64 : (hovered ? 0xFFFFFFFF : TEXT_RED);
-        g.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2, color);
+        g.drawCenteredString(font, truncate(font,label,w-3), x + w / 2, y + (h - 8) / 2, color);
     }
 
     public static String truncate(Font font, String s, int maxW) {

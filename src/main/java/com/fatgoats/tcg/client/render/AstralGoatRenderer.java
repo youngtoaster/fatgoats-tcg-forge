@@ -34,13 +34,18 @@ public class AstralGoatRenderer extends EntityRenderer<AstralGoatEntity> {
         pose.mulPose(Axis.YP.rotationDegrees(-yaw));
 
         VertexConsumer white = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
-        VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
+
         int fb = CardRenderUtil.FULL_BRIGHT;
         int ov = OverlayTexture.NO_OVERLAY;
 
         // Soft glowing astral body core + plush fleece collar
         CardRenderUtil.renderBox(white, pose, -0.17f, 0.0f, -0.26f, 0.17f, 0.28f, 0.26f, 248, 245, 255, 255, fb, ov);
         CardRenderUtil.renderBox(white, pose, -0.20f, 0.10f, 0.10f, 0.20f, 0.34f, 0.28f, 255, 248, 232, 255, fb, ov);
+        pose.pushPose();
+        pose.translate(0,.28f,.22f);
+        pose.mulPose(Axis.YP.rotationDegrees((float)Math.sin(t*.8f)*15));
+        pose.mulPose(Axis.ZP.rotationDegrees((float)Math.sin(t*.53f)*6));
+        pose.translate(0,-.28f,-.22f);
         // Sculpted snout & glowing cyan eyes
         CardRenderUtil.renderBox(white, pose, -0.13f, 0.22f, 0.20f, 0.13f, 0.44f, 0.44f, 255, 252, 255, 255, fb, ov);
         CardRenderUtil.renderBox(white, pose, -0.09f, 0.22f, 0.44f, 0.09f, 0.33f, 0.54f, 242, 235, 250, 255, fb, ov);
@@ -56,9 +61,16 @@ public class AstralGoatRenderer extends EntityRenderer<AstralGoatEntity> {
         CardRenderUtil.renderBox(white, pose, -0.13f, 0.56f, 0.14f, -0.05f, 0.65f, 0.24f, 255, 224, 132, 255, fb, ov);
         CardRenderUtil.renderBox(white, pose, 0.06f, 0.44f, 0.22f, 0.12f, 0.60f, 0.28f, 232, 178, 68, 255, fb, ov);
         CardRenderUtil.renderBox(white, pose, 0.05f, 0.56f, 0.14f, 0.13f, 0.65f, 0.24f, 255, 224, 132, 255, fb, ov);
+        for(int side : new int[]{-1,1}) {
+            float x = side*.085f;
+            float eye = t%4.3f < .15f ? .008f : .049f;
+            CardRenderUtil.renderBox(white,pose,x-.021f,.345f,.441f,x+.021f,.345f+eye,.449f,21,62,98,255,fb,ov);
+        }
+        pose.popPose();
         // Royal golden collar & tiny bell
         CardRenderUtil.renderBox(white, pose, -0.18f, 0.16f, 0.18f, 0.18f, 0.21f, 0.28f, 217, 164, 65, 255, fb, ov);
         CardRenderUtil.renderBox(white, pose, -0.04f, 0.09f, 0.27f, 0.04f, 0.16f, 0.34f, 255, 224, 120, 255, fb, ov);
+        VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
         // Ethereal animated wings!
         pose.pushPose();
         pose.translate(-0.18f, 0.22f, 0.02f);
@@ -83,6 +95,7 @@ public class AstralGoatRenderer extends EntityRenderer<AstralGoatEntity> {
         CardRenderUtil.renderBox(glow, pose, 0.14f, -0.015f, -0.14f, 0.18f, 0.015f, 0.14f, 255, 224, 120, 220, fb, ov);
         pose.popPose();
 
+        white = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
         // Tucked golden hooves + bobbing fluffy tail
         CardRenderUtil.renderBox(white, pose, -0.15f, -0.14f, -0.22f, -0.06f, 0.0f, -0.13f, 217, 164, 65, 255, fb, ov);
         CardRenderUtil.renderBox(white, pose, 0.06f, -0.14f, -0.22f, 0.15f, 0.0f, -0.13f, 217, 164, 65, 255, fb, ov);
@@ -91,6 +104,7 @@ public class AstralGoatRenderer extends EntityRenderer<AstralGoatEntity> {
         CardRenderUtil.renderBox(white, pose, -0.05f, 0.24f, -0.34f, 0.05f, 0.34f, -0.25f, 255, 245, 220, 255, fb, ov);
 
         // Soft orbiting star cubelets
+        glow = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
         for (int i = 0; i < 3; i++) {
             double ang = t * 1.6 + i * (Math.PI * 2 / 3);
             float sx = (float) Math.cos(ang) * 0.56f;

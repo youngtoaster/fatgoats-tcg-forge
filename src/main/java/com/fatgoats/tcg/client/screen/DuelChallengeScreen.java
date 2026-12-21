@@ -3,7 +3,6 @@ package com.fatgoats.tcg.client.screen;
 import com.fatgoats.tcg.network.C2SDuelLobbyPacket;
 import com.fatgoats.tcg.network.ModNetwork;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -13,7 +12,7 @@ import net.minecraft.sounds.SoundEvents;
  * Dramatic challenge notification popup displayed to the targeted player!
  * Options: FIGHT (accept & get lifted/shrunk onto the duel table!) or FLEE (decline).
  */
-public class DuelChallengeScreen extends Screen {
+public class DuelChallengeScreen extends VaultScreen {
     private static final long TIMEOUT_MS = 20000L;
 
     private final BlockPos arenaPos;
@@ -29,7 +28,7 @@ public class DuelChallengeScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         pw = Math.min(316, width - 24);
         ph = 148;
         px = (width - pw) / 2;
@@ -37,7 +36,7 @@ public class DuelChallengeScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
+    protected void paint(GuiGraphics g, int mx, int my, float partialTick) {
         long elapsed = System.currentTimeMillis() - openMs;
         if (elapsed >= TIMEOUT_MS && !answered) {
             answer(false);
@@ -67,15 +66,15 @@ public class DuelChallengeScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (button != 0) return super.mouseClicked(mx, my, button);
+    protected boolean vaultClicked(double mx, double my, int button) {
+        if (button != 0) return super.vaultClicked(mx, my, button);
         int by = py + ph - 36;
         int bw = 114;
         int fightX = px + pw / 2 - bw - 8;
         int fleeX = px + pw / 2 + 8;
         if (inRect(mx, my, fightX, by, bw, 22)) { answer(true); return true; }
         if (inRect(mx, my, fleeX, by, bw, 22)) { answer(false); return true; }
-        return super.mouseClicked(mx, my, button);
+        return super.vaultClicked(mx, my, button);
     }
 
     private void answer(boolean accept) {

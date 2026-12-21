@@ -19,7 +19,7 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.Random;
 import java.util.function.Supplier;
 
-public record C2SMerchantActionPacket(int action) {
+public record C2SMerchantActionPacket(int action, int entityId, int slot) {
     public static final int BUY_PACK = 0;
     public static final int SELL_CARD = 1;
     public static final int BUY_GRADED_SLAB = 2;
@@ -28,16 +28,20 @@ public record C2SMerchantActionPacket(int action) {
 
     public static void encode(C2SMerchantActionPacket pkt, FriendlyByteBuf buf) {
         buf.writeVarInt(pkt.action);
+        buf.writeVarInt(pkt.entityId);
+        buf.writeVarInt(pkt.slot);
     }
 
     public static C2SMerchantActionPacket decode(FriendlyByteBuf buf) {
-        return new C2SMerchantActionPacket(buf.readVarInt());
+        return new C2SMerchantActionPacket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
     }
 
     public static void handle(C2SMerchantActionPacket pkt, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer sp = ctx.get().getSender();
-            if (sp == null) return;
+            if (sp == null || !sp.isAlive() || sp.isSpectator()) return;
+            if (!(sp.level().getEntity(pkt.entityId) instanceof com.fatgoats.tcg.entity.CardMerchantEntity merchant)
+                    || !merchant.isAlive() || sp.distanceToSqr(merchant) > 49) return;
             switch (pkt.action) {
                 case BUY_PACK -> {
                     if (!sp.isCreative() && !C2SBinderActionPacket.consumeItem(sp, Items.EMERALD, 8)) {
@@ -49,19 +53,10 @@ public record C2SMerchantActionPacket(int action) {
                     sp.level().playSound(null, sp.blockPosition(), SoundEvents.VILLAGER_TRADE, SoundSource.PLAYERS, 0.9f, 1.15f);
                 }
                 case SELL_CARD -> {
-                    int sold = -1;
-                    for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
-                        ItemStack s = sp.getInventory().getItem(i);
-                        if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0) {
-                            s.shrink(1);
-                            sold = i;
-                            break;
-                        }
-                    }
-                    if (sold < 0) {
-                        sp.displayClientMessage(Component.literal("Hold an ungraded card in your inventory to trade.").withStyle(ChatFormatting.RED), true);
-                        return;
-                    }
+                    if (pkt.slot < 0 || pkt.slot >= sp.getInventory().getContainerSize()) return;
+                    ItemStack selected = sp.getInventory().getItem(pkt.slot);
+                    if (!CardHelper.isCard(selected) || CardHelper.getGrade(selected) != 0) return;
+                    selected.shrink(1);
                     ItemStack em = new ItemStack(Items.EMERALD, 3);
                     if (!sp.getInventory().add(em)) sp.drop(em, false);
                     sp.level().playSound(null, sp.blockPosition(), SoundEvents.VILLAGER_TRADE, SoundSource.PLAYERS, 0.9f, 1.0f);

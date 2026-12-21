@@ -15,7 +15,7 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record C2SDisplayActionPacket(BlockPos pos, int action, int slot) {
+public record C2SDisplayActionPacket(BlockPos pos, int action, int slot, int source) {
     public static final int TOGGLE_SLOT = 0;   // Insert held card or extract slot card
     public static final int FLIP_SLOT = 1;
     public static final int QUICK_FILL = 2;
@@ -30,10 +30,11 @@ public record C2SDisplayActionPacket(BlockPos pos, int action, int slot) {
         buf.writeBlockPos(pkt.pos);
         buf.writeVarInt(pkt.action);
         buf.writeVarInt(pkt.slot);
+        buf.writeVarInt(pkt.source);
     }
 
     public static C2SDisplayActionPacket decode(FriendlyByteBuf buf) {
-        return new C2SDisplayActionPacket(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt());
+        return new C2SDisplayActionPacket(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
     }
 
     public static void handle(C2SDisplayActionPacket pkt, Supplier<NetworkEvent.Context> ctx) {
@@ -48,21 +49,18 @@ public record C2SDisplayActionPacket(BlockPos pos, int action, int slot) {
                     if (pkt.slot < 0 || pkt.slot >= display.getSlotCount()) return;
                     ItemStack cur = display.getCard(pkt.slot);
                     if (!cur.isEmpty()) {
+                        if (pkt.source!=-1) return;
                         ItemStack out = cur.copy();
                         display.setCard(pkt.slot, ItemStack.EMPTY);
                         if (!sp.getInventory().add(out)) sp.drop(out, false);
                         sp.level().playSound(null, pkt.pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.8f, 1.0f);
                     } else {
-                        // Find first card in player inventory
-                        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
-                            ItemStack s = sp.getInventory().getItem(i);
-                            if (CardHelper.isCard(s)) {
-                                display.setCard(pkt.slot, s);
-                                if (!sp.isCreative()) s.shrink(1);
-                                sp.level().playSound(null, pkt.pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8f, 1.1f);
-                                break;
-                            }
-                        }
+                        if (pkt.source<0 || pkt.source>=sp.getInventory().getContainerSize()) return;
+                        ItemStack selected = sp.getInventory().getItem(pkt.source);
+                        if (!CardHelper.isCard(selected)) return;
+                        display.setCard(pkt.slot,selected);
+                        if (!sp.isCreative()) selected.shrink(1);
+                        sp.level().playSound(null,pkt.pos,SoundEvents.ITEM_FRAME_ADD_ITEM,SoundSource.BLOCKS,.8f,1.1f);
                     }
                 }
                 case FLIP_SLOT -> {

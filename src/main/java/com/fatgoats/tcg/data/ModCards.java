@@ -84,11 +84,16 @@ public final class ModCards {
 
     /** Rarity-weighted booster pack pull! */
     public static CardDefinition randomWeighted(Random rng) {
+        return randomWeighted(rng, CardRarity.RARE);
+    }
+
+    public static CardDefinition randomWeighted(Random rng, CardRarity floor) {
         int totalWeight = 0;
-        for (CardDefinition c : ALL) totalWeight += c.rarity().packWeight;
+        for (CardDefinition c : ALL) if (c.rarity().compareTo(floor) >= 0) totalWeight += c.rarity().packWeight;
         int roll = rng.nextInt(Math.max(1, totalWeight));
         int acc = 0;
         for (CardDefinition c : ALL) {
+            if (c.rarity().compareTo(floor) < 0) continue;
             acc += c.rarity().packWeight;
             if (roll < acc) return c;
         }

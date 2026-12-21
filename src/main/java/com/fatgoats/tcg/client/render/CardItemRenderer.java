@@ -25,7 +25,7 @@ public class CardItemRenderer extends BlockEntityWithoutLevelRenderer {
         boolean foil = CardHelper.isFoil(stack);
         int grade = CardHelper.getGrade(stack);
         int sleeve = CardHelper.getSleeve(stack);
-        float timeSec = (System.currentTimeMillis() % 100000L) / 1000.0f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         pose.pushPose();
         // builtin/entity starts centered at (0,0,0) in Minecraft item coords; shift to center (0.5, 0.5, 0.5)

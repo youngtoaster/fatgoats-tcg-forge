@@ -11,7 +11,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
@@ -20,7 +19,7 @@ import net.minecraft.util.Mth;
 
 import java.util.List;
 
-public class CardInspectorScreen extends Screen {
+public class CardInspectorScreen extends VaultScreen {
     private final CardDefinition def;
     private final boolean initialFoil;
     private final int grade;
@@ -43,7 +42,7 @@ public class CardInspectorScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         pw = Math.min(460, width - 20);
         ph = Math.min(260, height - 16);
         px = (width - pw) / 2;
@@ -51,7 +50,7 @@ public class CardInspectorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void paint(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         VaultTheme.drawBackdrop(g, width, height);
         if (def == null) return;
 
@@ -62,12 +61,12 @@ public class CardInspectorScreen extends Screen {
 
         // Smooth 3D flip + spring-back tilt
         float targetFlip = showBack ? 180f : 0f;
-        flipAngle = Mth.lerp(0.18f, flipAngle, targetFlip);
+        flipAngle = Mth.lerp(smooth(12), flipAngle, targetFlip);
         if (!dragging) {
             float idleYaw = (float) Math.sin(System.currentTimeMillis() * 0.0012) * 8f;
             float idlePitch = (float) Math.cos(System.currentTimeMillis() * 0.0009) * 4f;
-            dragYaw = Mth.lerp(0.08f, dragYaw, idleYaw);
-            dragPitch = Mth.lerp(0.08f, dragPitch, idlePitch);
+            dragYaw = Mth.lerp(smooth(5), dragYaw, idleYaw);
+            dragPitch = Mth.lerp(smooth(5), dragPitch, idlePitch);
         }
 
         VaultTheme.drawPanel(g, px, py, pw, ph, def.rarity().rgb);
@@ -85,7 +84,7 @@ public class CardInspectorScreen extends Screen {
         pose.mulPose(Axis.XP.rotationDegrees(dragPitch));
         pose.mulPose(Axis.YP.rotationDegrees(dragYaw + flipAngle));
         MultiBufferSource.BufferSource buf = g.bufferSource();
-        float timeSec = (System.currentTimeMillis() % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
         CardRenderUtil.renderCard3D(pose, buf, def, !unlocked && fromBinder, foil, grade,
                 CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
         buf.endBatch();
@@ -169,7 +168,7 @@ public class CardInspectorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean vaultClicked(double mx, double my, int button) {
         if (def == null) return false;
         if (inRect(mx, my, px + 14, py + 16, 148, 196)) {
             dragging = true;
@@ -197,23 +196,23 @@ public class CardInspectorScreen extends Screen {
             else onClose();
             return true;
         }
-        return super.mouseClicked(mx, my, button);
+        return super.vaultClicked(mx, my, button);
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    protected boolean vaultDragged(double mx, double my, int button, double dx, double dy) {
         if (dragging) {
             dragYaw = Mth.clamp(dragYaw + (float) dx * 0.9f, -55f, 55f);
             dragPitch = Mth.clamp(dragPitch + (float) dy * 0.9f, -35f, 35f);
             return true;
         }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        return super.vaultDragged(mx, my, button, dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    protected boolean vaultReleased(double mx, double my, int button) {
         dragging = false;
-        return super.mouseReleased(mx, my, button);
+        return super.vaultReleased(mx, my, button);
     }
 
     private boolean inRect(double mx, double my, int x, int y, int w, int h) {

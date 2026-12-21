@@ -28,6 +28,10 @@ public record C2SDuelLobbyPacket(int action, BlockPos arenaPos, String targetNam
         ctx.get().enqueueWork(() -> {
             ServerPlayer sp = ctx.get().getSender();
             if (sp == null) return;
+            if (pkt.action==NPC_BATTLE || pkt.action==SEND_CHALLENGE) {
+                if (!pkt.arenaPos.closerToCenterThan(sp.position(),7) || !sp.level().hasChunkAt(pkt.arenaPos)
+                        || !sp.level().getBlockState(pkt.arenaPos).is(com.fatgoats.tcg.registry.ModBlocks.DUEL_ARENA.get())) return;
+            }
             switch (pkt.action) {
                 case NPC_BATTLE -> {
                     int diff = 0;

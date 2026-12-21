@@ -23,6 +23,7 @@ public record S2COpenScreenPacket(int kind, CompoundTag payload) {
     public static final int VENDING = 9;
     public static final int FUSION = 10;
     public static final int GACHA = 11;
+    public static final int PRIZE = 12;
 
     public static S2COpenScreenPacket gachaOrSpecial(int kind, BlockPos pos) {
         CompoundTag t = new CompoundTag();

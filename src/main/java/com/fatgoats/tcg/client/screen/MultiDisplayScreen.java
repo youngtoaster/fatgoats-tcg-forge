@@ -8,16 +8,17 @@ import com.fatgoats.tcg.network.C2SDisplayActionPacket;
 import com.fatgoats.tcg.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class MultiDisplayScreen extends Screen {
+public class MultiDisplayScreen extends VaultScreen {
     private static final String[] SLOT_NAMES = {"Top Left", "Top Right", "Bottom Left", "Bottom Right"};
     private final BlockPos pos;
+    private InventoryPicker picker;
+    private int destination;
     private int px, py, pw, ph;
 
     public MultiDisplayScreen(BlockPos pos) {
@@ -26,7 +27,7 @@ public class MultiDisplayScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         CardDisplayBlockEntity be = getBE();
         boolean single = be != null && be.getSlotCount() == 1;
         pw = Math.min(single ? 336 : 392, width - 16);
@@ -42,11 +43,12 @@ public class MultiDisplayScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void paint(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        if (picker!=null) { picker.paint(g,width,height,mouseX,mouseY); return; }
         VaultTheme.drawBackdrop(g, width, height);
         CardDisplayBlockEntity be = getBE();
         if (be == null) return;
-        int auraCol = be.getAuraColor() > 0 ? CardDisplayBlockEntity.auraRgb(be.getAuraColor(), System.currentTimeMillis() / 1000f) : 0xD9A441;
+        int auraCol = be.getAuraColor() > 0 ? CardDisplayBlockEntity.auraRgb(be.getAuraColor(), VaultTheme.seconds()) : 0xD9A441;
         VaultTheme.drawPanel(g, px, py, pw, ph, auraCol);
 
         BlockState state = be.getBlockState();
@@ -67,7 +69,7 @@ public class MultiDisplayScreen extends Screen {
             }
             int bx = px + 112, bw = pw - 128;
             int bw2 = (bw - 6) / 2;
-            VaultTheme.drawStyledButton(g, font, bx, py + 30, bw, 18, def != null ? "Take Card" : "Insert First Card", false, inRect(mouseX, mouseY, bx, py + 30, bw, 18));
+            VaultTheme.drawStyledButton(g, font, bx, py + 30, bw, 18, def != null ? "Take Card" : "Choose a card", false, inRect(mouseX, mouseY, bx, py + 30, bw, 18));
             if (def != null) {
                 VaultTheme.drawStyledButton(g, font, bx, py + 53, bw2, 18, "Flip Card", false, inRect(mouseX, mouseY, bx, py + 53, bw2, 18));
                 VaultTheme.drawStyledButton(g, font, bx + bw2 + 6, py + 53, bw2, 18, "Inspect 3D", true, inRect(mouseX, mouseY, bx + bw2 + 6, py + 53, bw2, 18));
@@ -123,7 +125,13 @@ public class MultiDisplayScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean vaultClicked(double mx, double my, int button) {
+        if (button!=0) return false;
+        if (picker!=null) {
+            if (picker.closeOnClick(mx,my,(a,b)->ModNetwork.sendToServer(
+                    new C2SDisplayActionPacket(pos,C2SDisplayActionPacket.TOGGLE_SLOT,destination,a)))) picker=null;
+            return true;
+        }
         CardDisplayBlockEntity be = getBE();
         if (be == null) return false;
         boolean single = be.getSlotCount() == 1;
@@ -177,11 +185,28 @@ public class MultiDisplayScreen extends Screen {
         if (inRect(mx, my, px + 102, by, 80, 17)) { send(C2SDisplayActionPacket.RETRIEVE_ALL, 0); return true; }
         if (inRect(mx, my, px + 188, by, 90, 17)) { send(C2SDisplayActionPacket.TOGGLE_LIGHT, 0); return true; }
         if (inRect(mx, my, px + pw - 76, by, 60, 17)) { onClose(); return true; }
-        return super.mouseClicked(mx, my, button);
+        return super.vaultClicked(mx, my, button);
+    }
+
+    @Override public void onClose() {
+        if (picker!=null) picker=null;
+        else super.onClose();
+    }
+
+    @Override protected boolean vaultScrolled(double x,double y,double delta) {
+        if (picker!=null) picker.scroll(delta);
+        return true;
     }
 
     private void send(int action, int slot) {
-        ModNetwork.sendToServer(new C2SDisplayActionPacket(pos, action, slot));
+        var be=getBE();
+        if (be==null) return;
+        if (action==C2SDisplayActionPacket.TOGGLE_SLOT && be.getCard(slot).isEmpty()) {
+            destination=slot;
+            picker=new InventoryPicker(InventoryPicker.Mode.DISPLAY);
+            return;
+        }
+        ModNetwork.sendToServer(new C2SDisplayActionPacket(pos, action, slot, -1));
     }
 
     private boolean inRect(double mx, double my, int x, int y, int w, int h) {

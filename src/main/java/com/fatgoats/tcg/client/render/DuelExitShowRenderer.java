@@ -190,7 +190,7 @@ public final class DuelExitShowRenderer {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Font font = mc.font;
         long now = System.currentTimeMillis();
-        float timeSec = (now % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         for (ExitShow s : ACTIVE.values()) {
             long elapsed = now - s.startMs();
@@ -214,6 +214,7 @@ public final class DuelExitShowRenderer {
             // 1. Shoot-out launch shockwave & rocket comet burst during the first 1.15s!
             if (elapsed < GROW_MS) {
                 float gt = elapsed / (float) GROW_MS;
+                gt=1-(1-gt)*(1-gt);
                 float inv = 1f - gt;
                 int cr = win ? 255 : 255;
                 int cg = win ? 228 : 64;

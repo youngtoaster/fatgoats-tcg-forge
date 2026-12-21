@@ -84,3 +84,11 @@ tasks.named('jar', Jar).configure {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+tasks.register('rulesCheck', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.fatgoats.tcg.RulesCheck'
+    enableAssertions = true
+}
+tasks.named('check') { dependsOn 'rulesCheck' }

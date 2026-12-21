@@ -11,7 +11,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -28,7 +27,7 @@ import java.util.List;
  * Uses strict bottom-anchored responsive layout so zero elements ever overlap at any GUI scale,
  * and symmetric front/back lighting so 3D card artwork renders bright and vivid.
  */
-public class CardUnlockScreen extends Screen {
+public class CardUnlockScreen extends VaultScreen {
     private final CardDefinition def;
     private final long openMs;
     private final int prevUnlockedCount;
@@ -51,7 +50,7 @@ public class CardUnlockScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         pw = Math.min(468, width - 16);
         ph = Math.min(266, height - 12);
         px = (width - pw) / 2;
@@ -70,7 +69,7 @@ public class CardUnlockScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void paint(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         VaultTheme.drawBackdrop(g, width, height);
         if (def == null) {
             onClose();
@@ -140,12 +139,12 @@ public class CardUnlockScreen extends Screen {
         float baseScale = Math.min(126f, Math.min(maxCardH, maxCardW));
 
         float targetFlip = showBack ? 180f : 0f;
-        flipAngle = Mth.lerp(0.18f, flipAngle, targetFlip);
+        flipAngle = Mth.lerp(smooth(12), flipAngle, targetFlip);
         if (!dragging) {
             float idleYaw = (float) Math.sin(elapsed * 0.0016) * 12f;
             float idlePitch = (float) Math.cos(elapsed * 0.0012) * 4f;
-            dragYaw = Mth.lerp(0.08f, dragYaw, idleYaw);
-            dragPitch = Mth.lerp(0.08f, dragPitch, idlePitch);
+            dragYaw = Mth.lerp(smooth(5), dragYaw, idleYaw);
+            dragPitch = Mth.lerp(smooth(5), dragPitch, idlePitch);
         }
         float entrySpin = (1f - easeOut) * 180f;
 
@@ -157,7 +156,7 @@ public class CardUnlockScreen extends Screen {
         pose.mulPose(Axis.XP.rotationDegrees(dragPitch));
         pose.mulPose(Axis.YP.rotationDegrees(dragYaw + flipAngle + entrySpin));
         MultiBufferSource.BufferSource buf = g.bufferSource();
-        float timeSec = (System.currentTimeMillis() % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
         CardRenderUtil.renderCard3D(pose, buf, def, false, foil, 0,
                 CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
         buf.endBatch();
@@ -270,7 +269,7 @@ public class CardUnlockScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean vaultClicked(double mx, double my, int button) {
         if (def == null) return false;
         if (inRect(mx, my, stageX, stageY, stageW, stageH)) {
             dragging = true;
@@ -301,23 +300,23 @@ public class CardUnlockScreen extends Screen {
             closeOrNext();
             return true;
         }
-        return super.mouseClicked(mx, my, button);
+        return super.vaultClicked(mx, my, button);
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    protected boolean vaultDragged(double mx, double my, int button, double dx, double dy) {
         if (dragging) {
             dragYaw += (float) dx * 1.1f;
             dragPitch = Mth.clamp(dragPitch + (float) dy * 0.9f, -40f, 40f);
             return true;
         }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        return super.vaultDragged(mx, my, button, dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    protected boolean vaultReleased(double mx, double my, int button) {
         dragging = false;
-        return super.mouseReleased(mx, my, button);
+        return super.vaultReleased(mx, my, button);
     }
 
     @Override

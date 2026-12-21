@@ -6,13 +6,13 @@ import com.fatgoats.tcg.data.ModCards;
 import com.fatgoats.tcg.network.C2STradePacket;
 import com.fatgoats.tcg.network.ModNetwork;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 
-public class TradeScreen extends Screen {
+public class TradeScreen extends VaultScreen {
+    private InventoryPicker picker;
     private int px, py, pw, ph;
 
     public TradeScreen() {
@@ -20,7 +20,7 @@ public class TradeScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         pw = Math.min(430, width - 16);
         ph = Math.min(240, height - 14);
         px = (width - pw) / 2;
@@ -28,7 +28,8 @@ public class TradeScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
+    protected void paint(GuiGraphics g, int mx, int my, float partialTick) {
+        if (picker!=null) { picker.paint(g,width,height,mx,my); return; }
         VaultTheme.drawBackdrop(g, width, height);
         CompoundTag t = ClientCache.TRADE_STATE;
         boolean myReady = t.getBoolean("MyReady");
@@ -50,13 +51,13 @@ public class TradeScreen extends Screen {
         VaultTheme.drawStyledButton(g, font, px + 156, cy, 46, 17, "-50", false, inRect(mx, my, px + 156, cy, 46, 17));
 
         int by = py + ph - 26;
-        VaultTheme.drawStyledButton(g, font, px + 14, by, 140, 18, myReady ? "READY! (Click to Unready)" : "CONFIRM READY", myReady, inRect(mx, my, px + 14, by, 140, 18));
+        VaultTheme.drawStyledButton(g, font, px + 14, by, 140, 18, myReady ? "Undo ready" : "CONFIRM READY", myReady, inRect(mx, my, px + 14, by, 140, 18));
         VaultTheme.drawDangerButton(g, font, px + pw - 96, by, 82, 18, "Cancel Trade", true, inRect(mx, my, px + pw - 96, by, 82, 18));
     }
 
     private void renderSide(GuiGraphics g, int x, int y, int w, String title, ListTag list, int shards, boolean ready, boolean mine) {
         VaultTheme.drawSubPanel(g, x, y, w, 136, ready ? 0x7CE08A : 0x353B52);
-        g.drawString(font, title, x + 8, y + 6, ready ? VaultTheme.TEXT_GREEN : VaultTheme.GOLD_BRIGHT, false);
+        g.drawString(font, VaultTheme.truncate(font,title,w-92), x + 8, y + 6, ready ? VaultTheme.TEXT_GREEN : VaultTheme.GOLD_BRIGHT, false);
         String sh = shards + " Shards";
         g.drawString(font, sh, x + w - 8 - font.width(sh), y + 6, VaultTheme.TEXT_AQUA, false);
         if (ready) VaultTheme.drawPill(g, font, x + w / 2 - 18, y + 118, "READY", 0x7CE08A);
@@ -80,10 +81,21 @@ public class TradeScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean vaultScrolled(double x,double y,double d) {
+        if (picker!=null) picker.scroll(d);
+        return true;
+    }
+
+    @Override
+    protected boolean vaultClicked(double mx, double my, int button) {
+        if (button!=0) return false;
+        if (picker!=null) {
+            if (picker.closeOnClick(mx,my,(a,b)->ModNetwork.sendToServer(new C2STradePacket(C2STradePacket.ADD_SLOT_CARD,a)))) picker=null;
+            return true;
+        }
         int colW = (pw - 36) / 2;
         int cy = py + ph - 52;
-        if (inRect(mx, my, px + 14, cy, 88, 17)) { ModNetwork.sendToServer(new C2STradePacket(C2STradePacket.ADD_FIRST_CARD, 0)); return true; }
+        if (inRect(mx, my, px + 14, cy, 88, 17)) { picker=new InventoryPicker(InventoryPicker.Mode.TRADE); return true; }
         if (inRect(mx, my, px + 106, cy, 46, 17)) { ModNetwork.sendToServer(new C2STradePacket(C2STradePacket.ADJUST_SHARDS, 50)); return true; }
         if (inRect(mx, my, px + 156, cy, 46, 17)) { ModNetwork.sendToServer(new C2STradePacket(C2STradePacket.ADJUST_SHARDS, -50)); return true; }
 
@@ -100,11 +112,12 @@ public class TradeScreen extends Screen {
         int by = py + ph - 26;
         if (inRect(mx, my, px + 14, by, 140, 18)) { ModNetwork.sendToServer(new C2STradePacket(C2STradePacket.TOGGLE_READY, 0)); return true; }
         if (inRect(mx, my, px + pw - 96, by, 82, 18)) { ModNetwork.sendToServer(new C2STradePacket(C2STradePacket.CANCEL, 0)); return true; }
-        return super.mouseClicked(mx, my, button);
+        return super.vaultClicked(mx, my, button);
     }
 
     @Override
     public void onClose() {
+        if (picker!=null) { picker=null; return; }
         ModNetwork.sendToServer(new C2STradePacket(C2STradePacket.CANCEL, 0));
         super.onClose();
     }

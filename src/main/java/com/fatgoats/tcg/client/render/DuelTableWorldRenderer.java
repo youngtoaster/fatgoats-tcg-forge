@@ -338,7 +338,7 @@ public final class DuelTableWorldRenderer {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Font font = mc.font;
         long now = System.currentTimeMillis();
-        float timeSec = (now % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         for (TableDuelClient d : DUELS.values()) {
             if (d.arenaPos == null) continue;
@@ -410,7 +410,21 @@ public final class DuelTableWorldRenderer {
         float bX = 1.04f, bY = 0.72f + Mth.sin(timeSec * 2.6f + 1.4f) * 0.04f, bZ = 0.88f, bPitch = -4f, bRoll = 0f;
 
         if (animActive) {
-            float lunge = Mth.sin(Math.min(1f, at * 1.4f) * (float) Math.PI);
+            float progress = Math.min(1f, at*1.4f);
+            float lunge = Mth.sin(progress*(float)Math.PI);
+            if (d.animKind==1) {
+                // Brief wind-up, forward snap, then a damped recoil.
+                float wind = Mth.sin(Math.min(1f,progress*5f)*(float)Math.PI);
+                float strike = Math.max(0f,(progress-.2f)/.8f);
+                lunge = Mth.sin((float)Math.sqrt(strike)*(float)Math.PI)-.13f*wind;
+                float recoil = Math.max(0,progress-.36f);
+                float tilt = Mth.sin(recoil*16f)*(1-progress)*18f;
+                if (d.animFromA) bRoll=tilt; else aRoll=-tilt;
+            } else if (d.animKind==2) {
+                float brace=Mth.sin(at*(float)Math.PI);
+                if (d.animFromA) { aPitch-=15*brace; aY-=.13f*brace; }
+                else { bPitch+=15*brace; bY-=.13f*brace; }
+            }
             if (d.animKind == 1) { // Strike lunge diagonally across center!
                 if (d.animFromA) { aX += lunge * 1.10f; aZ += lunge * 1.18f; aY += lunge * 0.18f; aPitch = -18f * lunge; }
                 else { bX -= lunge * 1.10f; bZ -= lunge * 1.18f; bY += lunge * 0.18f; bPitch = -18f * lunge; }

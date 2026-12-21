@@ -129,9 +129,11 @@ public record C2SUseCardToolPacket(int toolKind, int invSlot) {
                     if (prev != null) {
                         var tag = staff.getOrCreateTag();
                         ItemStack ret = CardHelper.createStack(prev, tag.getBoolean(RelicStaffItem.TAG_FOIL), tag.getInt(RelicStaffItem.TAG_GRADE));
+                        CardHelper.setSleeve(ret,tag.getInt("SocketSleeve"));
                         if (!sp.getInventory().add(ret)) sp.drop(ret, false);
                     }
                     RelicStaffItem.socketCard(staff, def, CardHelper.isFoil(target), CardHelper.getGrade(target));
+                    staff.getOrCreateTag().putInt("SocketSleeve",CardHelper.getSleeve(target));
                     if (!sp.isCreative()) target.shrink(1);
                     sl.sendParticles(ParticleTypes.ENCHANT, sp.getX(), sp.getY() + 1.3, sp.getZ(), 32, 0.4, 0.5, 0.4, 0.25);
                     sl.playSound(null, sp.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.9f, 1.35f);

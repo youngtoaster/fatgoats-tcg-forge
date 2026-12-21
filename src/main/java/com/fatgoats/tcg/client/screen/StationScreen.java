@@ -1,143 +1,120 @@
 package com.fatgoats.tcg.client.screen;
 
 import com.fatgoats.tcg.client.ClientCache;
-import com.fatgoats.tcg.data.CardDefinition;
-import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.network.C2SStationActionPacket;
 import com.fatgoats.tcg.network.ModNetwork;
-import net.minecraft.client.Minecraft;
+import com.fatgoats.tcg.registry.ModItems;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
+import static com.fatgoats.tcg.client.screen.VaultTheme.*;
+import static com.fatgoats.tcg.network.C2SStationActionPacket.*;
 
-/**
- * Clean station UI covering #8 Vending Stand, #9 Card Fusion Anvil, and #10 Pack Gacha Machine!
- */
-public class StationScreen extends Screen {
-    public static final int VENDING = 0;
-    public static final int FUSION = 1;
-    public static final int GACHA = 2;
-
+public class StationScreen extends VaultScreen {
+    public static final int VENDING=0, FUSION=1, GACHA=2;
     private final int mode;
-    private int px, py, pw, ph;
-    private int slotA = -1, slotB = -1;
-    private final List<Integer> cardSlots = new ArrayList<>();
+    private final BlockPos pos;
+    private int x,y;
+    private InventoryPicker picker;
+    private long spin;
+    private ItemStack prize = ItemStack.EMPTY;
+    private final Item[] prizes = {ModItems.GOD_PACK.get(),ModItems.CARD_DUPLICATOR.get(),ModItems.GOLDEN_SLAB.get(),
+            ModItems.CHAOS_PACK.get(),ModItems.FOIL_SPRAY.get(),ModItems.CARD_CRACKER.get(),ModItems.CARD_SLEEVE.get(),
+            ModItems.CARD_RESTORER.get(),ModItems.BOOSTER_PACK.get()};
 
-    public StationScreen(int mode) {
-        super(Component.literal(mode == FUSION ? "Card Fusion Anvil" : (mode == GACHA ? "Pack Gacha Machine" : "TCG Vending Stand")));
-        this.mode = mode;
+    public StationScreen(int mode, BlockPos pos) {
+        super(Component.literal(mode==FUSION ? "Fusion Anvil" : mode==GACHA ? "Pack Gacha" : "Vending Stand"));
+        this.mode=mode;
+        this.pos=pos;
     }
 
-    @Override
-    protected void init() {
-        pw = Math.min(390, width - 16);
-        ph = Math.min(228, height - 14);
-        px = (width - pw) / 2;
-        py = (height - ph) / 2;
-        refreshSlots();
+    @Override protected void layout() {
+        x=width/2-180;
+        y=height/2-105;
+        if (mode==FUSION && picker==null) picker=new InventoryPicker(InventoryPicker.Mode.FUSE);
     }
 
-    private void refreshSlots() {
-        cardSlots.clear();
-        if (Minecraft.getInstance().player == null) return;
-        Inventory inv = Minecraft.getInstance().player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            if (CardHelper.isCard(inv.getItem(i))) cardSlots.add(i);
-        }
+    private void send(int action,int a,int b) {
+        ModNetwork.sendToServer(new C2SStationActionPacket(action,a,b,pos));
     }
 
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        VaultTheme.drawBackdrop(g, width, height);
-        int accent = mode == FUSION ? 0xC87CFF : (mode == GACHA ? 0xFF6B6B : 0xF5D07A);
-        VaultTheme.drawPanel(g, px, py, pw, ph, accent);
-        String title = mode == FUSION ? "CARD FUSION ANVIL" : (mode == GACHA ? "PACK GACHA MACHINE" : "TCG VENDING STAND");
-        g.drawCenteredString(font, title, px + pw / 2, py + 10, 0xFF000000 | accent);
-        g.drawCenteredString(font, ClientCache.DATA.getShards() + " Goat Shards", px + pw / 2, py + 23, VaultTheme.TEXT_AQUA);
+    public void result(ItemStack stack) { prize=stack; }
 
-        if (mode == VENDING) {
-            VaultTheme.drawStyledButton(g, font, px + 36, py + 52, pw - 72, 24, "Buy Booster Pack (75 Shards)", ClientCache.DATA.getShards() >= 75, inRect(mx, my, px + 36, py + 52, pw - 72, 24));
-            VaultTheme.drawStyledButton(g, font, px + 36, py + 84, pw - 72, 24, "Buy Celestial God Pack (400 Shards)", ClientCache.DATA.getShards() >= 400, inRect(mx, my, px + 36, py + 84, pw - 72, 24));
-            VaultTheme.drawStyledButton(g, font, px + 36, py + 116, pw - 72, 24, "Sell First Inventory Card for Shards", !cardSlots.isEmpty(), inRect(mx, my, px + 36, py + 116, pw - 72, 24));
-        } else if (mode == GACHA) {
-            g.drawCenteredString(font, "Prizes: God Pack (Jackpot!), Binder Bomb, Golden Slab,", px + pw / 2, py + 52, VaultTheme.TEXT_WHITE);
-            g.drawCenteredString(font, "Chaos Pack, Foil Spray, Cracker, Sleeve, Cream & Booster!", px + pw / 2, py + 66, VaultTheme.TEXT_MUTED);
-            long ms = System.currentTimeMillis();
-            String[] spin = {"GOD PACK!", "DUPLICATOR!", "GOLDEN SLAB", "FOIL SPRAY", "CRACKER", "SLEEVE", "MINT CREAM", "CHAOS PACK"};
-            String shown = spin[(int) ((ms / 180L) % spin.length)];
-            VaultTheme.drawSubPanel(g, px + 70, py + 90, pw - 140, 32, accent);
-            g.drawCenteredString(font, "★ " + shown + " ★", px + pw / 2, py + 102, VaultTheme.GOLD_BRIGHT);
-            VaultTheme.drawStyledButton(g, font, px + 84, py + 140, pw - 168, 26, "SPIN GACHA! (60 Shards)", ClientCache.DATA.getShards() >= 60, inRect(mx, my, px + 84, py + 140, pw - 168, 26));
+    private boolean hover(double mx,double my,int row) {
+        return mx>=x+32 && mx<x+328 && my>=y+50+row*38 && my<y+78+row*38;
+    }
+
+    private void row(GuiGraphics g,int mx,int my,int row,Item item,String label,boolean enabled) {
+        int top=y+50+row*38;
+        drawStyledButton(g,font,x+32,top,296,28,label,enabled,enabled&&hover(mx,my,row));
+        g.renderItem(new ItemStack(item),x+40,top+6);
+    }
+
+    @Override protected void paint(GuiGraphics g,int mx,int my,float partial) {
+        if (picker!=null) { picker.paint(g,width,height,mx,my); return; }
+        int shards=ClientCache.DATA.getShards();
+        drawBackdrop(g,width,height);
+        drawPanel(g,x,y,360,210,mode==GACHA ? FOIL_PINK : TEXT_AQUA);
+        g.drawCenteredString(font,title,x+180,y+12,GOLD_BRIGHT);
+        g.drawCenteredString(font,shards+" Goat Shards",x+180,y+27,TEXT_AQUA);
+        if (mode==VENDING) {
+            row(g,mx,my,0,ModItems.BOOSTER_PACK.get(),"Booster Pack   /   75 shards",shards>=75);
+            row(g,mx,my,1,ModItems.GOD_PACK.get(),"Celestial God Pack   /   400 shards",shards>=400);
+            row(g,mx,my,2,ModItems.SHARD_POUCH.get(),"Choose a card to sell",true);
         } else {
-            g.drawCenteredString(font, "Pick 2 cards of the SAME rarity to fuse higher!", px + pw / 2, py + 38, VaultTheme.TEXT_MUTED);
-            Inventory inv = Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getInventory() : null;
-            if (inv != null) {
-                int cols = 6, tw = 42, th = 56, gap = 6;
-                int sx = px + (pw - (cols * tw + (cols - 1) * gap)) / 2;
-                int sy = py + 54;
-                for (int i = 0; i < Math.min(12, cardSlots.size()); i++) {
-                    int slot = cardSlots.get(i);
-                    CardDefinition def = CardHelper.getDef(inv.getItem(slot));
-                    if (def == null) continue;
-                    int x = sx + (i % cols) * (tw + gap);
-                    int y = sy + (i / cols) * (th + gap);
-                    boolean sel = (slot == slotA || slot == slotB);
-                    VaultTheme.drawCardThumb(g, font, def, x, y, tw, th, true, CardHelper.isFoil(inv.getItem(slot)), 0, CardHelper.getGrade(inv.getItem(slot)), inRect(mx, my, x, y, tw, th), false, sel);
-                }
+            long age=Util.getMillis()-spin;
+            boolean spinning=spin!=0 && age<1450;
+            boolean settled=!spinning && !prize.isEmpty();
+            drawSubPanel(g,x+32,y+46,296,68,0x9965c7);
+            int offset=spinning ? (int)(27*(1-Math.pow(1-age/1450.0,2))) : 0;
+            for (int i=0;i<9;i++) {
+                int ix=x+52+i*32;
+                ItemStack stack=new ItemStack(prizes[(i+offset)%9]);
+                boolean focus=settled ? prize.is(stack.getItem()) : i==4;
+                if (focus) drawSubPanel(g,ix-12,y+56,24,24,FOIL_PINK);
+                g.renderItem(stack,ix-8,y+60+(spinning?(int)(Math.sin(age*.024+i)*3):0));
             }
-            boolean ready = slotA >= 0 && slotB >= 0 && slotA != slotB;
-            VaultTheme.drawStyledButton(g, font, px + 92, py + ph - 50, pw - 184, 20, ready ? "FUSE SELECTED CARDS!" : "Select 2 Cards", ready, ready && inRect(mx, my, px + 92, py + ph - 50, pw - 184, 20));
+            String caption=settled ? "Won  /  "+prize.getHoverName().getString() : spinning ? "Drawing a prize..." : "God Pack 5%   /   Duplicator 9%   /   7 more prizes";
+            g.drawCenteredString(font,truncate(font,caption,288),x+180,y+94,GOLD_BRIGHT);
+            row(g,mx,my,2,ModItems.GACHA_MACHINE.get(),shards<60?"Need "+(60-shards)+" more shards":"Spin   /   60 shards",!spinning&&shards>=60);
         }
-        VaultTheme.drawStyledButton(g, font, px + pw / 2 - 40, py + ph - 24, 80, 16, "Close", false, inRect(mx, my, px + pw / 2 - 40, py + ph - 24, 80, 16));
+        drawStyledButton(g,font,x+140,y+176,80,20,"Close",false,mx>=x+140&&mx<x+220&&my>=y+176&&my<y+196);
     }
 
-    @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (inRect(mx, my, px + pw / 2 - 40, py + ph - 24, 80, 16)) { onClose(); return true; }
-        if (mode == VENDING) {
-            if (inRect(mx, my, px + 36, py + 52, pw - 72, 24)) { ModNetwork.sendToServer(new C2SStationActionPacket(C2SStationActionPacket.VENDING_BUY_PACK, 0, 0)); return true; }
-            if (inRect(mx, my, px + 36, py + 84, pw - 72, 24)) { ModNetwork.sendToServer(new C2SStationActionPacket(C2SStationActionPacket.VENDING_BUY_GOD, 0, 0)); return true; }
-            if (inRect(mx, my, px + 36, py + 116, pw - 72, 24)) { ModNetwork.sendToServer(new C2SStationActionPacket(C2SStationActionPacket.VENDING_SELL_CARD, 0, 0)); refreshSlots(); return true; }
-        } else if (mode == GACHA) {
-            if (inRect(mx, my, px + 84, py + 140, pw - 168, 26)) { ModNetwork.sendToServer(new C2SStationActionPacket(C2SStationActionPacket.GACHA_SPIN, 0, 0)); return true; }
-        } else {
-            int cols = 6, tw = 42, th = 56, gap = 6;
-            int sx = px + (pw - (cols * tw + (cols - 1) * gap)) / 2;
-            int sy = py + 54;
-            for (int i = 0; i < Math.min(12, cardSlots.size()); i++) {
-                int x = sx + (i % cols) * (tw + gap);
-                int y = sy + (i / cols) * (th + gap);
-                if (inRect(mx, my, x, y, tw, th)) {
-                    int s = cardSlots.get(i);
-                    if (slotA == s) slotA = -1;
-                    else if (slotB == s) slotB = -1;
-                    else if (slotA < 0) slotA = s;
-                    else slotB = s;
-                    return true;
-                }
-            }
-            if (slotA >= 0 && slotB >= 0 && inRect(mx, my, px + 92, py + ph - 50, pw - 184, 20)) {
-                ModNetwork.sendToServer(new C2SStationActionPacket(C2SStationActionPacket.FUSE_CARDS, slotA, slotB));
-                slotA = -1;
-                slotB = -1;
-                onClose();
-                return true;
-            }
+    @Override protected boolean vaultClicked(double mx,double my,int button) {
+        if (button!=0) return false;
+        if (picker!=null) {
+            if (picker.closeOnClick(mx,my,(a,b)->send(mode==FUSION?FUSE_CARDS:VENDING_SELL_CARD,a,b))) onClose();
+            return true;
         }
-        return super.mouseClicked(mx, my, button);
+        if (mx>=x+140&&mx<x+220&&my>=y+176&&my<y+196) {onClose();return true;}
+        int shards=ClientCache.DATA.getShards();
+        if (mode==VENDING) {
+            if (hover(mx,my,0)&&shards>=75) send(VENDING_BUY_PACK,0,0);
+            else if (hover(mx,my,1)&&shards>=400) send(VENDING_BUY_GOD,0,0);
+            else if (hover(mx,my,2)) picker=new InventoryPicker(InventoryPicker.Mode.SELL);
+        } else if (hover(mx,my,2)&&shards>=60&&(spin==0||Util.getMillis()-spin>=1450)) {
+            spin=Util.getMillis();
+            prize=ItemStack.EMPTY;
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN,1.35f));
+            send(GACHA_SPIN,0,0);
+        }
+        return true;
     }
 
-    private boolean inRect(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx <= x + w && my >= y && my <= y + h;
+    @Override public void onClose() {
+        if (picker!=null&&mode==VENDING) picker=null;
+        else super.onClose();
     }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
+    @Override protected boolean vaultScrolled(double x,double y,double d) {
+        if (picker!=null) picker.scroll(d);
+        return true;
     }
+    @Override public boolean isPauseScreen() { return false; }
 }

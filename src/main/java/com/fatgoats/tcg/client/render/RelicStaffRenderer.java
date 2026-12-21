@@ -67,7 +67,7 @@ public final class RelicStaffRenderer {
         MultiBufferSource buffers = event.getMultiBufferSource();
         int rawLight = event.getPackedLight();
         int staffLight = LightTexture.pack(Math.max(LightTexture.block(rawLight), 13), Math.max(LightTexture.sky(rawLight), 13));
-        float timeSec = (System.currentTimeMillis() % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         CardDefinition def = RelicStaffItem.getSocketedDef(stack);
         boolean foil = RelicStaffItem.getSocketedFoil(stack);
@@ -122,7 +122,7 @@ public final class RelicStaffRenderer {
         float pt = event.getPartialTick();
         PoseStack pose = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        float timeSec = (System.currentTimeMillis() % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
         boolean localFirstPerson = mc.options.getCameraType() == CameraType.FIRST_PERSON;
         boolean anyRendered = false;
 
@@ -353,8 +353,10 @@ public final class RelicStaffRenderer {
             float phase = timeSec * 3.2f + k * (float) (Math.PI * 0.5);
             float wx = Mth.cos(phase) * 0.34f;
             float wz = Mth.sin(phase) * 0.34f;
-            float wy = crownY - 0.24f + ((timeSec * 0.65f + k * 0.25f) % 0.68f);
+            float cycle = (timeSec*.72f + k*.25f)%1f;
+            float wy = crownY - .34f + cycle*.68f;
             float ws = 0.028f + 0.012f * Mth.sin(timeSec * 9f + k);
+            ws *= Mth.sin(cycle*(float)Math.PI);
             CardRenderUtil.renderBox(glowVc, pose, wx - ws, wy - ws, wz - ws, wx + ws, wy + ws, wz + ws,
                     er, eg, eb, 215, CardRenderUtil.FULL_BRIGHT, O);
         }

@@ -180,31 +180,9 @@ public final class SpecialTcgItems {
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack slab = player.getItemInHand(hand);
             if (!level.isClientSide && player instanceof ServerPlayer sp && level instanceof ServerLevel sl) {
-                ItemStack target = findCard(sp, s -> CardHelper.getGrade(s) == 0);
-                if (target.isEmpty()) {
-                    sp.displayClientMessage(Component.literal("Hold or carry an ungraded card to seal in the Golden Slab!").withStyle(ChatFormatting.RED), true);
-                    return InteractionResultHolder.fail(slab);
-                }
-                if (!player.isCreative()) slab.shrink(1);
-                CardDefinition def = CardHelper.getDef(target);
-                boolean foil = CardHelper.isFoil(target);
-                FatGoatsConfig cfg = FatGoatsConfig.get(sp.server);
-                int grade = Math.max(cfg.minGradeFloor, 8 + RNG.nextInt(3)); // Guaranteed 8-10!
-                if (foil) grade = Math.min(10, grade + 1);
-                target.shrink(1);
-
-                ItemStack graded = CardHelper.createStack(def, foil, grade);
-                if (cfg.gradingSkyShow) {
-                    float yaw = sp.getYRot();
-                    double rad = Math.toRadians(yaw);
-                    double ax = sp.getX() - Math.sin(rad) * 4.4;
-                    double ay = sp.getY() + 2.35;
-                    double az = sp.getZ() + Math.cos(rad) * 4.4;
-                    GradingShowManager.start(sl, sp, ax, ay, az, def.id(), foil, grade, graded);
-                    ModNetwork.sendToTrackingAndSelf(sp, new S2CGradingShowPacket(sp.getId(), sp.getScoreboardName(), ax, ay, az, yaw, def.id(), foil, grade));
-                } else {
-                    if (!sp.getInventory().add(graded)) sp.drop(graded, false);
-                }
+                var payload = new net.minecraft.nbt.CompoundTag();
+                payload.putBoolean("Golden",true);
+                ModNetwork.sendToPlayer(sp,new S2COpenScreenPacket(S2COpenScreenPacket.GRADING,payload));
             }
             return InteractionResultHolder.sidedSuccess(slab, level.isClientSide);
         }

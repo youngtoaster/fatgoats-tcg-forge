@@ -59,15 +59,9 @@ public final class TradeManager {
             case C2STradePacket.CANCEL -> { cancelFor(sp); return; }
             case C2STradePacket.ADD_FIRST_CARD, C2STradePacket.ADD_SLOT_CARD -> {
                 if (myOffer.size() >= 4) return;
-                int slot = -1;
-                if (action == C2STradePacket.ADD_SLOT_CARD && arg >= 0 && arg < sp.getInventory().getContainerSize()) {
-                    if (CardHelper.isCard(sp.getInventory().getItem(arg))) slot = arg;
-                } else {
-                    for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
-                        if (CardHelper.isCard(sp.getInventory().getItem(i))) { slot = i; break; }
-                    }
-                }
-                if (slot < 0) return;
+                if (action != C2STradePacket.ADD_SLOT_CARD || arg < 0 || arg >= sp.getInventory().getContainerSize()) return;
+                int slot = arg;
+                if (!CardHelper.isCard(sp.getInventory().getItem(slot))) return;
                 ItemStack st = sp.getInventory().getItem(slot);
                 ItemStack one = st.copy();
                 one.setCount(1);
@@ -111,23 +105,29 @@ public final class TradeManager {
             if (b != null) cancelFor(b);
             return;
         }
+        if (a.level() != b.level() || !a.isAlive() || !b.isAlive()
+                || a.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).map(d -> d.getShards()).orElse(-1) < s.shardsA
+                || b.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).map(d -> d.getShards()).orElse(-1) < s.shardsB) {
+            cancelFor(a);
+            return;
+        }
         BY_PLAYER.remove(s.idA);
         BY_PLAYER.remove(s.idB);
 
         // Swap cards safely
         for (ItemStack st : s.offerA) {
-            if (!b.getInventory().add(st)) b.drop(st, false);
             b.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
                 var def = CardHelper.getDef(st);
                 if (def != null) { d.unlock(def.id()); if (CardHelper.isFoil(st)) d.setFoil(def.id()); }
             });
+            if (!b.getInventory().add(st)) b.drop(st, false);
         }
         for (ItemStack st : s.offerB) {
-            if (!a.getInventory().add(st)) a.drop(st, false);
             a.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
                 var def = CardHelper.getDef(st);
                 if (def != null) { d.unlock(def.id()); if (CardHelper.isFoil(st)) d.setFoil(def.id()); }
             });
+            if (!a.getInventory().add(st)) a.drop(st, false);
         }
 
         // Swap shards safely

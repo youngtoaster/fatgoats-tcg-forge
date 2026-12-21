@@ -5,7 +5,6 @@ import com.fatgoats.tcg.data.FatGoatsConfig;
 import com.fatgoats.tcg.network.C2SAdminActionPacket;
 import com.fatgoats.tcg.network.ModNetwork;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -17,7 +16,7 @@ import java.util.List;
  *   ITEMS    : Instant give presets for all 10 new items, packs, slabs, displays & PSA cards
  *   SHOWS    : Launch live sky booster explosions, fairy grading tests & server celebrations
  */
-public class AdminBookScreen extends Screen {
+public class AdminBookScreen extends VaultScreen {
     private static final String[] TABS = {"SETTINGS", "PLAYERS", "ITEMS", "SHOWS"};
     private static final String[][] ITEM_BUTTONS = {
             {"5x Booster Packs", "packs"},
@@ -43,6 +42,24 @@ public class AdminBookScreen extends Screen {
             {"Meteor Drop!", "meteor_drop"},
     };
 
+    private String pending = "";
+    private long confirmUntil;
+
+    private boolean armed(String action) {
+        return action.equals(pending) && net.minecraft.Util.getMillis()<confirmUntil;
+    }
+
+    private void confirm(int action, String target) {
+        String key = action+"-"+target;
+        if (armed(key)) {
+            pending="";
+            send(action,target,"");
+        } else {
+            pending=key;
+            confirmUntil=net.minecraft.Util.getMillis()+4000;
+        }
+    }
+
     private int activeTab = 0;
     private int selectedPlayerIdx = 0;
     private int px, py, pw, ph;
@@ -52,7 +69,7 @@ public class AdminBookScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void layout() {
         pw = Math.min(460, width - 16);
         ph = Math.min(260, height - 14);
         px = (width - pw) / 2;
@@ -67,7 +84,7 @@ public class AdminBookScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void paint(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         VaultTheme.drawBackdrop(g, width, height);
         VaultTheme.drawPanel(g, px, py, pw, ph, 0xE05252);
 
@@ -113,7 +130,7 @@ public class AdminBookScreen extends Screen {
         VaultTheme.drawStyledButton(g, font, px + 22 + cw, y, cw, h, "Min PSA Grade: " + c.minGradeFloor, c.minGradeFloor > 1, inRect(mx, my, px + 22 + cw, y, cw, h));
         y += h + gap;
         VaultTheme.drawStyledButton(g, font, px + 14, y, cw, h, "Mob Drop Mult: " + c.dropRateMultiplier + "x", c.dropRateMultiplier != 1, inRect(mx, my, px + 14, y, cw, h));
-        VaultTheme.drawDangerButton(g, font, px + 22 + cw, y, cw, h, "Reset All Settings", true, inRect(mx, my, px + 22 + cw, y, cw, h));
+        VaultTheme.drawDangerButton(g, font, px + 22 + cw, y, cw, h, armed(C2SAdminActionPacket.RESET_CONFIG+"-") ? "Click again to reset" : "Reset All Settings", true, inRect(mx, my, px + 22 + cw, y, cw, h));
     }
 
     private void drawToggle(GuiGraphics g, int x, int y, int w, int h, String label, boolean on, int mx, int my) {
@@ -132,7 +149,7 @@ public class AdminBookScreen extends Screen {
         int h = 22;
         int gap = 6;
         VaultTheme.drawStyledButton(g, font, px + 14, y, cw, h, "Unlock All 48 Cards", true, inRect(mx, my, px + 14, y, cw, h));
-        VaultTheme.drawDangerButton(g, font, px + 22 + cw, y, cw, h, "Wipe Player Collection", true, inRect(mx, my, px + 22 + cw, y, cw, h));
+        VaultTheme.drawDangerButton(g, font, px + 22 + cw, y, cw, h, armed(C2SAdminActionPacket.RESET_PLAYER+"-"+name) ? "Confirm wipe of "+name : "Wipe Player Collection", true, inRect(mx, my, px + 22 + cw, y, cw, h));
         y += h + gap;
         VaultTheme.drawStyledButton(g, font, px + 14, y, cw, h, "Grant +100 Shards", false, inRect(mx, my, px + 14, y, cw, h));
         VaultTheme.drawStyledButton(g, font, px + 22 + cw, y, cw, h, "Grant +1000 Shards", false, inRect(mx, my, px + 22 + cw, y, cw, h));
@@ -174,13 +191,13 @@ public class AdminBookScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean vaultClicked(double mx, double my, int button) {
         if (inRect(mx, my, px + pw - 66, py + ph - 24, 52, 16)) { onClose(); return true; }
 
         int tx = px + 14;
         int tw = Math.min(88, (pw - 44) / 4);
         for (int i = 0; i < TABS.length; i++) {
-            if (inRect(mx, my, tx, py + 24, tw, 17)) { activeTab = i; return true; }
+            if (inRect(mx, my, tx, py + 24, tw, 17)) { pending=""; activeTab = i; return true; }
             tx += tw + 5;
         }
 
@@ -202,7 +219,7 @@ public class AdminBookScreen extends Screen {
             else if (inRect(mx, my, px + 22 + cw, y, cw, h)) send(C2SAdminActionPacket.CYCLE_MIN_GRADE, "", "");
             y += h + gap;
             if (inRect(mx, my, px + 14, y, cw, h)) send(C2SAdminActionPacket.CYCLE_DROP_MULT, "", "");
-            else if (inRect(mx, my, px + 22 + cw, y, cw, h)) send(C2SAdminActionPacket.RESET_CONFIG, "", "");
+            else if (inRect(mx, my, px + 22 + cw, y, cw, h)) confirm(C2SAdminActionPacket.RESET_CONFIG,"");
             return true;
         } else if (activeTab == 1) {
             if (inRect(mx, my, px + pw - 96, py + 58, 76, 16) && !ClientCache.ONLINE_PLAYERS.isEmpty()) {
@@ -211,7 +228,7 @@ public class AdminBookScreen extends Screen {
             }
             int y = py + 86, h = 22, gap = 6;
             if (inRect(mx, my, px + 14, y, cw, h)) send(C2SAdminActionPacket.UNLOCK_ALL, tgt, "");
-            else if (inRect(mx, my, px + 22 + cw, y, cw, h)) send(C2SAdminActionPacket.RESET_PLAYER, tgt, "");
+            else if (inRect(mx, my, px + 22 + cw, y, cw, h)) confirm(C2SAdminActionPacket.RESET_PLAYER,tgt);
             y += h + gap;
             if (inRect(mx, my, px + 14, y, cw, h)) send(C2SAdminActionPacket.GIVE_SHARDS, tgt, "100");
             else if (inRect(mx, my, px + 22 + cw, y, cw, h)) send(C2SAdminActionPacket.GIVE_SHARDS, tgt, "1000");
@@ -244,7 +261,7 @@ public class AdminBookScreen extends Screen {
             else if (inRect(mx, my, px + 22 + cw, y, cw, h)) send(C2SAdminActionPacket.SUMMON_GOAT, tgt, "");
             return true;
         }
-        return super.mouseClicked(mx, my, button);
+        return super.vaultClicked(mx, my, button);
     }
 
     private void send(int action, String target, String arg) {

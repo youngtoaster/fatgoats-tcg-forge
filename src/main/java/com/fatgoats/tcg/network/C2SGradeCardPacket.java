@@ -16,15 +16,16 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.Random;
 import java.util.function.Supplier;
 
-public record C2SGradeCardPacket(int invSlot) {
+public record C2SGradeCardPacket(int invSlot, boolean golden) {
     private static final Random RNG = new Random();
 
     public static void encode(C2SGradeCardPacket pkt, FriendlyByteBuf buf) {
         buf.writeVarInt(pkt.invSlot);
+        buf.writeBoolean(pkt.golden);
     }
 
     public static C2SGradeCardPacket decode(FriendlyByteBuf buf) {
-        return new C2SGradeCardPacket(buf.readVarInt());
+        return new C2SGradeCardPacket(buf.readVarInt(), buf.readBoolean());
     }
 
     public static void handle(C2SGradeCardPacket pkt, Supplier<NetworkEvent.Context> ctx) {
@@ -35,8 +36,8 @@ public record C2SGradeCardPacket(int invSlot) {
             ItemStack target = sp.getInventory().getItem(pkt.invSlot);
             if (!CardHelper.isCard(target) || CardHelper.getGrade(target) > 0) return;
 
-            if (!sp.isCreative() && !C2SBinderActionPacket.consumeItem(sp, ModItems.CARD_SLAB.get(), 1)) {
-                sp.displayClientMessage(Component.literal("You need an Acrylic Grading Slab!").withStyle(ChatFormatting.RED), true);
+            if (!sp.isCreative() && !C2SBinderActionPacket.consumeItem(sp, pkt.golden ? ModItems.GOLDEN_SLAB.get() : ModItems.CARD_SLAB.get(), 1)) {
+                sp.displayClientMessage(Component.literal(pkt.golden ? "You need a Golden Slab!" : "You need an Acrylic Grading Slab!").withStyle(ChatFormatting.RED), true);
                 return;
             }
 
@@ -58,6 +59,7 @@ public record C2SGradeCardPacket(int invSlot) {
             else grade = 10;
             FatGoatsConfig cfg = FatGoatsConfig.get(sp.server);
             int sleeve = CardHelper.getSleeve(target);
+            if (pkt.golden) grade = 8 + RNG.nextInt(3);
             if (foil) grade = Math.min(10, grade + 1);
             if (sleeve > 0) grade = Math.max(5, grade); // Card Sleeve protects from rolling below PSA 5!
             grade = Math.max(cfg.minGradeFloor, grade);
@@ -81,6 +83,12 @@ public record C2SGradeCardPacket(int invSlot) {
                 ));
             } else {
                 final int finalGrade = grade;
+                net.minecraft.nbt.CompoundTag result = new net.minecraft.nbt.CompoundTag();
+                result.putString("Id",def.id());
+                result.putInt("Grade",grade);
+                result.putBoolean("Foil",foil);
+                result.putBoolean("Golden",pkt.golden);
+                ModNetwork.sendToPlayer(sp,new S2COpenScreenPacket(S2COpenScreenPacket.GRADE_RESULT,result));
                 if (!sp.getInventory().add(graded)) sp.drop(graded, false);
                 sp.displayClientMessage(Component.literal("✦ Graded PSA " + finalGrade + " — " + CardHelper.gradeLabel(finalGrade))
                         .withStyle(s -> s.withColor(CardHelper.gradeColor(finalGrade))), true);

@@ -2,8 +2,14 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> **Downloads:** Grab the latest compiled JAR (`fatgoats-1.20.1-8.3.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> **Downloads:** Grab the latest compiled JAR (`fatgoats-1.20.1-9.0.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
+
+## Astral Vault
+
+Install the same build on the server and clients. Version 9 changes the network protocol. Remove the previous JAR before starting Minecraft. The existing card IDs and player save format are unchanged.
+
+The [9.0 update notes](CHANGELOG.md) cover the redesigned screens, item art, new recipes, combat changes and animation work. The [latest release](https://github.com/youngtoaster/fatgoats-tcg-forge/releases/latest) includes the installable mod.
 
 ## Highlights
 - **48 Unique Cards** with custom 3D beveled rendering, double-sided duel display, animated holographic foil sheen, and authentic PSA `1–10` wear/creases/folded corners.
@@ -17,9 +23,19 @@ The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java 
 - **`B`** — Open Collector's Vault Binder
 - **`R`** — Flip held card
 
+- **Ctrl+F** — Focus search in Vault and Forge
+- **Page Up / Page Down** — Browse binder pages or lists
+- **Right-click** — Cycle rarity, element or sort backwards
+- **Mouse wheel** — Browse inventory choices and duel opponents
+
 ## Building from Source
 Requires **JDK 17** and **Gradle 8.9**:
 ```powershell
 gradle build --no-daemon
 ```
 Output JAR is written to `build/libs/fatgoats-1.20.1-<mod_version>.jar`.
+
+
+Run `python3 tools/check.py build/libs/*.jar` after a clean build to check resource references and preserved card artwork. Gradle runs the game rule and player data checks during the build.
+
+The Forge workflow builds on mod changes to main, runs checks, and publishes the reobfuscated JAR to GitHub Releases. Bump `mod_version` for a named release. If that version is already released, subsequent builds get a unique build suffix. Pull requests and forge development branches only build and test.

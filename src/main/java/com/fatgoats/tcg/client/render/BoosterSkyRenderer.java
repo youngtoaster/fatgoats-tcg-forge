@@ -127,7 +127,7 @@ public final class BoosterSkyRenderer {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Font font = mc.font;
         long now = System.currentTimeMillis();
-        float timeSec = (now % 100000L) / 1000f;
+        float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
 
         Iterator<ShowInstance> it = SHOWS.iterator();
         while (it.hasNext()) {
@@ -255,15 +255,17 @@ public final class BoosterSkyRenderer {
             defs[i] = def;
             if (def == null) continue;
 
+            float flight = Mth.clamp((sinceExplode-65f*i)/480f,0f,1f);
+            float spread = 1-(1-flight)*(1-flight)*(1-flight);
             float bob = (float) Math.sin(timeSec * 2.1f + i * 1.4f) * 0.11f;
             float rise = elapsed > FADE_START_MS ? (1f - fadeOut) * 1.15f : 0f;
-            cxArr[i] = SLOT_X[i] * shootEase;
-            cyArr[i] = SLOT_Y[i] * shootEase + bob + rise + (float) Math.sin(shootT * Math.PI) * 0.45f;
+            cxArr[i] = SLOT_X[i] * spread;
+            cyArr[i] = SLOT_Y[i]*spread + bob*spread + rise + (float)Math.sin(flight*Math.PI)*(.42f+i*.12f);
             czArr[i] = (i == 1 ? 0.35f : 0.0f) * shootEase;
 
             boolean revealed = elapsed >= REVEAL_TIMES[i];
             float flipProgress = revealed ? Mth.clamp((elapsed - REVEAL_TIMES[i]) / 480f, 0f, 1f) : 0f;
-            float flipEase = 1f - (1f - flipProgress) * (1f - flipProgress) * (1f - flipProgress);
+            float flipEase = flipProgress*flipProgress*(3-2*flipProgress);
             // Spring overshoot lunge forward toward the player on flip reveal!
             float pop = (flipProgress > 0f && flipProgress < 1f) ? (1f + (float) Math.sin(flipProgress * Math.PI) * 0.30f) : 1f;
             float lungeZ = (flipProgress > 0f && flipProgress < 1f) ? ((float) Math.sin(flipProgress * Math.PI) * 0.95f) : 0f;
@@ -271,7 +273,7 @@ public final class BoosterSkyRenderer {
             // Dramatic 540° spin-in on card back, then snappy 540° -> 0° heroic flip!
             float yawAngle = revealed ? (540f * (1f - flipEase)) : (180f + (1f - shootEase) * 720f);
             float cardTiltY = (i == 0 ? 12f : (i == 2 ? -12f : 0f)) * shootEase;
-            float cardRoll = (float) Math.sin(timeSec * 1.6f + i) * 2.2f * shootEase;
+            float cardRoll = (float) Math.sin(timeSec * 1.6f + i)*2.2f*spread + (i-1)*18f*Mth.sin(flight*(float)Math.PI);
 
             scArr[i] = (i == 2 ? 1.92f : 1.76f) * Mth.lerp(shootEase, 0.35f, 1.0f) * pop * fadeScale;
 

@@ -1,0 +1,43 @@
+package com.fatgoats.tcg;
+
+import com.fatgoats.tcg.capability.PlayerCardData;
+import com.fatgoats.tcg.data.*;
+import java.util.Random;
+import java.util.List;
+
+public final class RulesCheck {
+    public static void main(String[] args) {
+        assert ModCards.ALL.size() == 48 && ModCards.BY_ID.size() == 48;
+        Random rng = new Random(903);
+        for (int i=0; i<10000; i++) {
+            assert ModCards.randomWeighted(rng,CardRarity.ULTRA_RARE).rarity() != CardRarity.RARE;
+            assert ModCards.randomWeighted(rng,CardRarity.SECRET_RARE).rarity() == CardRarity.SECRET_RARE;
+        }
+        for (var card : ModCards.ALL) {
+            assert ModCards.get(card.id()) == card;
+            assert card.hp()>0 && card.atk()>0 && card.element().matchupAgainst(card.element())==1f;
+            assert RulesCheck.class.getResource("/assets/fatgoats/textures/card/"+card.id()+".png") != null;
+        }
+        var data = new PlayerCardData();
+        for (String id : List.of("aaron","camila","toaster","mikey")) {
+            data.unlock(id);
+            data.toggleSquad(id);
+        }
+        data.setFoil("camila");
+        data.addStored("toaster", 3);
+        data.addShards(175);
+        data.addDuelWin();
+        data.addDuelLoss();
+        data.setPinnedQuestId("syd");
+        var restored = new PlayerCardData();
+        restored.loadNBT(data.saveNBT());
+        assert restored.getSquad().equals(List.of("camila","toaster","mikey"));
+        assert restored.isFoil("camila") && restored.getStoredCount("toaster")==3;
+        assert restored.getShards()==175 && restored.getWinStreak()==0;
+        assert restored.getPinnedQuestId().equals("syd") && restored.getDuelsWon()==1;
+        restored.addShards(-999);
+        restored.addStored("toaster",-999);
+        assert restored.getShards()==0 && restored.getTotalStored()==0;
+        System.out.println("Passed card catalogue, booster floors, squad, currency, stats and NBT checks.");
+    }
+}
