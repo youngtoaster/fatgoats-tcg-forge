@@ -64,10 +64,10 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
             if (!valid || !sp.isAlive() || sp.isSpectator()) return;
             switch (pkt.action) {
                 case FUSE_CARDS -> handleFusion(sp, sl, pkt.arg1, pkt.arg2);
-                case GACHA_SPIN -> handleGacha(sp, sl);
-                case VENDING_BUY_PACK -> buyWithShards(sp, 75, new ItemStack(ModItems.BOOSTER_PACK.get(), 1));
-                case VENDING_BUY_GOD -> buyWithShards(sp, 400, new ItemStack(ModItems.GOD_PACK.get(), 1));
-                case VENDING_SELL_CARD -> sellCard(sp,pkt.arg1);
+                case GACHA_SPIN -> handleGacha(sp, sl, pkt.pos);
+                case VENDING_BUY_PACK -> buyWithShards(sp, sl, pkt.pos, 75, new ItemStack(ModItems.BOOSTER_PACK.get(), 1), false);
+                case VENDING_BUY_GOD -> buyWithShards(sp, sl, pkt.pos, 400, new ItemStack(ModItems.GOD_PACK.get(), 1), true);
+                case VENDING_SELL_CARD -> sellCard(sp, sl, pkt.pos, pkt.arg1);
             }
         });
         ctx.get().setPacketHandled(true);
@@ -114,7 +114,7 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
                 .withStyle(s -> s.withColor(out.rarity().rgb)), true);
     }
 
-    private static void handleGacha(ServerPlayer sp, ServerLevel sl) {
+    private static void handleGacha(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos) {
         int cost = 60;
         boolean[] paid = {false};
         sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
@@ -137,15 +137,23 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
         else prize = new ItemStack(ModItems.BOOSTER_PACK.get(), 1);
 
         String prizeName = prize.getHoverName().getString();
+        int pCol = prize.is(ModItems.GOD_PACK.get()) ? 0xFFD966
+                : (prize.is(ModItems.CARD_DUPLICATOR.get()) ? 0xFF9654
+                : (prize.is(ModItems.GOLDEN_SLAB.get()) ? 0xFFE57F
+                : (prize.is(ModItems.CHAOS_PACK.get()) ? 0xF08CE8
+                : (prize.is(ModItems.FOIL_SPRAY.get()) ? 0xB378F0 : 0x62D6F5))));
+        if (sl.getBlockEntity(pos) instanceof com.fatgoats.tcg.block.StationMachineBlockEntity be) {
+            be.triggerAnim(com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_GACHA, pCol, prizeName, "");
+        }
         ModNetwork.sendToPlayer(sp, new S2COpenScreenPacket(S2COpenScreenPacket.PRIZE, prize.serializeNBT()));
         if (!sp.getInventory().add(prize)) sp.drop(prize, false);
         CapabilityEvents.sync(sp);
-        sl.sendParticles(ParticleTypes.FIREWORK, sp.getX(), sp.getY() + 1.4, sp.getZ(), 28, 0.45, 0.45, 0.45, 0.18);
-        sl.playSound(null, sp.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.9f, 1.35f);
+        sl.sendParticles(ParticleTypes.FIREWORK, pos.getX() + 0.5, pos.getY() + 1.8, pos.getZ() + 0.5, 34, 0.45, 0.45, 0.45, 0.22);
+        sl.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.9f, 1.35f);
         sp.displayClientMessage(Component.literal("✦ GACHA PRIZE: " + prizeName + "!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
     }
 
-    private static void buyWithShards(ServerPlayer sp, int cost, ItemStack out) {
+    private static void buyWithShards(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos, int cost, ItemStack out, boolean isGod) {
         boolean[] paid = {false};
         sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
             if (d.getShards() >= cost) { d.addShards(-cost); paid[0] = true; }
@@ -155,13 +163,19 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
             return;
         }
         String name = out.getHoverName().getString();
+        if (sl.getBlockEntity(pos) instanceof com.fatgoats.tcg.block.StationMachineBlockEntity be) {
+            be.triggerAnim(isGod ? com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_BUY_GOD
+                    : com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_BUY_PACK,
+                    isGod ? 0xFFD966 : 0x62D6F5, name, "");
+        }
         if (!sp.getInventory().add(out)) sp.drop(out, false);
         CapabilityEvents.sync(sp);
-        sp.level().playSound(null, sp.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.9f, 1.25f);
+        sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 16, 0.35, 0.35, 0.35, 0.08);
+        sl.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.9f, 1.25f);
         sp.displayClientMessage(Component.literal("✦ Purchased " + name + "!").withStyle(ChatFormatting.GREEN), true);
     }
 
-    private static void sellCard(ServerPlayer sp, int slot) {
+    private static void sellCard(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos, int slot) {
         if (slot < 0 || slot >= sp.getInventory().getContainerSize()) return;
         ItemStack stack = sp.getInventory().getItem(slot);
         if (!CardHelper.isCard(stack)) return;
@@ -170,8 +184,13 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
         sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(data -> {
             stack.shrink(1);
             data.addShards(value);
+            if (sl.getBlockEntity(pos) instanceof com.fatgoats.tcg.block.StationMachineBlockEntity be) {
+                be.triggerAnim(com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_SELL_CARD,
+                        0x62D6F5, "+" + value + " SHARDS", def.id());
+            }
             CapabilityEvents.sync(sp);
-            sp.level().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .9f, 1.35f);
+            sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 20, 0.35, 0.35, 0.35, 0.12);
+            sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, .9f, 1.35f);
             sp.displayClientMessage(Component.literal("Sold " + def.name() + " for " + value + " shards").withStyle(ChatFormatting.AQUA), true);
         });
     }

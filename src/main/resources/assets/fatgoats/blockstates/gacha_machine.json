@@ -1,7 +1,8 @@
 {
   "variants": {
-    "": {
-      "model": "fatgoats:block/gacha_machine"
-    }
+    "facing=north": { "model": "fatgoats:block/gacha_machine" },
+    "facing=east":  { "model": "fatgoats:block/gacha_machine", "y": 90 },
+    "facing=south": { "model": "fatgoats:block/gacha_machine", "y": 180 },
+    "facing=west":  { "model": "fatgoats:block/gacha_machine", "y": 270 }
   }
 }

@@ -1,3 +1,15 @@
+## 10.1.0 · Animated Gacha & Vending Machines
+
+Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17
+
+Replace the previous JAR on every client and server. All original card faces, backs, wear textures, and foils remain unchanged.
+
+- **3D Animated Gacha Machine (`gacha_machine`):** Fully rebuilt as an interactive `~1.92`-block-tall crimson, obsidian & brass arcade capsule cabinet (`StationMachineRenderer`) with a translucent crystal globe, **14 bouncing two-tone 3D capsules**, spinning golden crown jewel finial, chasing **10-bulb marquee sign** (`"GACHA"`), glowing coin slot, recessed hinged chute flap, and a **3D rotating brass turn-crank handle**.
+- **Full Gacha Spin & Capsule Crack Animation:** Triggering a spin broadcasts live to all nearby players — rapid 3-turn crank spin, capsules swirling into a tornado vortex inside the glowing globe, racing rainbow bulbs, oversized prize-colored capsule blasting out the swinging chute flap, cracking open into halves with double shockwave rings, **18 radiating prism burst shards**, spinning prize crystal, and a crisp zero-Z-fight prize plaque!
+- **3D Animated Vending Stand (`vending_stand`):** Fully rebuilt as a `~2.04`-block-tall obsidian & brass smart vending monolith with glowing LED chamber, side vents, sweeping light scan bar, **3 stocked display shelves** (miniature 3D God/Chaos/Booster Packs + **3 live rotating FatGoats trading cards**), spinning spiral coils, glowing shard screen, 3×4 flashing keypad, glowing card intake scanner slot, hinged pickup flap, and `"FATGOATS TCG"` header marquee.
+- **Full Vending Buy & Card Sale Animations:** Buying a Booster or God Pack sends a **3D robotic brass gantry arm** to the shelf, spins the spiral coil, drops the pack down to the swinging pickup flap, and pops it upward with shockwave rings, prism sparkles, and a floating plaque (`"+1 BOOSTER PACK"` / `"+1 GOD PACK"`). Selling a card projects a glowing intake beam, floats the **actual sold 3D card** straight into the scanner slot while shrinking, and erupts into **16 aqua-gold Shard cubes** + crisp `"+XX SHARDS"` label!
+- **Synced Machine State (`StationMachineBlockEntity`):** Both blocks now orient cleanly on all 4 horizontal facings (`north`/`east`/`south`/`west`) with synced animation packets so nearby players watch spins, purchases, and sales in real time.
+
 ## 10.0.0 · Millennium Colosseum
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17

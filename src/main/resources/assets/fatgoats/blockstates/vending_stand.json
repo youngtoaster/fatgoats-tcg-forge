@@ -1,7 +1,8 @@
 {
   "variants": {
-    "": {
-      "model": "fatgoats:block/vending_stand"
-    }
+    "facing=north": { "model": "fatgoats:block/vending_stand" },
+    "facing=east":  { "model": "fatgoats:block/vending_stand", "y": 90 },
+    "facing=south": { "model": "fatgoats:block/vending_stand", "y": 180 },
+    "facing=west":  { "model": "fatgoats:block/vending_stand", "y": 270 }
   }
 }

@@ -3,6 +3,7 @@ package com.fatgoats.tcg.registry;
 import com.fatgoats.tcg.FatGoatsMod;
 import com.fatgoats.tcg.block.ArenaJumbotronBlockEntity;
 import com.fatgoats.tcg.block.CardDisplayBlockEntity;
+import com.fatgoats.tcg.block.StationMachineBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -29,6 +30,13 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("arena_jumbotron", () -> BlockEntityType.Builder.of(
                     ArenaJumbotronBlockEntity::new,
                     ModBlocks.ARENA_JUMBOTRON_CORE.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<StationMachineBlockEntity>> STATION_MACHINE =
+            BLOCK_ENTITIES.register("station_machine", () -> BlockEntityType.Builder.of(
+                    StationMachineBlockEntity::new,
+                    ModBlocks.GACHA_MACHINE.get(),
+                    ModBlocks.VENDING_STAND.get()
             ).build(null));
 
     private ModBlockEntities() {}
