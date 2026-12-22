@@ -258,8 +258,8 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
             if (fighters) {
                 float zoom = 1.10f + .16f*rush;
                 pose.scale(zoom,zoom,zoom);
-                CardCharacterModels.renderCharacter(buffers,pose,def,timeSec,
-                        cast && active ? Math.min(1,at*2) : 1, action && active ? at : 0, hit, defense);
+                CardCharacterModels.render(buffers,pose,def,timeSec,
+                        cast && active ? Math.min(1,at*2) : 1, action && active ? at : 0, hit, defense || (a ? d.guardA() : d.guardB()),true);
             } else {
                 if (defense) pose.mulPose(Axis.ZP.rotationDegrees(90));
                 pose.scale(1.78f,1.78f,1.78f);

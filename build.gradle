@@ -103,3 +103,10 @@ tasks.register('rulesCheck', JavaExec) {
     enableAssertions = true
 }
 tasks.named('check') { dependsOn 'rulesCheck' }
+
+tasks.register('summonGallery', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.fatgoats.tcg.SummonGallery'
+    systemProperty 'java.awt.headless', 'true'
+}

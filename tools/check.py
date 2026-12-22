@@ -52,6 +52,8 @@ if len(sys.argv)>1:
     with ZipFile(sys.argv[1]) as jar:
         assert jar.testzip() is None
         assert 'com/fatgoats/tcg/client/screen/BroadcastScreen.class' in jar.namelist()
+        assert "com/fatgoats/tcg/client/render/summon/Summons.class" in jar.namelist()
+        assert "com/fatgoats/tcg/client/render/SolidVisionMesh.class" not in jar.namelist()
         assert 'com/fatgoats/tcg/TableAndSleeveTests.class' not in jar.namelist()
         assert b'm_90584_(DDD)V' in jar.read('META-INF/accesstransformer.cfg')
         assert not any('astral_goat' in path or 'AstralGoat' in path for path in jar.namelist())

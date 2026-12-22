@@ -1,3 +1,11 @@
+## 16.0.0 · All 48 duel summons rebuilt
+
+- Summon a card to see the new articulated miniature on the table and on both live screen banks. The new models have moving joints, expressions, individually styled costumes and equipment, with twelve attack motions across the roster.
+- Mikey sits beside his bear, Camila flies on multicolored wings, Cyrus rides a breaking wave and Yungdoor opens a moving portal. The Brotherhood brings six members onto the field.
+- Attacks now animate through knockouts. Guards bring up the fighter's arms and a hit drives the model back. The live screens use simplified curves for smaller details.
+- Added automated checks for every summon and a [gallery of the actual 3D models](https://github.com/youngtoaster/fatgoats-tcg-forge/blob/v16.0.0/docs/summons.png). The gallery is a standalone render. In-game lighting and camera angles vary.
+- Card faces and backs, ownership requirements, stats and save data are unchanged. Replace the previous JAR on the server and clients.
+
 ## 15.0.0 · Eclipse Coliseum
 
 - Place the Duel Stadium Kit in Creative to unfold the arena around a single center table. Allow about 32 blocks across and 16 high for the best view. The stands and lighting are projections, so surrounding terrain stays intact. Break the table to dismiss them.

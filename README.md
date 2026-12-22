@@ -2,8 +2,16 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> **Downloads:** Grab the latest compiled JAR (`fatgoats-1.20.1-15.0.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> **Downloads:** Grab the latest compiled JAR (`fatgoats-1.20.1-16.0.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
+
+## Summons in 16.0.0
+
+All 48 cards have new 3D summons. Start a duel, choose **Summon** and pick a card you own. Watch the same fighters on the arena displays or press **V** as a spectator to follow them up close.
+
+[![All 48 FatGoats summons in card order](docs/summons.png)](docs/summons.png)
+
+This gallery renders the tabletop geometry outside Minecraft. Regenerate it with `gradle summonGallery`. Run `gradle rulesCheck` to check each fighter's motion and geometry in both table and broadcast views.
 
 ## Eclipse Coliseum
 

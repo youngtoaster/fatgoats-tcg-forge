@@ -446,8 +446,8 @@ public final class DuelTableWorldRenderer {
                     if (progress > 0.32f) recoilA = (1f - progress) * 1.8f;
                 }
             } else if (d.animKind == 4) { // KO impact shatter!
-                if (d.animFromA) recoilB = 1.6f * (1f - at);
-                else recoilA = 1.6f * (1f - at);
+                if (d.animFromA) { atkProgA = progress; recoilB = 1.6f * (1f - at); }
+                else { atkProgB = progress; recoilA = 1.6f * (1f - at); }
             }
         }
 
@@ -544,7 +544,7 @@ public final class DuelTableWorldRenderer {
             pose.pushPose();
             pose.translate(aX, aY, aZ);
             pose.mulPose(Axis.YP.rotationDegrees(yawToB));
-            CardCharacterModels.renderCharacter(buffers, pose, defA, timeSec, sumA, atkProgA, recoilA, d.defModeA);
+            CardCharacterModels.renderCharacter(buffers, pose, defA, timeSec, sumA, atkProgA, recoilA, d.defModeA || d.guardA);
             pose.popPose();
         }
         if (defB != null) {
@@ -552,7 +552,7 @@ public final class DuelTableWorldRenderer {
             pose.pushPose();
             pose.translate(bX, bY, bZ);
             pose.mulPose(Axis.YP.rotationDegrees(yawToA));
-            CardCharacterModels.renderCharacter(buffers, pose, defB, timeSec, sumB, atkProgB, recoilB, d.defModeB);
+            CardCharacterModels.renderCharacter(buffers, pose, defB, timeSec, sumB, atkProgB, recoilB, d.defModeB || d.guardB);
             pose.popPose();
         }
 
