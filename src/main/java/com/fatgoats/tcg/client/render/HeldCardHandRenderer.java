@@ -71,7 +71,7 @@ public final class HeldCardHandRenderer {
 
         boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
         if (mainHand && (StationInteractAnimHandler.isLocalHandBusy() || ArcadeInteractAnimHandler.isLocalHandBusy())) return;
-        if (CompanionRenderer.hidingHand(player,stack)) return;
+        if (CompanionRenderer.hidingHand(stack)) return;
         if (SleeveAnimator.inFlight(player, mainHand ? player.getInventory().selected : 40, def.id())) return;
         HumanoidArm arm = mainHand ? player.getMainArm() : player.getMainArm().getOpposite();
         boolean isRight = (arm == HumanoidArm.RIGHT);

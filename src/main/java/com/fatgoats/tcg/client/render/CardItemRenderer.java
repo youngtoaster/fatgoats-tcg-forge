@@ -21,6 +21,9 @@ public class CardItemRenderer extends BlockEntityWithoutLevelRenderer {
         CardDefinition def = CardHelper.getDef(stack);
         if (def == null) return;
 
+        if ((ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                && CompanionRenderer.hidingHand(stack)) return;
+
         boolean flipped = CardHelper.isFlipped(stack);
         boolean foil = CardHelper.isFoil(stack);
         int grade = CardHelper.getGrade(stack);

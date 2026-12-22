@@ -43,9 +43,21 @@ public class CompanionTest {
         main.run();
         h.assertTrue(a.getCount()==3 && CardHelper.flight(a)==null,"full inventory split a stack");
         inv.setItem(1,ItemStack.EMPTY);
+        p.setYRot(67);p.setXRot(-12);
         main.run();
         var snapshot=CompanionManager.snapshot(p);
         var link=CardHelper.flight(a);
+        h.assertTrue(snapshot.launch().equals(new FlightSequence.Launch(67,-12,true)),"incorrect launch");
+        p.setYRot(-104);p.setXRot(55);
+        h.runAfterDelay(17,()->{
+            var mid=CompanionManager.snapshot(p);
+            var buf=new FriendlyByteBuf(Unpooled.buffer());
+            S2CCompanionPacket.encode(mid,buf);
+            var tracked=S2CCompanionPacket.decode(buf);
+            buf.release();
+            h.assertTrue(tracked.equals(mid) && tracked.age()>0 && tracked.age()<FlightSequence.FLY
+                    && tracked.launch().equals(snapshot.launch()),"late viewer missed cast direction");
+        });
         h.assertTrue(snapshot.card().equals("camila") && snapshot.link().equals(link),"missing projection");
         h.assertTrue(a.getCount()==1 && inv.getItem(1).getCount()==2 && CardHelper.flight(inv.getItem(1))==null
                 && CardHelper.getSleeve(inv.getItem(1))==3 && CardHelper.isFoil(inv.getItem(1)),"copy isolation");
@@ -55,11 +67,15 @@ public class CompanionTest {
             S2CCompanionPacket.encode(packet,buf);
             h.assertTrue(S2CCompanionPacket.decode(buf).equals(packet) && packet.age()==FlightSequence.FLY,"late track");
             buf.release();
+            p.setYRot(-104);p.setXRot(55);
             off.run();
+            h.assertTrue(CompanionManager.snapshot(p).launch().equals(new FlightSequence.Launch(-104,15,true)),
+                    "recall must capture its own direction");
             h.assertTrue(CompanionManager.snapshot(p).returning() && CardHelper.flight(b)==null,"overlapping swap");
         });
         h.runAfterDelay(108,()->{
             var current=CompanionManager.snapshot(p);
+            h.assertTrue(!current.launch().rightHand(),"offhand cast on wrong side");
             h.assertTrue(current.card().equals("donovan") && current.link().equals(CardHelper.flight(b))
                     && CardHelper.flight(a)==null && CardHelper.getSleeve(a)==3 && CardHelper.isFoil(a),"swap "+current+" source="+a.getTag()+" target="+b.getTag());
         });
