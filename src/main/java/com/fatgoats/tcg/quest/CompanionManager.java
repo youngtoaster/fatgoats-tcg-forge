@@ -10,7 +10,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -38,10 +40,17 @@ public final class CompanionManager {
         ItemStack source,next;
         long since;
         boolean returning;
-        Flight(ItemStack stack,long now) {
+        Launch launch;
+        Flight(ServerPlayer sp,ItemStack stack) {
             source=stack;
             id=CardHelper.getDef(stack).id();
-            since=now;
+            aim(sp);
+        }
+        void aim(ServerPlayer sp) {
+            since=sp.level().getGameTime();
+            boolean mainRight=sp.getMainArm()==HumanoidArm.RIGHT;
+            boolean right=sp.getOffhandItem()==source ? !mainRight : mainRight;
+            launch=new Launch(Mth.wrapDegrees(sp.getYRot()),Mth.clamp(sp.getXRot(),-25f,15f),right);
         }
         int age(ServerPlayer sp) {
             return (int)Math.max(0,Math.min(FLY,sp.level().getGameTime()-since));
@@ -52,7 +61,7 @@ public final class CompanionManager {
         }
         S2CCompanionPacket packet(ServerPlayer sp) {
             return new S2CCompanionPacket(sp.getUUID(),key,id,CardHelper.isFoil(source),
-                    CardHelper.getGrade(source),CardHelper.getSleeve(source),returning,age(sp));
+                    CardHelper.getGrade(source),CardHelper.getSleeve(source),returning,age(sp),launch);
         }
     }
 
@@ -90,7 +99,7 @@ public final class CompanionManager {
         if(current==null) {summon(sp,stack);return;}
         current.returning=true;
         current.next=recall?null:stack;
-        current.since=now;
+        current.aim(sp);
         broadcast(sp,current);
         sound(sp,SoundEvents.ENDERMAN_TELEPORT,.46f,.68f);
     }
@@ -111,7 +120,7 @@ public final class CompanionManager {
             if(free<0){tell(sp,"Free one inventory slot and summon again.");return;}
             inv.setItem(free,stack.split(stack.getCount()-1));
         }
-        Flight f=new Flight(stack,sp.level().getGameTime());
+        Flight f=new Flight(sp,stack);
         stack.getOrCreateTag().putUUID(CardHelper.FLIGHT,f.key);
         active.put(sp.getUUID(),f);
         inv.setChanged();
