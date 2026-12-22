@@ -8,6 +8,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.RegistryObject;
 
 public final class CardHelper {
+    public static final String FLIGHT = "FatGoatsFlight";
+    public static java.util.UUID flight(ItemStack stack) {
+        var tag=stack.getTag();
+        return tag!=null && tag.hasUUID(FLIGHT) ? tag.getUUID(FLIGHT) : null;
+    }
+
     public static final String TAG_FLIPPED = "Flipped";
     public static final String TAG_FOIL = "Foil";
     public static final String TAG_GRADE = "Grade"; // 0 = ungraded, 1..10 = graded slab

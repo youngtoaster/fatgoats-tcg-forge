@@ -71,6 +71,7 @@ public final class HeldCardHandRenderer {
 
         boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
         if (mainHand && (StationInteractAnimHandler.isLocalHandBusy() || ArcadeInteractAnimHandler.isLocalHandBusy())) return;
+        if (CompanionRenderer.hidingHand(player,stack)) return;
         if (SleeveAnimator.inFlight(player, mainHand ? player.getInventory().selected : 40, def.id())) return;
         HumanoidArm arm = mainHand ? player.getMainArm() : player.getMainArm().getOpposite();
         boolean isRight = (arm == HumanoidArm.RIGHT);
@@ -110,8 +111,8 @@ public final class HeldCardHandRenderer {
         pose.mulPose(Axis.YP.rotationDegrees(side*angle));
         pose.scale(scale, scale, scale);
 
-        CardRenderUtil.renderCard3D(pose, buffers, def, false, foil, grade,
-                cardLight, OverlayTexture.NO_OVERLAY, timeSec);
+        CardRenderUtil.renderFace(pose,buffers,def,false,foil,grade,grade>0?0:-1,
+                cardLight,OverlayTexture.NO_OVERLAY,timeSec,CompanionRenderer.vacant(stack));
         int sleeve = CardHelper.getSleeve(stack);
         if (sleeve > 0 && grade == 0) CardRenderUtil.renderSleeveOverlay(pose, buffers, sleeve, cardLight);
         pose.popPose();

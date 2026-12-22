@@ -101,7 +101,9 @@ public final class ClientHooks {
                     payload.getString("Id"),
                     payload.getBoolean("Foil"),
                     payload.getInt("Grade"),
-                    payload.getBoolean("FromBinder")
+                    payload.getBoolean("FromBinder"),
+                    payload.hasUUID("Receipt") ? payload.getUUID("Receipt") : null,
+                    payload.getBoolean("Offhand")
             ));
             case S2COpenScreenPacket.BOOSTER -> mc.setScreen(new BoosterPackScreen(payload));
             case S2COpenScreenPacket.GRADING -> mc.setScreen(new GradingScreen(null, 0, false, payload.getBoolean("Golden")));

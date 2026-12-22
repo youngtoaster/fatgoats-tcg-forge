@@ -35,7 +35,8 @@ public class CardItemRenderer extends BlockEntityWithoutLevelRenderer {
         float scale = (ctx == ItemDisplayContext.GUI) ? (grade > 0 ? 0.80f : 0.94f) : 0.92f;
         pose.scale(scale, scale, scale);
 
-        CardRenderUtil.renderCard3D(pose, buffers, def, flipped, foil, grade, light, packedOverlay, timeSec);
+        CardRenderUtil.renderFace(pose,buffers,def,flipped,foil,grade,grade>0?0:-1,
+                light,packedOverlay,timeSec,CompanionRenderer.vacant(stack));
         if (sleeve > 0 && grade == 0) CardRenderUtil.renderSleeveOverlay(pose, buffers, sleeve, light);
         pose.popPose();
     }

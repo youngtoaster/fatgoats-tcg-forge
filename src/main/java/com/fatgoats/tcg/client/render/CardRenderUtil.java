@@ -114,6 +114,12 @@ public final class CardRenderUtil {
             CardDefinition def, boolean flipped, boolean foil, int grade, float slabOffsetY,
             int packedLight, int overlay, float timeSec
     ) {
+        renderFace(pose,buffers,def,flipped,foil,grade,slabOffsetY,packedLight,overlay,timeSec,false);
+    }
+
+    public static void renderFace(PoseStack pose,MultiBufferSource buffers,CardDefinition def,boolean flipped,
+                                  boolean foil,int grade,float slabOffsetY,int packedLight,int overlay,
+                                  float timeSec,boolean vacant) {
         if (def == null) return;
 
         float hw = 0.375f;  // half width (0.75 total)
@@ -137,8 +143,11 @@ public final class CardRenderUtil {
         }
 
         // Front art face (+Z)
-        VertexConsumer frontVc = buffers.getBuffer(RenderType.entityCutoutNoCull(def.frontTexture()));
-        quad(frontVc, pose, -hw, -hh, hd, hw, -hh, hd, hw, hh, hd, -hw, hh, hd, 0, 1, 1, 0, 0, 0, 1, tr, tg, tb, 255, packedLight, overlay);
+        if(vacant) landscape(pose,buffers,def,hd,tr,tg,tb,packedLight,overlay);
+        else {
+            var front=buffers.getBuffer(RenderType.entityCutoutNoCull(def.frontTexture()));
+            quad(front,pose,-hw,-hh,hd,hw,-hh,hd,hw,hh,hd,-hw,hh,hd,0,1,1,0,0,0,1,tr,tg,tb,255,packedLight,overlay);
+        }
 
         // Back art face (-Z)
         VertexConsumer backVc = buffers.getBuffer(RenderType.entityCutoutNoCull(CardDefinition.BACK_TEXTURE));
@@ -289,6 +298,41 @@ public final class CardRenderUtil {
         vc.vertex(m, x2, y2, z2).color(r, g, b, a).uv(u2, v1).overlayCoords(overlay).uv2(light).normal(n, nx, ny, nz).endVertex();
         vc.vertex(m, x3, y3, z3).color(r, g, b, a).uv(u2, v2).overlayCoords(overlay).uv2(light).normal(n, nx, ny, nz).endVertex();
         vc.vertex(m, x4, y4, z4).color(r, g, b, a).uv(u1, v2).overlayCoords(overlay).uv2(light).normal(n, nx, ny, nz).endVertex();
+    }
+
+    private static final ResourceLocation[] LANDS={
+        new ResourceLocation("fatgoats","textures/flight/lands_0.png"),
+        new ResourceLocation("fatgoats","textures/flight/lands_1.png"),
+        new ResourceLocation("fatgoats","textures/flight/lands_2.png")
+    };
+
+    /** Retain the printed title, stats and the entire reverse. The illustration is
+     * a separate unoccupied landscape, so the source PNG never needs to change. */
+    private static void landscape(PoseStack pose,MultiBufferSource buffers,CardDefinition def,
+                                  float z,int r,int g,int b,int light,int overlay) {
+        int index=def.index();
+        float header=switch(def.id()){
+            case "donovan","camila","yungdueler_new_kid","berry_host","devin_rat_king","king_ritz" -> .232f;
+            case "cyrus","toaster","fatgoats_brotherhood","yungdoor" -> .16f;
+            default -> .203f;
+        };
+        float footer=.88f, top=.5f-header, base=.5f-footer;
+        var print=buffers.getBuffer(RenderType.entityCutoutNoCull(def.frontTexture()));
+        quad(print,pose,-.375f,top,z,.375f,top,z,.375f,.5f,z,-.375f,.5f,z,
+                0,header,1,0,0,0,1,r,g,b,255,light,overlay);
+        quad(print,pose,-.375f,-.5f,z,.375f,-.5f,z,.375f,base,z,-.375f,base,z,
+                0,1,1,footer,0,0,1,r,g,b,255,light,overlay);
+        float u=index%4*.25f,v=(index/4%4)*.25f;
+        var art=buffers.getBuffer(RenderType.entityCutoutNoCull(LANDS[index/16]));
+        quad(art,pose,-.375f,base,z,.375f,base,z,.375f,top,z,-.375f,top,z,
+                u+.005f,v+.245f,u+.245f,v+.005f,0,0,1,r,g,b,255,light,overlay);
+        var rim=buffers.getBuffer(RenderType.entitySolid(WHITE));
+        for(int i=0;i<2;i++){
+            float x=i==0?-.375f:.361f,y=i==0?base:top-.009f;
+            renderBox(rim,pose,x,base,z,x+.014f,top,z+.00058f,94,55,35,255,light,overlay);
+            renderBox(rim,pose,x+.004f,base,z+.0006f,x+.01f,top,z+.0008f,254,197,95,255,light,overlay);
+            renderBox(rim,pose,-.375f,y,z,.375f,y+.009f,z+.00092f,251,196,102,255,light,overlay);
+        }
     }
 
     private CardRenderUtil() {}

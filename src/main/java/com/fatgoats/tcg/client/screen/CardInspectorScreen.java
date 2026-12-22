@@ -1,6 +1,10 @@
 package com.fatgoats.tcg.client.screen;
 
 import com.fatgoats.tcg.client.ClientCache;
+import com.fatgoats.tcg.client.render.CompanionRenderer;
+import com.fatgoats.tcg.network.C2SCompanionPacket;
+import net.minecraft.world.item.ItemStack;
+import java.util.UUID;
 import com.fatgoats.tcg.client.render.CardRenderUtil;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.CardHelper;
@@ -26,6 +30,14 @@ public class CardInspectorScreen extends VaultScreen {
     private final boolean fromBinder;
     private final net.minecraft.client.gui.screens.Screen parent;
     private long salvageUntil;
+    private final UUID receipt;
+    private final boolean offhand;
+
+    private ItemStack held() {
+        var player=Minecraft.getInstance().player;
+        return receipt==null || player==null ? ItemStack.EMPTY :
+                offhand ? player.getOffhandItem() : player.getMainHandItem();
+    }
 
     private boolean showBack = false;
     private float flipAngle = 0f; // animated 0 -> 180
@@ -36,7 +48,13 @@ public class CardInspectorScreen extends VaultScreen {
     private int px, py, pw, ph;
 
     public CardInspectorScreen(String cardId, boolean foil, int grade, boolean fromBinder) {
+        this(cardId,foil,grade,fromBinder,null,false);
+    }
+
+    public CardInspectorScreen(String cardId,boolean foil,int grade,boolean fromBinder,UUID receipt,boolean offhand) {
         super(Component.literal("Card Inspector"));
+        this.receipt=receipt;
+        this.offhand=offhand;
         var previous = Minecraft.getInstance().screen;
         this.parent = previous instanceof BinderScreen || previous instanceof MultiDisplayScreen ? previous : null;
         this.def = ModCards.get(cardId);
@@ -59,7 +77,7 @@ public class CardInspectorScreen extends VaultScreen {
         if (def == null) return;
 
         boolean unlocked = ClientCache.DATA.isUnlocked(def.id());
-        boolean foil = initialFoil || ClientCache.DATA.isFoil(def.id());
+        boolean foil = initialFoil || (receipt==null && ClientCache.DATA.isFoil(def.id()));
         int stored = ClientCache.DATA.getStoredCount(def.id());
         boolean inSquad = ClientCache.DATA.isInSquad(def.id());
 
@@ -89,14 +107,27 @@ public class CardInspectorScreen extends VaultScreen {
         pose.mulPose(Axis.YP.rotationDegrees(dragYaw + flipAngle));
         MultiBufferSource.BufferSource buf = g.bufferSource();
         float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
-        CardRenderUtil.renderCard3D(pose, buf, def, !unlocked && fromBinder, foil, grade,
-                CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
+        var source=held();
+        boolean valid=CardHelper.getDef(source)==def;
+        boolean empty=valid && CompanionRenderer.vacant(source);
+        CardRenderUtil.renderFace(pose,buf,def,!unlocked && fromBinder,foil,grade,grade>0?0:-1,
+                CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,timeSec,empty);
+        if(valid && grade==0 && CardHelper.getSleeve(source)>0)
+            CardRenderUtil.renderSleeveOverlay(pose,buf,CardHelper.getSleeve(source),CardRenderUtil.FULL_BRIGHT);
         buf.endBatch();
         pose.popPose();
         CardRenderUtil.endBrightGuiCard();
 
         g.drawCenteredString(font, "Drag to tilt  /  Space to flip", cx, py + 201, VaultTheme.TEXT_MUTED);
-        VaultTheme.drawStyledButton(g, font, px + 14, py + 219, 148, 18, showBack ? "Show Front" : "Flip Card", false, inRect(mouseX, mouseY, px + 14, py + 219, 148, 18));
+        int flipY=py+(receipt==null?219:215);
+        VaultTheme.drawStyledButton(g,font,px+14,flipY,148,16,showBack?"Show Front":"Flip Card",false,
+                inRect(mouseX,mouseY,px+14,flipY,148,16));
+        if(receipt!=null) {
+            boolean busy=CompanionRenderer.busy();
+            String label=!valid?"Hold this card":busy?"Rift in motion":empty?"Recall Card":"Summon Card";
+            VaultTheme.drawStyledButton(g,font,px+14,py+236,148,18,label,valid && !busy,
+                    valid && !busy && inRect(mouseX,mouseY,px+14,py+236,148,18));
+        }
 
         // Right: Full 4-Stat RPG Profile, Badges, Lore & Actions
         int rx = px + 178;
@@ -189,7 +220,14 @@ public class CardInspectorScreen extends VaultScreen {
             dragging = true;
             return true;
         }
-        if (inRect(mx, my, px + 14, py + 219, 148, 18)) {
+        if(receipt!=null && inRect(mx,my,px+14,py+236,148,18)) {
+            if(button==0 && !CompanionRenderer.busy() && CardHelper.getDef(held())==def) {
+                ModNetwork.sendToServer(new C2SCompanionPacket(receipt));
+                onClose();
+            }
+            return true;
+        }
+        if (inRect(mx, my, px + 14, py + (receipt==null?219:215), 148, 16)) {
             showBack = !showBack;
             return true;
         }

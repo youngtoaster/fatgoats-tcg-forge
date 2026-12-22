@@ -9,6 +9,7 @@ public final class RulesCheck {
     public static void main(String[] args) {
         assert ModCards.ALL.size() == 48 && ModCards.BY_ID.size() == 48;
         SequenceCheck.run();
+        FlightCheck.main(args);
         SummonCheck.run();
         Random rng = new Random(903);
         for (int i=0; i<10000; i++) {
