@@ -54,6 +54,14 @@ if len(sys.argv)>1:
         assert 'com/fatgoats/tcg/client/screen/BroadcastScreen.class' in jar.namelist()
         assert "com/fatgoats/tcg/client/render/summon/Summons.class" in jar.namelist()
         assert "com/fatgoats/tcg/data/SummonSequence.class" in jar.namelist()
+        for index in range(3):
+            path=f"assets/fatgoats/textures/flight/lands_{index}.png"
+            image=jar.read(path)
+            w,h=struct.unpack(">II",image[16:24])
+            assert w==h and w>=1024, path
+        for component in ("quest/CompanionManager", "client/render/CompanionRenderer", "client/render/summon/Rift"):
+            assert "com/fatgoats/tcg/"+component+".class" in jar.namelist()
+        assert "com/fatgoats/tcg/quest/CompanionTest.class" not in jar.namelist()
         assert "com/fatgoats/tcg/quest/PlaySequenceTest.class" not in jar.namelist()
         assert "com/fatgoats/tcg/client/render/SolidVisionMesh.class" not in jar.namelist()
         assert 'com/fatgoats/tcg/TableAndSleeveTests.class' not in jar.namelist()

@@ -4,7 +4,7 @@ import com.fatgoats.tcg.client.render.CardItemRenderer;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.network.ModNetwork;
-import com.fatgoats.tcg.network.S2COpenScreenPacket;
+import com.fatgoats.tcg.quest.CompanionManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
@@ -60,7 +60,7 @@ public class TradingCardItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             if (player.isCrouching()) {
-                ModNetwork.sendToPlayer(sp, S2COpenScreenPacket.inspector(cardDef.id(), CardHelper.isFoil(stack), CardHelper.getGrade(stack), false));
+                ModNetwork.sendToPlayer(sp, CompanionManager.inspect(sp,hand));
                 level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.85f, 1.15f);
             } else {
                 boolean flipped = !CardHelper.isFlipped(stack);
@@ -69,6 +69,11 @@ public class TradingCardItem extends Item {
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity holder, int slot, boolean selected) {
+        if(holder instanceof ServerPlayer sp) CompanionManager.clean(sp,stack);
     }
 
     @Override
@@ -118,7 +123,7 @@ public class TradingCardItem extends Item {
             tooltip.add(Component.literal("\"" + cardDef.quote() + "\"").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
         tooltip.add(Component.literal("Socket into Elemental Relic Staff to use its powers!").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("[R] / Click: Flip  •  Sneak + Click: Inspect 3D").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("[R] / Click: Flip  •  Shift + Right-click: Inspect / Summon").withStyle(ChatFormatting.AQUA));
     }
 
     @Override
