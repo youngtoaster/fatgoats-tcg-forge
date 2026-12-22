@@ -1,3 +1,10 @@
+## 17.0.0 · Redesigned duel miniatures
+
+- Reworked all 48 duel summons for the table and live displays with sculpted faces, hair, expressive eyes, layered armor and clothing, new stances and more detailed equipment.
+- Added details visible after the turn, including cloak panels, emblems, knapsacks, decorated thrones and an inset portal on Yungdoor.
+- Camila flies with two winged companions, Donovan carries a crowned frog staff and the Brave Knight wears a plumed helmet. The [roster gallery](docs/summons.png) and [rotating preview](docs/summon-turntable.gif) show the new geometry.
+- Expanded motion and clearance checks across both render paths, including the entire entry sequence. Card faces, backs, save data, stats and play timing are unchanged.
+
 ## 16.1.0 · Card reveals and summon animations
 
 - Each card stands upright before gliding onto the field. Once it lands, the fighter rises facing its owner, pauses, then turns toward the opponent.

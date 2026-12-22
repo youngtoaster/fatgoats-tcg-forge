@@ -80,19 +80,56 @@ public final class Summons extends Figures {
                 case berry_camo,toaster_ranger,dueler_kame_hero,berry_host,jacob_swashbuckler -> coat;
                 default -> tint(coat,.61);
             };
-            double spread=c.move==Cast.Move.DASH?17:12;
-            double kneeZ=sitting?19:6+guard*6+s*3;
+            double spread=sitting?12:switch(c.move) {
+                case DASH,SWING,PUNCH -> 17;
+                case FLUTTER,DECREE,DEAL -> 10;
+                default -> 13;
+            };
+            boolean fly=c==Cast.camila;
+            boolean lead=s>0;
+            double step=switch(c.move){
+                case DASH,THRUST,PUNCH -> 11;
+                case CUT,SWING,BOLT -> 8;
+                default -> 4;
+            };
+            double kneeZ=sitting?19:6+guard*6+s*step*.65;
             double kneeY=sitting?26:17-.4*squat;
-            double ankleZ=sitting?22:4*s;
+            double ankleZ=sitting?22:step*s;
             double footY=sitting?12:5;
+            if(fly) {
+                ankleZ=lead?-16:4;
+                footY=lead?16+4*sway:6;
+                kneeY=lead?24:19;
+                kneeZ=lead?3:10;
+            }
             if(c==Cast.toaster_sage_toads){spread=21;footY=22;ankleZ=16;}
-            taper(pants,s*8,hips,0,s*spread,kneeY,kneeZ,7.8);
-            bead(pants,s*spread,kneeY,kneeZ,6);
-            double ankleX=c==Cast.toaster_sage_toads?-s*6:s*spread;
-            taper(pants,s*spread,kneeY,kneeZ,ankleX,footY,ankleZ,6);
-            disc(c==Cast.jacob_swashbuckler?GOLD:trim,ankleX,footY+4,ankleZ,5.8,2.3);
-            box(INK,ankleX,footY,ankleZ+2,6,4.6,9);
-            box(tint(pants,1.4),ankleX,footY-3,ankleZ+2,6.2,1.5,9);
+            double kneeX=s*(spread-2+guard*2);
+            double ankleX=c==Cast.toaster_sage_toads?-s*6:s*(spread+(lead?strike*3:0));
+            taper(pants,s*8,hips,0,kneeX,kneeY,kneeZ,8.25);
+            bead(pants,kneeX,kneeY,kneeZ,6.4);
+            boolean steel=switch(c){
+                case toaster_brave_knight,toaster_ranger,mikey,rupert,stealth,stealth_lee_clan -> true;
+                default -> false;
+            };
+            int leather=switch(c){
+                case jacob_ark_survivor,cyrus,rupert,donovan,jacob_swashbuckler,aaron,bdlap -> 0x6d382b;
+                case toaster_brave_knight -> 0x53647e;
+                case toaster_ranger -> WHITE;
+                default -> 0x30273d;
+            };
+            if(steel)plate(trim,kneeX,kneeY,kneeZ+5,5,5.8,2.3,-s*8);
+            taper(leather,kneeX,kneeY,kneeZ,ankleX,footY,ankleZ,6);
+            push(ankleX,footY,ankleZ);turn(s*16);
+            if(fly)tilt(lead?52:24);
+            boot(leather);
+            box(INK,0,-3.4,2,6.5,1.37,10);
+            disc(c==Cast.jacob_swashbuckler?GOLD:trim,0,6,0,6.65,2.7);
+            if(steel||fly)plate(steel?trim:magic,0,2,6,4.2,4.8,1.8,0);
+            else {
+                box(tint(leather,1.4),0,.4,9.3,5,1.7,2.4);
+                line(trim,-3,3,6,3,3,6,.9);
+            }
+            pop();
         }
         push(0,hips+.65*sway+4.2*hit,0);
         double twist=switch(c.move) {
@@ -103,17 +140,24 @@ public final class Summons extends Figures {
         };
         double lean=switch(c) {
             case devin_over_indulged -> 23+4*sway;
-            case high_on_stealth,lord_toaster_bedroom_vigilante -> -13;
+            case high_on_stealth,lord_toaster_bedroom_vigilante -> -8;
             case stealth,stealth_lee_clan -> 12;
             default -> 0;
         };
         tilt(lean+guard*9+strike*10-wind*6-hit*16);
-        turn(twist);roll(hit*10+1.5*sway);
+        if(!sitting)twist+=(1-strike)*switch(c.move){
+            case CUT,THRUST,BOLT,DASH -> -17;
+            case SWING,PUNCH,FLARE -> 19;
+            case DEAL -> -11;
+            default -> 0;
+        };
+        turn(twist);roll(hit*10+1.5*sway+(c==Cast.camila?10:0));
         push(0,-29,0);
         uniform();
-        push(0,72+.7*sway,0);
+        push(0,74+.7*sway,0);
         turn(-twist*.7+5*sin(beat*.6));tilt(-lean*.52-strike*8+hit*10+2*sway);
         if(c==Cast.devin_colorado_kid||c==Cast.yungdueler_new_kid)size(1.25);
+        else if(c!=Cast.royal_dickhead && c!=Cast.toaster_paper_bag_vigilante)size(1.07);
         head();pop();
         for(int s=-1;s<=1;s+=2) arm(s);
         pop();pop();
@@ -146,32 +190,109 @@ public final class Summons extends Figures {
         if(c==Cast.stealth && right){x+=4;z+=5;}
         if(c==Cast.jacob_ark_survivor && right){x=23;y=48;z=14;}
         if(c==Cast.devin_over_indulged){x=16*s;y=32;z=19;}
+        if(guard==0){
+            double rest=1-max(strike,wind);
+            switch(c) {
+                case camila -> {x+=s*6*rest;y+=s*12*rest;z+=rest*4;}
+                case donovan,toaster,rupert,devin_rat_king,king_ritz,dylan -> {
+                    if(right){x+=rest*6;y+=rest*6;}
+                    else if(c==Cast.toaster||c==Cast.donovan){x-=rest*4;y+=rest*12;}
+                }
+                case yungdueler,yungdueler_new_kid -> {x+=s*5*rest;y+=rest*(right?14:4);}
+                case aaron -> {y+=rest*(right?10:14);x+=rest*s*4;z+=right?rest*7:0;}
+                case mikey,stealth_lee_clan,berry_ninja -> {x+=s*8*rest;y+=rest*(right?7:10);}
+                case black_mr_beast -> {x+=s*7*rest;y+=rest*(right?14:10);}
+                case mikey_bear -> {if(right){x+=rest*6;y+=rest*21;z-=rest*12;}}
+                case devin_pregame_couch,high_on_stealth,lord_toaster_bedroom_vigilante -> {
+                    if(!right){x-=rest*10;y+=rest*10;z-=rest*11;}
+                }
+                case jacob_ritz_cracker -> {if(!right){x-=rest*9;y+=rest*24;}}
+                case cyrus -> {if(!right){x-=rest*8;y+=rest*9;}}
+                case mr_lean_party_king -> {x+=s*7*rest;y+=rest*(right?9:3);}
+                case toaster_tailed_beast -> {x+=s*10*rest;y+=12*rest;}
+                case nick_cameraman_chronicles -> {y-=rest*6;}
+                default -> {}
+            }
+        }
         if(guard>0){x=right?24:-8;y=right?35:51;z=right?15:21;}
         double ex=s*23+(x-s*22)*.28,ey=(y+49)*.5-5,ez=z*.45-3;
-        taper(coat,s*15,50,0,ex,ey,ez,6.6);bead(coat,ex,ey,ez,5);
-        taper(c==Cast.aaron||c==Cast.nkosi?skin:coat,ex,ey,ez,x,y,z,5.6);
-        line(trim,ex*.26+x*.74,ey*.26+y*.74,ez*.26+z*.74,x,y,z,4.8);
-        push(x,y,z);bead(c==Cast.toaster_brave_knight?STEEL:skin,0,0,0,5);
+        boolean bare=switch(c) {
+            case aaron,nkosi,bdlap,devin_pregame_boot,devin_pregame_couch,high_on_stealth,jacob_ark_survivor -> true;
+            default -> false;
+        };
+        boolean armor=switch(c){
+            case mikey,stealth,toaster_brave_knight,toaster_ranger,rupert,jacob_swashbuckler,berry_camo,berry_ninja -> true;
+            default -> false;
+        };
+        int cuff=armor?tint(coat,.69):bare?skin:coat;
+        taper(coat,s*15,50,0,ex,ey,ez,7.5);bead(cuff,ex,ey,ez,5.4);
+        taper(cuff,ex,ey,ez,x,y,z,6);
+        line(trim,ex*.29+x*.71,ey*.29+y*.71,ez*.29+z*.71,x,y,z,5.45);
+        if(armor){
+            plate(trim,(ex+x)*.5,(ey+y)*.5,(ez+z)*.5+4,5,7,2,s*16);
+            jewel(magic,ex,ey,ez+5,2);
+        }
+        push(x,y,z);
+        int glove=armor?c==Cast.toaster_ranger?WHITE:0x3f3041:skin;
+        box(glove,0,0,0,4.85,4.8,4.5);
+        oval(tint(glove,1.14),-s*3,2,3,2.3,3.2,2,-s*30);
+        for(int k=-1;k<=1;k++)box(k==0?glove:tint(glove,.93),s*.8,2.4*k-.5,3.5,3.4,1.36,1.45);
         if(guard>0)roll(-s*15);
         hand(s);pop();
     }
 
     private void staff(int color,int gem) {
-        roll(-11+14*wind);tilt(9+32*strike);
-        line(color,0,-28,0,0,36,0,1.95);
-        ring(GOLD,0,32,0,3);
-        badge(color,0,42,0,8);
-        jewel(gem,0,42+sway,0,5);
-        for(int i=-1;i<=1;i+=2) thorn(color,i*6,37,0,i*11,50,0,2.7);
+        roll(-13+14*wind);tilt(9+32*strike);
+        int shaft=c==Cast.rupert?WOOD:c==Cast.dylan?0x45257f:c==Cast.devin_rat_king?0x613c32:color;
+        line(shaft,0,-29,0,0,36,0,2.25);
+        for(int y=-24;y<32;y+=13)disc(color,0,y,0,2.9,2.2);
+        jewel(gem,0,-29,0,2.6);
+        push(0,40+sway,0);
+        switch(c){
+            case donovan -> {
+                badge(GOLD,0,0,0,10);ball(0x58cc63,0,1,0,8,6,6);
+                ball(0xb2ff8d,0,-1,3,7,3.8,4);
+                for(int s=-1;s<=1;s+=2){bead(GREEN,s*5,5,1,4);bead(WHITE,s*5,6,4,3);bead(INK,s*5,6,6,1.8);}
+                crown(10,4);
+            }
+            case rupert -> {
+                ball(0xca813e,0,1,0,7,10,7);
+                disc(WOOD,0,6,0,8,5);lock(GREEN,4,11,0,5,8,3,-45);
+                for(int s=-1;s<=1;s+=2)plate(0x93c64c,s*7,-3,0,4,10,2,-s*52);
+            }
+            case king_ritz -> {cracker(0,1,0,10);crown(11,5);}
+            case dylan -> {
+                badge(color,0,3,0,12);badge(VIOLET,0,3,0,9);jewel(0x50f6ba,0,3,0,5);
+                for(int i=0;i<3;i++){plate(trim,0,14,0,4,8,2,169);roll(120);}
+            }
+            case devin_rat_king -> {
+                ball(STEEL,0,3,0,9,8,7);
+                for(int s=-1;s<=1;s+=2){bead(STEEL,s*7,8,0,4);bead(GREEN,s*4,4,6,2);}
+                plate(WHITE,0,-2,5,6,6,4,0);bead(INK,0,-2,9,2);
+            }
+            case toaster -> {
+                badge(GOLD,0,0,0,10);plate(LIGHT,0,1,1,7,9,4,0);
+                for(int s=-1;s<=1;s+=2){
+                    thorn(GOLD,s*4,6,0,s*10,14,-3,3);
+                    lock(GOLD,s*8,-3,0,4,8,2,s*47);
+                }
+                jewel(RED,0,1,5,3);
+            }
+            default -> {badge(INK,0,1,0,10);jewel(gem,0,1,0,5);}
+        }
+        pop();
     }
     private void sword(int blade,double length,double breadth) {
-        tilt(18-41*wind+79*strike);roll(-18+strike*46);
-        line(INK,0,-8,0,0,8,0,2.2);
-        line(GOLD,-8,6,0,8,6,0,2.2);bead(RED,0,6,2,2.4);
-        push(0,7,0);scale(breadth,1,1);
-        taper(blade,0,0,0,0,length*.77,0,1.85);
-        thorn(blade,0,length*.75,0,0,length,0,1.25);
-        line(WHITE,0,1,1.85,0,length*.77,1.22,.42);pop();
+        tilt(14-41*wind+79*strike);roll(-24+strike*46);
+        line(INK,0,-10,0,0,9,0,2.4);jewel(GOLD,0,-10,0,2.75);
+        line(GOLD,-9,6,0,9,6,0,2.2);jewel(magic,0,6,2,3);
+        if(c==Cast.jacob_swashbuckler)badge(GOLD,5,1,0,8);
+        else if(c==Cast.mikey||c==Cast.toaster_brave_knight||c==Cast.toaster_ranger)
+            for(int i=-1;i<=1;i+=2)thorn(GOLD,i*6,6,0,i*13,14,0,2.8);
+        push(0,7+length*.49,0);roll(180);
+        plate(tint(blade,.63),0,0,0,2.8*breadth,length*.56,2.4,0);
+        plate(blade,0,0,1,2.45*breadth,length*.54,2,0);
+        plate(WHITE,.63*breadth,0,2.7,.57*breadth,length*.46,1,0);pop();
     }
     private void cards(int color) {
         for(int i=-1;i<=1;i++){
@@ -193,11 +314,21 @@ public final class Summons extends Figures {
         if(side<0){
             switch(c) {
                 case yungdueler,yungdueler_new_kid -> {
-                    roll(20);box(0x595c91,0,4,5,18,5,3);
-                    for(int i=-2;i<=2;i++)box(i==0?VIOLET:SKY,i*7,4,8,2.7,3,.8);
-                    jewel(GOLD,0,5,10,3);
+                    roll(14);box(INK,0,4,5,20,6,3);
+                    badge(GOLD,9,6,7,8);ball(0x6943ae,9,6,8,7,7,3);
+                    for(int i=-2;i<=2;i++){
+                        box(GOLD,i*7-2,4,8,3.2,4,.8);
+                        box(i==0?VIOLET:0x34528d,i*7-2,4,9,2.55,3.3,.7);
+                    }
+                    jewel(0xff66ed,9,6,11,3.4);
                 }
-                case toaster_brave_knight,rupert,berry_camo -> {
+                case toaster_brave_knight -> {
+                    plate(INK,0,1,5,16,20,4,0);plate(STEEL,0,1,7,15,19,4,0);
+                    plate(0x394862,0,2,9,12,15,4,0);
+                    for(int k=-1;k<=1;k+=2)thorn(GOLD,k*3,5,13,k*10,10,12,3);
+                    jewel(magic,0,1,14,5);
+                }
+                case rupert,berry_camo -> {
                     ball(INK,0,1,5,13,17,4);ball(coat,0,1,7,12,16,4);
                     badge(GOLD,0,1,11,9);jewel(magic,0,1,12,5);
                 }
@@ -205,7 +336,15 @@ public final class Summons extends Figures {
                 case mr_lean_party_king -> cup(WHITE);
                 case king_ritz,toaster_paper_bag_vigilante -> cracker(0,1,4,11);
                 case aaron_faithful_wizard,dylan -> {box(0x852646,0,4,6,9,12,3);box(GOLD,0,4,9,8,11,1);box(coat,0,4,10,7,10,1);jewel(trim,0,4,11,4);}
-                case cyrus -> {for(int i=-1;i<=1;i++)line(GOLD,i*5,-2,5,i*5,18,5,1);badge(GOLD,0,10,4,11);}
+                case cyrus -> {
+                    for(int i=-2;i<=2;i++)line(LIGHT,i*4,0,6,i*4,20,6,.7);
+                    for(int i=-1;i<=1;i+=2){
+                        oval(GOLD,10*i,7,5,3,12,3,i*18);
+                        lock(GOLD,13*i,17,5,4,8,3,i*30);jewel(SKY,i*13,23,5,2.8);
+                    }
+                    line(GOLD,-12,19,5,12,19,5,1.8);
+                    ball(WOOD,0,0,5,11,5,5);jewel(SKY,0,0,10,3);
+                }
                 case mikey -> sword(RED,20,1.3);
                 case jacob_ark_survivor -> {tilt(52);line(WOOD,0,-9,0,0,39,0,1.6);thorn(STEEL,0,39,0,0,51,0,4);}
                 case devin_rat_king -> {box(0xffcc44,0,3,5,7,4,4);bead(WOOD,2,4,9,1.6);}
@@ -217,21 +356,29 @@ public final class Summons extends Figures {
         switch(c) {
             case donovan,toaster,rupert,king_ritz,dylan,devin_rat_king -> staff(GOLD,magic);
             case mikey,berry_ninja -> sword(c==Cast.mikey?0xe46070:STEEL,40,1.45);
-            case bdlap,jacob_swashbuckler -> sword(WHITE,46,1);
+            case bdlap,jacob_swashbuckler -> sword(WHITE,46,1.4);
             case toaster_brave_knight -> sword(0xff8627,43,2.8);
             case toaster_ranger -> sword(LIGHT,29,2.2);
             case toaster_six_paths -> staff(INK,LIGHT);
             case yungdueler,yungdueler_new_kid,black_mr_beast -> cards(c==Cast.black_mr_beast?GREEN:coat);
             case aaron -> {
-                double r=9+strike*6;bead(0x351524,0,0,2,r);
-                for(int i=-1;i<=1;i++)ball(RED,i*r*.55,r*.45,r*.61,r*.28,r*.55,r*.36);
+                double r=12+strike*6;bead(0x351524,0,0,2,r);
+                for(int i=-1;i<=1;i++){
+                    ball(RED,i*r*.55,r*.34,r*.61,r*.32,r*.56,r*.38);
+                    ball(0x31162d,i*r*.55,r*.34,r*.7,r*.26,r*.46,r*.35);
+                    bead(0xff6c67,i*r*.55,r*.52,r,1.4);
+                }
+                oval(RED,-r*.63,-r*.2,r*.62,r*.38,r*.48,r*.31,30);
             }
             case stealth,nickolas,berry_camo -> {
                 turn(42*(1-strike));tilt(6-15*strike);box(INK,0,5,6,4,4,15);
                 line(STEEL,0,6,16,0,6,30,2);box(0x5b6881,0,10,7,2.5,2.5,6);bead(magic,0,10,13,2);
                 if(c==Cast.nickolas){oval(WOOD,0,7,20,17,2,3,0);thorn(WHITE,0,6,29,0,6,35,2.6);}
             }
-            case cyrus,camila,aaron_faithful_wizard -> {
+            case camila -> {
+                for(int i=0;i<5;i++){jewel(i%2==0?GOLD:WHITE,8+i*2,1+4*i,0,1.35+.42*sin(beat+i));}
+            }
+            case cyrus,aaron_faithful_wizard -> {
                 tilt(15+38*strike);roll(-24);line(c==Cast.cyrus?GOLD:WOOD,0,0,0,0,31,0,1.5);
                 jewel(magic,0,32,0,4+strike*2);
                 if(c==Cast.cyrus)for(int i=-1;i<=1;i++)thorn(SKY,i*4,27,0,i*6,40,0,2.6);
@@ -280,7 +427,164 @@ public final class Summons extends Figures {
         }
     }
 
+    // Two tiny winged companions from Camila's illustration. Keep their
+    // movement in the local frame of the fighter when she turns.
+    private void familiar(int s) {
+        boolean cat=s<0;
+        int fur=cat?0x332640:0xf6ad4a;
+        push(s*(38+3*sin(beat+s)),24+5*sin(beat+s*2)+strike*8,14+3*cos(beat));
+        turn(-s*21+sin(beat)*8);roll(s*10);
+        for(int j=-1;j<=1;j+=2) {
+            push(5*j,1,-3);turn(j*(22+26*sin(t*9+s)));
+            plate(cat?VIOLET:0xff5587,j*5,5,0,5,10,2,-j*44);
+            plate(cat?SKY:GOLD,j*4,4,1,3,8,1.6,-j*44);pop();
+            oval(fur,5*j,-6,4,2.7,4,2.4,j*21);
+        }
+        ball(fur,0,-2,0,7,7,8);
+        disc(cat?RED:SKY,0,1,0,7.6,2.7);bead(GOLD,0,1,8,1.9);
+        ball(fur,0,7,3,9,8,7.5);
+        for(int j=-1;j<=1;j+=2) {
+            if(cat)thorn(fur,5*j,11,3,9*j,19,3,4.1);
+            else oval(0x934b26,j*8,7,2,4,8,5,j*26);
+            bead(cat?GOLD:INK,j*3.6,8,9.5,2.35);
+            bead(WHITE,j*3.6-.65,9,11.2,.83);
+        }
+        ball(cat?0x9e7e9e:0xffddae,0,4,10,4,2.6,2.1);bead(INK,0,5,12,1.5);pop();
+    }
+
+    // Scene pieces stay with their card rather than rotating with the torso.
+    private void scenery() {
+        switch(c) {
+            case mikey -> {
+                for(int s=-1;s<=1;s+=2){
+                    push(s*28,67+3*sway,-18);turn(-18*s);
+                    for(int j=-1;j<=1;j+=2){
+                        lock(0x48203a,j*9,5,0,5,13,5,j*163);
+                        oval(0xff2446,j*5,1,8,3.5,1.3,1,j*20);
+                    }
+                    plate(0x261827,0,0,0,13,13,8,0);
+                    pop();
+                }
+            }
+            case jacob_ark_survivor -> {
+                for(int s=-1;s<=1;s+=2) {
+                    oval(0x546f4d,-30+s*6,11,9,4.5,8,4,s*18);
+                    box(0xcba561,-30+s*6,4,12,4,2,6);
+                }
+            }
+            case devin_over_indulged -> {
+                push(0,95+2*sway,0);tilt(9);roll(7);ring(GOLD,0,0,0,23);
+                for(int i=0;i<5;i++){jewel(LIGHT,0,0,23,3);turn(72);}pop();
+                for(int i=0;i<3;i++){
+                    push(31+sin(beat+i*2)*4,8+6*i,-3);roll(-i*13);
+                    disc(WHITE,0,0,0,5,12);disc(0x72b3ed,0,0,0,5.2,7);pop();
+                }
+            }
+            case jacob_block_survivor -> {
+                for(int i=0;i<5;i++) {
+                    push(34,42+i*4,-15);turn(20*beat);
+                    box(i==4?0xff8c29:WOOD,0,0,0,2.2,2.2,2.2);pop();
+                }
+                for(int i=0;i<6;i++)box(i%2==0?GOLD:LIGHT,34+3*sin(beat+i*2),65+(i*3+t*11)%18,-15,1.8,1.8,1.8);
+            }
+            case toaster_tailed_beast -> {
+                for(int s=-1;s<=1;s+=2)for(int i=0;i<4;i++) {
+                    double h=9+4*sin(t*5+i+s);
+                    push(s*(14+i*8),h+2,3-i*3);
+                    lock(0xfe7322,0,0,0,6,h+2,4,175+5*sway);
+                    lock(LIGHT,1,-3,2,4,h*.67,3,164);pop();
+                }
+            }
+            case toaster_sage_toads -> {
+                for(int s=-1;s<=1;s+=2) {
+                    push(s*33,37+2*sway,-7);turn(-s*20);size(.78);
+                    ball(s<0?0xce6246:GREEN,0,0,0,14,11,10);
+                    ball(0xffde9a,0,-3,5,11,7,6);
+                    for(int j=-1;j<=1;j+=2) {
+                        bead(WHITE,7*j,7,6,5);ball(INK,7*j,7,10,3,1,1);
+                        oval(s<0?0xce6246:GREEN,12*j,-4,4,4,6,6,10*j);
+                    }
+                    pop();
+                }
+            }
+            case yungdueler,dylan,syd,aaron_faithful_wizard -> {
+                int ink=c==Cast.syd?GOLD:magic;
+                push(0,61,-27);tilt(90);turn(beat*8);
+                ring(ink,0,0,0,41);
+                for(int i=0;i<12;i++){
+                    if(i%3==0)jewel(ink,0,0,41,3);
+                    else line(i%2==0?LIGHT:ink,0,0,36,0,0,40,.9);
+                    turn(30);
+                }
+                pop();
+                if(c==Cast.yungdueler)for(int i=0;i<3;i++){
+                    double a=beat*.72+i*PI*2/3;
+                    push(39*cos(a),63+25*sin(a),-7);roll(a/RAD);turn(17*sway);
+                    box(GOLD,0,0,0,5,7,.9);box(coat,0,0,1,4,6,.5);jewel(VIOLET,0,0,2,2.5);pop();
+                }
+                if(c==Cast.syd)for(int i=0;i<2;i++){
+                    push(5*sin(t*2+i)-34,62+11*i+4*sway,9);roll(-30-i*7);
+                    ball(WOOD,0,0,0,4,6,3);line(GOLD,0,-5,2,0,5,2,.7);pop();
+                }
+            }
+            case nick_cameraman_chronicles -> {
+                for(int s=-1;s<=1;s+=2)for(int i=-1;i<=1;i+=2){
+                    int led=i==1&&s<0?RED:WHITE;
+                    line(led,s*36,62+i*23,-16,s*25,62+i*23,-16,1.6);
+                    line(led,s*36,62+i*23,-16,s*36,62+i*12,-16,1.6);
+                }
+                bead(sway>0?RED:0x8c2638,-28,77,-16,3);
+            }
+            case devin_pregame_boot -> {
+                push(-32,17,-4);roll(9);taper(0x428356,0,-12,0,0,8,0,6);
+                disc(0x428356,0,10,0,3.2,10);disc(WHITE,0,0,0,5.3,8);jewel(GOLD,0,0,5,2);pop();
+            }
+            case devin_pregame_couch,mikey_bear,high_on_stealth,lord_toaster_bedroom_vigilante,
+                 king_ritz,devin_rat_king -> {
+                boolean regal=c==Cast.king_ritz||c==Cast.devin_rat_king;
+                for(int s=-1;s<=1;s+=2) {
+                    box(WOOD,s*33,5,14,6,4,6);
+                    if(regal){
+                        for(int i=0;i<3;i++)plate(i%2==0?GOLD:LIGHT,s*(28+6*i),74-i*9,-14,6,22,4,s*(194+7*i));
+                        badge(GOLD,s*37,23,21,6);
+                        jewel(magic,s*37,23,22,4);
+                    } else {
+                        for(int j=0;j<3;j++)bead(0xde9348,s*37,15+6*j,21,1.3);
+                    }
+                }
+                if(c==Cast.high_on_stealth||c==Cast.devin_pregame_couch||c==Cast.mikey_bear) {
+                    int piping=c==Cast.mikey_bear?0xb3ceec:0xd88b56;
+                    for(int s=-1;s<=1;s+=2) {
+                        line(piping,s*34,15,-24,s*34,51,-24,1.35);
+                        for(int i=0;i<3;i++)bead(GOLD,22*s,20+11*i,-24,1.5);
+                    }
+                    badge(piping,0,30,-24,11);jewel(magic,0,30,-26,6);
+                }
+                if(c==Cast.mikey_bear) {
+                    for(int s=-1;s<=1;s+=2)oval(RED,21+s*5,42,17,5,3,3,-s*13);
+                    bead(GOLD,21,42,19,2.5);
+                }
+            }
+            case jewcob_the_celebrant -> {
+                push(0,67,-24);badge(GOLD,0,0,0,36);
+                for(int j=0;j<6;j++){line(LIGHT,-28,16,0,28,16,0,1.25);roll(60);}pop();
+            }
+            case royal_dickhead -> {
+                cloak(0x934653,40);
+                for(int s=-1;s<=1;s+=2)plate(GOLD,17*s,51,0,8,7,8,s*36);
+            }
+            case dueler_kame_hero,toaster_ninja_hero -> {
+                for(int i=0;i<7;i++){
+                    double a=i*PI*2/7+beat;
+                    jewel(i%2==0?WHITE:SKY,34*cos(a),44+13*sin(a*2),20*sin(a),1.4+.4*cos(a));
+                }
+            }
+            default -> {}
+        }
+    }
+
     private void scene() {
+        scenery();
         switch(c) {
             case mikey_bear,devin_pregame_couch,high_on_stealth,lord_toaster_bedroom_vigilante,devin_rat_king,king_ritz -> {
                 boolean royal=c==Cast.king_ritz||c==Cast.devin_rat_king;
@@ -332,15 +636,17 @@ public final class Summons extends Figures {
             }
             case camila -> {
                 for(int s=-1;s<=1;s+=2) {
-                    push(s*6,59+4*sway,-7);turn(s*(19+24*sin(t*6)+27*guard));
+                    familiar(s);
+                    push(s*6,61+4*sway,-10);turn(s*(19+24*sin(t*6)+27*guard));
                     for(int k=0;k<2;k++) {
-                        push(s*21,k==0?14:-6,0);roll(s*(k==0?-43:57));
-                        ball(INK,0,0,0,15,30,3.5);
+                        push(s*(k==0?26:22),k==0?17:-6,0);roll(s*(k==0?-43:57));
+                        ball(INK,0,0,0,16,32,3.5);
                         for(int j=0;j<4;j++) {
                             int color=switch(j){case 0->0xff5e8d;case 1->GOLD;case 2->0x54e5bc;default->0x49a5ff;};
                             for(int f=-1;f<=1;f+=2)ball(color,0,-j*3,f*(1.5+.66*j),13-2*j,27-5*j,1.7);
                         }
-                        for(int j=-1;j<=1;j++)bead(WHITE,j*6,22-abs(j)*4,3,1.8);
+                        for(int j=-2;j<=2;j++)for(int f=-1;f<=1;f+=2)
+                            bead(j%2==0?WHITE:LIGHT,j*5,26-abs(j)*3,2.7*f,1.45);
                         pop();
                     }
                     pop();
@@ -382,6 +688,7 @@ public final class Summons extends Figures {
                     double h=10+3*sin(beat+i);
                     ball(i%2==0?0x298dce:0x1b6984,i*10,h,0,15,h,20);
                     bead(WHITE,i*10,h+4,17,5);
+                    lock(i%2==0?SKY:WHITE,i*10,10,19,8,7,3,60+8*sway);
                 }
                 for(int j=0;j<10;j++){
                     double a=j*.29;
@@ -406,10 +713,11 @@ public final class Summons extends Figures {
                 }
             }
             case jacob_ark_survivor -> {
-                push(-28,9,12);turn(-18+12*sway);
+                push(-30,9,12);turn(-18+12*sway);
                 taper(0x608455,0,0,0,0,25,-8,9);taper(0x608455,0,5,0,0,3,-25,7);
                 box(0x78af60,0,27,-2,8,6,12);box(0xe1c58e,0,21-strike*3,0,7,2,10);
                 for(int s=-1;s<=1;s+=2){bead(GOLD,7*s,29,2,3);bead(INK,8*s,29,4,1.6);}
+                for(int k=-2;k<=2;k++)thorn(WHITE,k*2.7,22,8,k*2.7,19,8,1.1);
                 for(int i=0;i<3;i++)thorn(RED,0,29,-4*i,0,38,-4*i-2,3);pop();
             }
             case jacob_block_survivor -> {
@@ -418,10 +726,24 @@ public final class Summons extends Figures {
                     box(GREEN,0,9+5*i,0,11,3,10);pop();
                 }
             }
-            case stealth,stealth_lee_clan,toaster_ninja_hero -> {
+            case stealth_lee_clan,toaster_ninja_hero -> {
+                for(int s=-1;s<=1;s+=2){
+                    push(s*10,51,-8);roll(s*(55+8*sway));tilt(30+strike*22);
+                    lock(trim,0,-17,0,5,25,3,0);
+                    lock(coat,0,-16,1,3.5,23,2,0);pop();
+                }
+            }
+            case stealth -> {
                 for(int s=-1;s<=1;s+=2) {
                     taper(coat,13*s,50,-6,33*s,62+sway*4,-20,7);
                     thorn(magic,29*s,60+sway*4,-18,46*s,75+sway*5,-28,5);
+                }
+            }
+            case bdlap -> {
+                for(int j=-1;j<=1;j+=2){
+                    line(WOOD,15*j,26,-9,28*j,57,-15,2.3);
+                    line(INK,28*j,57,-15,32*j,68,-17,2.5);
+                    line(GOLD,23*j,55,-15,32*j,52,-15,1.7);
                 }
             }
             case devin_pregame_boot -> {
@@ -452,6 +774,10 @@ public final class Summons extends Figures {
                 }
             }
             case toaster_ranger -> {
+                push(-36,64+4*sway,4);turn(26+13*sway);roll(14);
+                ball(RED,0,0,0,12,13,11);box(INK,0,0,9,11,4.5,4);
+                plate(STEEL,0,-6,10,6,5,3,0);jewel(GOLD,0,6,11,3);
+                for(int s=-1;s<=1;s+=2)line(GOLD,s*10,6,8,s*4,1,14,1.2);pop();
                 for(int s=-1;s<=1;s+=2) {
                     thorn(GOLD,16*s,53,0,28*s,60,-7,5);
                     box(WHITE,16*s,16,3*s,5,3,5);
@@ -491,9 +817,21 @@ public final class Summons extends Figures {
         push(-28,0,4);turn(-10-6*sway-strike*92+guard*4);
         for(int i=0;i<7;i++)box(i%2==0?0x94502a:0x76341f,4+i*8,45,0,4,42,3);
         for(int y=12;y<=78;y+=33)box(GOLD,28,y,3,28,2,1);
+        for(int s=-1;s<=1;s+=2){
+            line(WOOD,28+25*s,38,2,28+39*s,44,6,5);
+            line(WOOD,28+39*s,44,6,28+44*s,57+sway*4,8,4.5);
+            bead(WOOD,28+44*s,57+sway*4,9,5.4);
+            taper(WOOD,28+44*s,57+sway*4,9,28+41*s,68+sway*4,9,2.8);
+            for(int j=0;j<4;j++)lock(j%2==0?GREEN:0x81b94b,28+s*27,73-j*13,5,5,10,3,37*s);
+            jewel(GOLD,28+21*s,16,5,3);
+        }
         push(28,51,5);size(1.17);head();pop();
         bead(GOLD,48,35,6,4);badge(GOLD,28,25,5,7);pop();
         for(int j=0;j<6;j++)oval(GREEN,11*j-28,92+4*sin(j+beat),4,5,11,4,j*35);
+        push(0,45,-10);
+        badge(GOLD,0,0,0,22);badge(0x87ffbc,0,0,0,17);
+        for(int j=0;j<8;j++){jewel(magic,0,21,-2,2.8);roll(45);}
+        jewel(GOLD,0,0,0,9);pop();
     }
 
 
@@ -506,7 +844,9 @@ public final class Summons extends Figures {
             turn(-x*.48);tilt(guard*9-hit*16+strike*8);size(i==4?.68:.54);
             Summons mate=new Summons(friend,sink,true,t+i*.3,0,hit,guard>0);
             mate.inherit(this);
-            mate.uniform();
+            mate.jacket(friend.coat);
+            mate.lapels(friend.trim);
+            mate.jewel(friend.magic,0,42,13,3.6);
             mate.push(0,72,0);mate.head();mate.pop();
             for(int s=-1;s<=1;s+=2) {
                 double fistX=s*(23-13*guard),fistY=34+guard*17+strike*21,fistZ=9+guard*11+strike*14;
@@ -518,6 +858,14 @@ public final class Summons extends Figures {
             pop();
         }
         badge(GOLD,0,57,-26,52);
+        badge(0xbf6632,0,57,-26,56);
+        for(int i=0;i<6;i++){
+            push(0,57,-26);roll(i*60);jewel(TEAM[i].magic,0,54,1,3.3);pop();
+        }
+        for(int i=-1;i<=1;i++) {
+            box(0x312638,i*37,45,-14,16,4,11);
+            box(GOLD,i*37,46,-14,17,1,12);
+        }
         jewel(LIGHT,0,54,24,5+strike*5);
     }
 

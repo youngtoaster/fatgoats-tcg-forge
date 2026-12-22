@@ -2,24 +2,22 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> Grab the latest compiled JAR (`fatgoats-1.20.1-16.1.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> Grab the latest compiled JAR (`fatgoats-1.20.1-17.0.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
 
-## Playing a card in 16.1.0
+## Duel miniatures in 17.0.0
 
-The card appears upright, glides to your side of the table and settles face-up. Your fighter rises facing you, then turns toward the opposing monster. The sequence takes 3.3 seconds at normal game speed. Both sides can fill empty slots together. Combat resumes when both fighters are ready.
+All 48 fighters have redesigned faces, silhouettes, equipment and poses. Watch Camila bank with her winged companions, see the tiny frog on Donovan's staff and look for the Brave Knight's crest when he turns.
 
-[![Camila landing and turning to face Donovan](docs/summon-sequence.gif)](docs/summon-sequence.gif)
+[![Rotating 3D models of Donovan, Camila and the Brave Knight](docs/summon-turntable.gif)](docs/summon-turntable.gif)
 
-This preview uses the mod's models and animation timing in a standalone renderer.
+Choose **Summon** in a duel and pick a card you own. The card appears upright, glides to your side and settles face-up. Your fighter rises facing you and turns toward the rival. The sequence takes 3.3 seconds at normal game speed. Both sides can fill empty slots together. Combat resumes when both fighters are ready.
 
-## The roster
-
-All 48 cards have new 3D summons. Start a duel, choose **Summon** and pick a card you own. Watch the same fighters on the arena displays or press **V** as a spectator to follow them up close.
+### Full roster
 
 [![All 48 FatGoats summons in card order](docs/summons.png)](docs/summons.png)
 
-This gallery renders the tabletop geometry outside Minecraft. Regenerate it with `gradle summonGallery`. Run `gradle rulesCheck` to check each fighter's motion and geometry in both table and broadcast views.
+Both previews render the mod’s geometry outside Minecraft. Regenerate it with `gradle summonGallery`. Run `gradle rulesCheck` to check each fighter's motion and geometry in both table and broadcast views.
 
 ## Eclipse Coliseum
 

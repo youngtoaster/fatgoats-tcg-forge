@@ -30,6 +30,23 @@ public class Sculpt {
             data[at++]=(float)nx; data[at++]=(float)ny; data[at++]=(float)nz;
         }
         static double signed(double x,double e) {return copySign(pow(abs(x),e),x);}
+        // Sweep elliptical cross-sections upward. Each station is y, half width,
+        // half depth, lateral offset, depth offset. Tilt normals with the profile.
+        static Mesh loft(int sides,double... stations) {
+            int last=stations.length-5;
+            Mesh m=new Mesh(sides*(last/5));
+            for(int i=0;i<sides;i++)for(int j=0;j<last;j+=5)for(int k=0;k<4;k++){
+                int p=j+(k==1||k==2?5:0);
+                double a=(i+(k>=2?1:0))*2*PI/sides,x=cos(a),z=sin(a);
+                int lo=max(0,p-5),hi=min(last,p+5);
+                double dx=x*(stations[hi+1]-stations[lo+1])+stations[hi+3]-stations[lo+3];
+                double dz=z*(stations[hi+2]-stations[lo+2])+stations[hi+4]-stations[lo+4];
+                double nx=x*stations[p+2],nz=z*stations[p+1];
+                m.point(x*stations[p+1]+stations[p+3],stations[p],z*stations[p+2]+stations[p+4],
+                        nx,-(dx*nx+dz*nz)/(stations[hi]-stations[lo]),nz);
+            }
+            return m;
+        }
         static Mesh orb(int n,int rows,double e) {
             Mesh m=new Mesh(n*rows);
             for(int i=0;i<n;i++) for(int j=0;j<rows;j++) for(int k=0;k<4;k++) {
@@ -60,9 +77,39 @@ public class Sculpt {
             return m;
         }
     }
-    private static final Mesh BALL=Mesh.orb(12,8,1), SMALL=Mesh.orb(8,5,1), DOT=Mesh.orb(6,4,1),
+    private static final Mesh BALL=Mesh.orb(12,8,1), SMALL=Mesh.orb(8,5,1), DOT=Mesh.orb(6,4,1), MINI=Mesh.orb(5,3,1),
             CUBE=Mesh.orb(8,4,.22),CYL=Mesh.tube(9,1), POINT=Mesh.tube(7,.01), TAPER=Mesh.tube(10,.62),
             RING=Mesh.torus(20,.077),THIN=Mesh.torus(24,.034), GEM=Mesh.orb(5,2,1);
+
+    // Shared meshes. The smaller profile is also used by the six-member squad.
+    private static Mesh portrait(int n) {
+        return Mesh.loft(n,-16,.1,.1,0,4, -15,8,9,0,3, -11,15,13,0,2,
+                -5,19,16,0,1, 4,19.3,16,0,0, 12,16,14,0,-1, 17,10,9,0,-2, 19,.1,.1,0,-2);
+    }
+    private static final Mesh FACE=portrait(16), MINI_FACE=portrait(10),
+        JACKET=Mesh.loft(12,23,.1,.1,0,0,24,15,10,0,0,32,12,9,0,0,46,17,12,0,0,
+                51,18,11,0,-1,55,10,8,0,-1,57,.1,.1,0,0),
+        LOCK=Mesh.loft(8,-1,.015,.015,.94,.15,-.45,.56,.62,.12,0,.23,1,1,-.18,0,.74,.79,.77,-.08,0,1,.03,.03,0,0),
+        PLATE=Mesh.loft(8,-1,.02,.02,0,0,-.25,.76,.78,0,.36,.45,1,1,0,0,.88,.72,.58,0,-.25,1,.03,.03,0,-.4),
+        BOOT=Mesh.loft(10,-4,.1,.1,0,2,-3.8,6.8,10,0,2,1,6.6,10,0,2,4,6,6,0,0,8,6,5,0,0,8.2,.1,.1,0,0);
+    void face(int color){ surface(small?MINI_FACE:FACE,color); }
+    void jacket(int color){surface(JACKET,color);}
+    void boot(int color){surface(BOOT,color);}
+    void lock(int color,double x,double y,double z,double a,double b,double d,double angle) {
+        push(x,y,z);roll(angle);scale(a,b,d);surface(LOCK,color);pop();
+    }
+    void plate(int color,double x,double y,double z,double a,double b,double d,double angle) {
+        push(x,y,z);roll(angle);scale(a,b,d);surface(PLATE,color);pop();
+    }
+    // A cool fill, two cel shadow bands and a warm key. Keep dark hair legible
+    // against the night sky and the video wall even under full-bright lighting.
+    private static int light(int color,double sun,double up) {
+        double shade=sun<-.38?.53:sun<.05?.71:sun<.62?.88:sun<.88?1:1.09;
+        int fill=(int)(max(0,.48-sun)*12), shine=(int)(max(0,sun-.83)*125);
+        return min(255,(int)((color>>16&255)*shade)+shine+fill/3)<<16
+              |min(255,(int)((color>>8&255)*shade)+shine+fill/3)<<8
+              |min(255,(int)((color&255)*shade)+shine+fill+(int)(max(0,up)*5));
+    }
 
     private final Matrix4f[] stack=new Matrix4f[22];
     private final Matrix3f normal=new Matrix3f();
@@ -93,14 +140,14 @@ public class Sculpt {
             model.transformPosition(pos.set(v[i],v[i+1],v[i+2]));
             normal.transform(dir.set(v[i+3],v[i+4],v[i+5])).normalize();
             double sun=dir.y*.73-dir.x*.39+dir.z*.55;
-            double value=.79+.21*sun+(sun>.84?.07:0);
-            sink.vertex(pos.x,pos.y,pos.z,dir.x,dir.y,dir.z,tint(color,value));
+
+            sink.vertex(pos.x,pos.y,pos.z,dir.x,dir.y,dir.z,light(color,sun,dir.y));
         }
     }
     void ball(int c,double x,double y,double z,double a,double b,double d) {
         double radius=max(a,max(b,d));
         push(x,y,z); scale(a,b,d);
-        surface(radius<3 || small && radius<10 ? DOT : radius<10 || small ? SMALL : BALL,c);
+        surface(small ? (radius<8?MINI:SMALL) : radius<3 ? DOT : radius<10 ? SMALL : BALL,c);
         pop();
     }
     void bead(int c,double x,double y,double z,double r){ball(c,x,y,z,r,r,r);}

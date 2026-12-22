@@ -11,12 +11,13 @@ final class SummonCheck implements Sculpt.Sink {
     private long signature;
     private int count;
     private float top;
+    private String current;
     private final float[][] quad=new float[4][6];
 
     @Override public void vertex(float x,float y,float z,float nx,float ny,float nz,int color) {
         assert Float.isFinite(x+y+z) && Math.abs(x)<6 && Math.abs(y)<6 && Math.abs(z)<6;
         // The summon origin sits 0.05 blocks above the play surface.
-        assert y>=-.04f : "Below table surface at "+y;
+        assert y>=-.04f : current+" below table surface at "+y;
         assert Math.abs(nx*nx+ny*ny+nz*nz-1)<.001f;
         assert (color & 0xff000000)==0;
         float[] v=quad[count%4];
@@ -37,9 +38,10 @@ final class SummonCheck implements Sculpt.Sink {
     }
 
     private long pose(String id,boolean screen,double t,double entry,double attack,double recoil,boolean defense) {
-        signature=0;count=0;top=0;
+        signature=0;count=0;top=0;current=id;
         Summons.draw(id,this,screen,t,entry,attack,recoil,defense);
         assert count>1000 && count%4==0 && count<65000 : id+" vertex count "+count;
+        if(screen)assert count<48000 : id+" video wall budget "+count;
         if(entry==1 && attack==0 && recoil==0 && !defense)
             assert top>.85 && top<2.2 : id+" height "+top;
         return signature;
@@ -57,12 +59,13 @@ final class SummonCheck implements Sculpt.Sink {
                 assert idle!=check.pose(id,screen,3,1,0,0,false) : id+" idle";
                 assert idle!=check.pose(id,screen,2,1,0,0,true) : id+" guard";
                 assert idle!=check.pose(id,screen,2,1,0,.85,false) : id+" recoil";
-                if (!screen) for (int i=0;i<=32;i++) {
+                for (int i=0;i<=32;i++) {
                     double f=i/32.;
-                    check.pose(id,false,8*f,1,0,0,false);
-                    check.pose(id,false,8*f,1,f,0,false);
-                    check.pose(id,false,8*f,1,0,f,false);
-                    check.pose(id,false,8*f,1,0,0,true);
+                    check.pose(id,screen,8*f,1,0,0,false);
+                    check.pose(id,screen,8*f,1,f,0,false);
+                    check.pose(id,screen,8*f,1,0,f,false);
+                    check.pose(id,screen,8*f,1,0,0,true);
+                    check.pose(id,screen,8*f,f,0,0,false);
                 }
                 for(double f:new double[]{0,.25,.65})assert idle!=check.pose(id,screen,2,f,0,0,false) : id+" entry";
                 for(double f:new double[]{.1,.4,.75})assert idle!=check.pose(id,screen,2,1,f,0,false) : id+" attack";
