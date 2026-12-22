@@ -1,3 +1,13 @@
+## 15.0.0 · Eclipse Coliseum
+
+- Place the Duel Stadium Kit in Creative to unfold the arena around a single center table. Allow about 32 blocks across and 16 high for the best view. The stands and lighting are projections, so surrounding terrain stays intact. Break the table to dismiss them.
+- Watch 252 animated fans, moving spotlights and a rotating crystal crown. A new 128 BPM score and crowd mix react to match events and low LP.
+- Two banks of three displays track duelist avatars, card art and 3D fighters. Press V within 20 blocks of an unobstructed live duel to spectate. Use 1–5 for Director, Orbit, Overhead or either side, scroll to zoom, M for sound and Esc to leave.
+- Right-click the table to see your ready cards, previous results, solo rewards and nearby challengers. The new field tracks LP and Ultimate charge on its edges. Hold Shift for recent moves.
+- Relay once per match on your turn. Spend 50% Ultimate charge and end your turn to bring in a different card you own. The server checks ownership for summons and relays.
+- Added knockout tumbles, diagonal Ultimate beams and a victory marquee. The original card faces and backs remain unchanged.
+- Replace the previous JAR on every client and the server. Older physical stadiums stay in place. Use a fresh kit for the projected venue.
+
 ## 14.0.0 · Solid-Vision 3D Character Summons (All 48 Cards)
 
 Minecraft Java 1.20.1 • Forge 47.3.0 • Java 17

@@ -60,9 +60,10 @@ public final class DuelTableWorldRenderer {
         String nameA = "", nameB = "";
         boolean shrunk = false;
         boolean switchedToFirstPerson = false;
-        String cardA = "", cardB = "";
+        String cardA = "", cardB = "", defeated = "";
         int slotHpA = 0, slotHpB = 0;
         int lpA = 4000, lpB = 4000;
+        int ultA, ultB, turn;
         int koA = 0, koB = 0;
         boolean guardA = false, guardB = false;
         boolean defModeA = false, defModeB = false;
@@ -93,10 +94,16 @@ public final class DuelTableWorldRenderer {
             this.nameA = t.getString("NameA");
             this.nameB = t.getString("NameB");
             this.shrunk = t.getBoolean("Shrunk");
+            if (t.getInt("AnimSeq") != animSeq) {
+                defeated = t.getInt("AnimKind")==4 ? (t.getBoolean("AnimFromA") ? cardB : cardA) : "";
+            }
             this.cardA = t.getString("CardA");
             this.cardB = t.getString("CardB");
             this.slotHpA = t.getInt("SlotHpA");
             this.slotHpB = t.getInt("SlotHpB");
+            this.ultA = t.getInt("UltA");
+            this.ultB = t.getInt("UltB");
+            this.turn = t.getInt("Turn");
             this.lpA = t.getInt("LpA");
             this.lpB = t.getInt("LpB");
             this.koA = t.getInt("KoA");
@@ -146,12 +153,14 @@ public final class DuelTableWorldRenderer {
         Minecraft mc = Minecraft.getInstance();
         long now = System.currentTimeMillis();
         if (ended) {
-            DUELS.remove(duelId);
-            if (mc.player == null || !isLocalInAnyDuel(mc.player.getUUID())) {
-                if (mc.player != null) {
-                    mc.player.setNoGravity(false);
-                    mc.player.refreshDimensions();
-                }
+            TableDuelClient done = DUELS.remove(duelId);
+            if (done != null && (done.lpA == 0 || done.lpB == 0)) {
+                ArenaAudio.finale(done.arenaPos, done.log);
+            }
+            if (mc.player != null && done != null && done.involves(mc.player.getUUID())
+                    && !isLocalInAnyDuel(mc.player.getUUID())) {
+                mc.player.setNoGravity(false);
+                mc.player.refreshDimensions();
                 restoreCamera();
             }
             return;
@@ -181,7 +190,7 @@ public final class DuelTableWorldRenderer {
             String duelId, BlockPos arenaPos, boolean isNpc, int npcDiff,
             UUID idA, UUID idB, String nameA, String nameB,
             String cardA, String cardB, int slotHpA, int slotHpB,
-            int lpA, int lpB, int koA, int koB,
+            int lpA, int lpB, int koA, int koB, int ultA, int ultB, int turn,
             boolean guardA, boolean guardB, boolean defModeA, boolean defModeB, int hype, boolean turnA,
             int animKind, boolean animFromA, int animDmg, long animStartMs,
             String log
@@ -198,7 +207,7 @@ public final class DuelTableWorldRenderer {
                         d.duelId, d.arenaPos, d.isNpc, d.npcDiff,
                         d.idA, d.idB, d.nameA, d.nameB,
                         d.cardA, d.cardB, d.slotHpA, d.slotHpB,
-                        d.lpA, d.lpB, d.koA, d.koB,
+                        d.lpA, d.lpB, d.koA, d.koB, d.ultA, d.ultB, d.turn,
                         d.guardA, d.guardB, d.defModeA, d.defModeB, d.hype, d.turnA,
                         d.animKind, d.animFromA, d.animDmg, d.animStartMs,
                         d.log
@@ -218,7 +227,7 @@ public final class DuelTableWorldRenderer {
                         d.duelId, d.arenaPos, d.isNpc, d.npcDiff,
                         d.idA, d.idB, d.nameA, d.nameB,
                         d.cardA, d.cardB, d.slotHpA, d.slotHpB,
-                        d.lpA, d.lpB, d.koA, d.koB,
+                        d.lpA, d.lpB, d.koA, d.koB, d.ultA, d.ultB, d.turn,
                         d.guardA, d.guardB, d.defModeA, d.defModeB, d.hype, d.turnA,
                         d.animKind, d.animFromA, d.animDmg, d.animStartMs,
                         d.log
@@ -401,43 +410,11 @@ public final class DuelTableWorldRenderer {
         // ============================================================
         // PASS 1: ALL SOLID 3D GEOMETRY FIRST (Grand 5.2 x 6.0 Arena Table!)
         // ============================================================
-        boolean hasStadiumJumbotron = LINKED_JUMBOTRON_TABLES.contains(d.arenaPos);
-        VertexConsumer solidVc = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.OBSIDIAN_GOLD));
-        // Massive stadium tabletop (5.20w x 6.00d) flush at y=0 (= world arenaPos.y + 0.80, cleanly covering the 0.72 block!)
-        CardRenderUtil.renderBox(solidVc, pose, -2.60f, -0.22f, -3.00f, 2.60f, -0.004f, 3.00f,
-                255, 255, 255, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-
-        VertexConsumer whiteSolid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
-        // Side mat felt zones: Side A (z < 0, cyan-indigo), Side B (z > 0, crimson-gold)
-        CardRenderUtil.renderBox(whiteSolid, pose, -2.42f, -0.004f, -2.82f, 2.42f, 0.005f, -0.04f,
-                16, 26, 48, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        CardRenderUtil.renderBox(whiteSolid, pose, -2.42f, -0.004f, 0.04f, 2.42f, 0.005f, 2.82f,
-                46, 18, 28, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        // Center gold divider bar
-        CardRenderUtil.renderBox(whiteSolid, pose, -2.48f, -0.004f, -0.045f, 2.48f, 0.018f, 0.045f,
-                245, 206, 112, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-
-        // Raised perimeter brass border rails
-        VertexConsumer brassVc = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.BRASS));
-        CardRenderUtil.renderBox(brassVc, pose, -2.64f, -0.14f, -3.04f, 2.64f, 0.09f, -2.86f, 255, 255, 255, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        CardRenderUtil.renderBox(brassVc, pose, -2.64f, -0.14f, 2.86f, 2.64f, 0.09f, 3.04f, 255, 255, 255, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        CardRenderUtil.renderBox(brassVc, pose, -2.64f, -0.14f, -3.00f, -2.46f, 0.09f, 3.00f, 255, 255, 255, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        CardRenderUtil.renderBox(brassVc, pose, 2.46f, -0.14f, -3.00f, 2.64f, 0.09f, 3.00f, 255, 255, 255, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-
-        // 4 taller corner energy pylons
-        float[] pxCorners = {-2.52f, 2.52f, -2.52f, 2.52f};
-        float[] pzCorners = {-2.92f, -2.92f, 2.92f, 2.92f};
-        for (int i = 0; i < 4; i++) {
-            float px = pxCorners[i], pz = pzCorners[i];
-            CardRenderUtil.renderBox(brassVc, pose, px - 0.12f, 0.0f, pz - 0.12f, px + 0.12f, 0.92f, pz + 0.12f,
-                    255, 255, 255, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            boolean sideACorner = pz < 0;
-            CardRenderUtil.renderBox(whiteSolid, pose, px - 0.10f, 0.92f, pz - 0.10f, px + 0.10f, 1.08f, pz + 0.10f,
-                    sideACorner ? 98 : 255, sideACorner ? 214 : 112, sideACorner ? 245 : 112, 255,
-                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        }
-
-        // ── Yu-Gi-Oh! SOLID-VISION FIELD: Cards LAY FLAT on Monster Slots & smooth 3D characters SUMMON above them! ──
+        boolean hasStadiumJumbotron = LINKED_JUMBOTRON_TABLES.contains(d.arenaPos)
+                || mc.level.getBlockState(d.arenaPos).getBlock() instanceof com.fatgoats.tcg.block.EclipseArenaBlock;
+        EclipseStage.table(pose,buffers,timeSec,d.turnA,d.lpA,d.lpB,d.ultA,d.ultB);
+        float[] pxCorners = {-2.46f, 2.46f, -2.46f, 2.46f};
+        float[] pzCorners = {-2.81f, -2.81f, 2.81f, 2.81f};
         float slotAX = -1.36f, slotAZ = -0.88f;
         float slotBX = 1.36f, slotBZ = 0.88f;
         float aX = slotAX, aY = 0.05f, aZ = slotAZ;
@@ -500,7 +477,7 @@ public final class DuelTableWorldRenderer {
         }
 
         // Re-acquire fresh solid buffer after card texture switches!
-        whiteSolid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
+        VertexConsumer whiteSolid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
 
         // Mini glowing 3D Deck Stack & Graveyard (KO) pedestals flanking each side!
         CardRenderUtil.renderBox(whiteSolid, pose, 1.98f, 0.0f, -1.30f, 2.34f, 0.28f, -0.82f, 26, 48, 88, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
@@ -547,7 +524,21 @@ public final class DuelTableWorldRenderer {
             pose.popPose();
         }
 
-        // ── SMOOTH-SHADED 3D SOLID-VISION CHARACTER SUMMONS (ALL 48 UNIQUE CARDS!) ──
+        // Preserve the last defeated mesh locally while the authoritative slot is already empty.
+        if (animActive && d.animKind==4 && at<.78f && !d.defeated.isEmpty()) {
+            float sign=d.animFromA?1:-1;
+            float fall=at/.78f;
+            float scale=1-fall*fall;
+            pose.pushPose();
+            pose.translate(sign*(1.36f+.45f*fall),.05f+.48f*Mth.sin(Mth.PI*fall),sign*.88f);
+            pose.mulPose(Axis.YP.rotationDegrees(260*fall-sign*90));
+            pose.mulPose(Axis.XP.rotationDegrees(-84*fall));
+            pose.scale(scale,scale,scale);
+            CardCharacterModels.renderCharacter(buffers,pose,ModCards.get(d.defeated),timeSec,1,0,0,false);
+            pose.popPose();
+        }
+
+        // Project the current pair of fighters from their cards.
         if (defA != null) {
             float yawToB = (float) Math.toDegrees(Math.atan2(bX - aX, bZ - aZ));
             pose.pushPose();
@@ -654,9 +645,9 @@ public final class DuelTableWorldRenderer {
 
         // Big Battle Animations across the grand field!
         if (animActive) {
-            float defX = d.animFromA ? 0.82f : -0.82f;
+            float defX = d.animFromA ? slotBX : slotAX;
             float defZ = d.animFromA ? 0.88f : -0.88f;
-            float atkX = d.animFromA ? -0.82f : 0.82f;
+            float atkX = d.animFromA ? slotAX : slotBX;
             float atkZ = d.animFromA ? -0.88f : 0.88f;
             float inv = 1f - at;
             if (d.animKind == 1) {
@@ -665,17 +656,28 @@ public final class DuelTableWorldRenderer {
             } else if (d.animKind == 2) {
                 drawRingXZ(glowVc, pose, atkX, 0.62f, atkZ, 0.36f + at * 1.05f, 0.065f, 105, 232, 255, (int) (220 * inv));
             } else if (d.animKind == 3) {
-                float x1 = Math.min(atkX, defX) - 0.15f;
-                float x2 = Math.max(atkX, defX) + 0.15f;
-                float z1 = Math.min(atkZ, defZ);
-                float z2 = Math.max(atkZ, defZ);
-                float bw = 0.12f + inv * 0.22f;
-                CardRenderUtil.renderBox(glowVc, pose, x1, 0.72f - bw, z1, x2, 0.72f + bw, z2,
-                        255, 195, 95, (int) (180 * inv), CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-                CardRenderUtil.renderBox(glowVc, pose, -bw * 0.6f, 0.72f - bw * 0.6f, z1, bw * 0.6f, 0.72f + bw * 0.6f, z2,
-                        245, 145, 255, (int) (225 * inv), CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                // Aim the pulse along the diagonal between the two slots.
+                float length=(float)Math.hypot(defX-atkX,defZ-atkZ);
+                float bw=.035f+.12f*inv;
+                pose.pushPose();
+                pose.translate(atkX,.72f,atkZ);
+                pose.mulPose(Axis.YP.rotationDegrees((float)Math.toDegrees(Math.atan2(defX-atkX,defZ-atkZ))));
+                float reach=length*Math.min(1,at*4);
+                if (reach>0) {
+                    CardRenderUtil.renderBox(glowVc,pose,-bw,-bw,0,bw,bw,reach,245,99,255,
+                            (int)(138*inv),CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+                    CardRenderUtil.renderBox(glowVc,pose,-bw*.4f,-bw*.4f,0,bw*.4f,bw*.4f,reach,255,244,191,
+                            (int)(255*inv),CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+                }
+                pose.popPose();
                 drawRingXZ(glowVc, pose, defX, 0.72f, defZ, 0.30f + at * 2.15f, 0.09f, 255, 120, 240, (int) (230 * inv));
                 renderBurstShards(glowVc, pose, defX, 0.76f, defZ, at, 32, 255, 165, 245, inv);
+            } else if (d.animKind == 6) {
+                for (int i=0; i<3; i++) {
+                    float sweep=(at+i/3f)%1;
+                    drawRingXZ(glowVc,pose,atkX,.06f+1.9f*sweep,atkZ,.65f-.35f*sweep,.043f,
+                            255,195,88,(int)(230*inv));
+                }
             } else if (d.animKind == 4) {
                 drawRingXZ(glowVc, pose, defX, 0.74f, defZ, 0.34f + at * 2.40f, 0.11f, 255, 92, 92, (int) (240 * inv));
                 renderBurstShards(glowVc, pose, defX, 0.76f, defZ, at, 36, 255, 98, 98, inv);
@@ -721,6 +723,8 @@ public final class DuelTableWorldRenderer {
                 case 2 -> "✦ ENERGY GUARD! ✦";
                 case 3 -> "★ ULTIMATE! -" + d.animDmg + " ★";
                 case 4 -> "☠ KO! -" + d.animDmg;
+                case 5 -> "SUMMON";
+                case 6 -> "RELAY";
                 default -> "-" + d.animDmg + " DMG";
             };
             int pCol = switch (d.animKind) {

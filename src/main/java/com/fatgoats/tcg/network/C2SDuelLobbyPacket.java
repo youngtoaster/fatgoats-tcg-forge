@@ -30,7 +30,7 @@ public record C2SDuelLobbyPacket(int action, BlockPos arenaPos, String targetNam
             if (sp == null) return;
             if (pkt.action==NPC_BATTLE || pkt.action==SEND_CHALLENGE) {
                 if (!pkt.arenaPos.closerToCenterThan(sp.position(),7) || !sp.level().hasChunkAt(pkt.arenaPos)
-                        || !sp.level().getBlockState(pkt.arenaPos).is(com.fatgoats.tcg.registry.ModBlocks.DUEL_ARENA.get())) return;
+                        || !(sp.level().getBlockState(pkt.arenaPos).getBlock() instanceof com.fatgoats.tcg.block.DuelArenaBlock)) return;
             }
             switch (pkt.action) {
                 case NPC_BATTLE -> {

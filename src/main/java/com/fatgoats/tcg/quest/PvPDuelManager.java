@@ -80,6 +80,9 @@ public final class PvPDuelManager {
         int lpA = STARTING_LP, lpB = STARTING_LP;
         int ultA = 0, ultB = 0;
         int koA = 0, koB = 0;
+        int round = 1;
+        boolean relayA, relayB;
+        boolean anchored;
         boolean guardA = false, guardB = false;
         boolean defModeA = false, defModeB = false;
         int hype = 0;
@@ -94,6 +97,7 @@ public final class PvPDuelManager {
         Duel(ResourceKey<Level> dim, BlockPos pos, ServerPlayer a, ServerPlayer b, long startTick) {
             this.dimension = dim;
             this.arenaPos = pos;
+            this.anchored = a.level().getBlockState(pos).getBlock() instanceof com.fatgoats.tcg.block.DuelArenaBlock;
             this.isNpc = false;
             this.npcDiff = 0;
             this.idA = a.getUUID();
@@ -108,6 +112,7 @@ public final class PvPDuelManager {
         Duel(ResourceKey<Level> dim, BlockPos pos, ServerPlayer a, int npcDiff, long startTick) {
             this.dimension = dim;
             this.arenaPos = pos;
+            this.anchored = a.level().getBlockState(pos).getBlock() instanceof com.fatgoats.tcg.block.DuelArenaBlock;
             this.isNpc = true;
             this.npcDiff = Math.max(0, Math.min(2, npcDiff));
             this.idA = a.getUUID();
@@ -194,7 +199,7 @@ public final class PvPDuelManager {
                 || BY_PLAYER.containsKey(target.getUUID()) || BY_PLAYER.containsKey(challenger.getUUID())
                 || !ch.arenaPos().closerToCenterThan(challenger.position(),7)
                 || (target.distanceToSqr(challenger)>100 && target.blockPosition().distSqr(ch.arenaPos())>100)
-                || !target.level().getBlockState(ch.arenaPos()).is(com.fatgoats.tcg.registry.ModBlocks.DUEL_ARENA.get())) {
+                || !(target.level().getBlockState(ch.arenaPos()).getBlock() instanceof com.fatgoats.tcg.block.DuelArenaBlock)) {
             target.displayClientMessage(Component.literal("Challenge expired or table unavailable"),true);
             return;
         }
@@ -318,6 +323,10 @@ public final class PvPDuelManager {
                 else ACTIVE_DUELS.remove(d);
                 continue;
             }
+            if (d.anchored && !(sl.getBlockState(d.arenaPos).getBlock() instanceof com.fatgoats.tcg.block.DuelArenaBlock)) {
+                cleanupAndRestore(server, d, null);
+                continue;
+            }
             var field = DuelBoundary.field(d.arenaPos);
             for (var visitor : sl.getEntitiesOfClass(LivingEntity.class, field)) {
                 if (visitor != a && visitor != b) DuelBoundary.keepOutside(visitor, field);
@@ -427,6 +436,7 @@ public final class PvPDuelManager {
             return;
         }
 
+        d.round++;
         boolean doGuard = (d.ultB < 100 && RNG.nextFloat() < 0.18f);
         d.defModeB = doGuard || (d.slotHpB > 0 && d.slotHpB < 600 && d.ultB < 100 && RNG.nextFloat() < 0.35f);
         if (doGuard) {
@@ -507,9 +517,15 @@ public final class PvPDuelManager {
         }
         if (!d.shrunkIntoTable) return;
 
-        if (action == C2SPvPDuelPacket.PLACE_CARD) {
+        boolean relay = action == C2SPvPDuelPacket.RELAY;
+        if (action == C2SPvPDuelPacket.PLACE_CARD || relay) {
             CardDefinition def = ModCards.get(cardId);
-            if (def == null || !(isA ? d.cardA : d.cardB).isEmpty()) return;
+            String current = isA ? d.cardA : d.cardB;
+            if (def == null || current.equals(cardId)) return;
+            if (relay) {
+                if (!DuelRoster.canRelay(isA == d.turnA, isA ? d.ultA : d.ultB,
+                        isA ? d.relayA : d.relayB, current)) return;
+            } else if (!current.isEmpty()) return;
             if (!available(sp).contains(def)) {
                 sp.displayClientMessage(Component.literal("You haven't collected this card.").withStyle(ChatFormatting.RED), true);
                 return;
@@ -517,7 +533,18 @@ public final class PvPDuelManager {
             if (isA) { d.cardA = def.id(); d.slotHpA = def.hp(); d.defModeA = false; d.summonSeqA++; }
             else { d.cardB = def.id(); d.slotHpB = def.hp(); d.defModeB = false; d.summonSeqB++; }
             d.hype = Math.min(100, d.hype + 15);
-            d.lastLog = sp.getScoreboardName() + " summoned " + def.name() + "!";
+            if (relay) {
+                if (isA) { d.ultA -= 50; d.relayA = true; d.guardA = false; }
+                else { d.ultB -= 50; d.relayB = true; d.guardB = false; }
+                d.round++;
+                d.turnA = !d.turnA;
+                if (d.isNpc) d.npcNextActionTick = sp.level().getGameTime() + NPC_DELAY_TICKS;
+            }
+            d.animKind = relay ? 6 : 5;
+            d.animSeq++;
+            d.animFromA = isA;
+            d.animDmg = 0;
+            d.lastLog = sp.getScoreboardName() + (relay ? " relayed to " : " summoned ") + def.name() + "!";
             sp.level().playSound(null, d.arenaPos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.35f);
             if (sp.level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.END_ROD, d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.05, d.arenaPos.getZ() + (isA ? 0.15 : 0.85), 14, 0.25, 0.25, 0.25, 0.05);
@@ -528,6 +555,7 @@ public final class PvPDuelManager {
         }
 
         if (action == C2SPvPDuelPacket.TOGGLE_MODE) {
+            if (isA != d.turnA) return;
             if ((isA ? d.cardA : d.cardB).isEmpty()) return;
             boolean newDef;
             if (isA) { d.defModeA = !d.defModeA; newDef = d.defModeA; }
@@ -551,6 +579,7 @@ public final class PvPDuelManager {
         CardDefinition defDef = oppId.isEmpty() ? null : ModCards.get(oppId);
         if (atkDef == null) return;
 
+        d.round++;
         if (action == C2SPvPDuelPacket.GUARD) {
             if (isA) { d.guardA = true; d.ultA = Math.min(100, d.ultA + 25); }
             else { d.guardB = true; d.ultB = Math.min(100, d.ultB + 25); }
@@ -624,6 +653,8 @@ public final class PvPDuelManager {
     }
 
     private static void finishMatch(MinecraftServer server, Duel d, ServerPlayer winner, ServerPlayer loser) {
+        d.lastLog = (d.lpA > 0 ? d.nameA : d.nameB) + " wins!";
+        broadcastTable(server, d, false);
         cleanupAndRestore(server, d, winner != null ? winner.getUUID() : null);
         if (winner != null) {
             if (d.isNpc) {
@@ -769,6 +800,9 @@ public final class PvPDuelManager {
         t.putString("CardB", d.cardB);
         t.putInt("SlotHpA", d.slotHpA);
         t.putInt("SlotHpB", d.slotHpB);
+        t.putInt("UltA", d.ultA);
+        t.putInt("UltB", d.ultB);
+        t.putInt("Turn", d.round);
         t.putInt("LpA", d.lpA);
         t.putInt("LpB", d.lpB);
         t.putInt("KoA", d.koA);
@@ -801,6 +835,11 @@ public final class PvPDuelManager {
         t.putInt("MyKo", forA ? d.koA : d.koB);
         t.putInt("OppKo", forA ? d.koB : d.koA);
         t.putInt("MyUlt", forA ? d.ultA : d.ultB);
+        t.putInt("OppUlt", forA ? d.ultB : d.ultA);
+        t.putInt("Turn", d.round);
+        t.putBoolean("RelayUsed", forA ? d.relayA : d.relayB);
+        t.putBoolean("MyGuard", forA ? d.guardA : d.guardB);
+        t.putBoolean("OppGuard", forA ? d.guardB : d.guardA);
         t.putBoolean("MyDefMode", forA ? d.defModeA : d.defModeB);
         t.putBoolean("OppDefMode", forA ? d.defModeB : d.defModeA);
         t.putInt("Hype", d.hype);

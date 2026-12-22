@@ -2,14 +2,22 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> **Downloads:** Grab the latest compiled JAR (`fatgoats-1.20.1-9.1.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> **Downloads:** Grab the latest compiled JAR (`fatgoats-1.20.1-15.0.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
+
+## Eclipse Coliseum
+
+Search Creative inventory for **Duel Stadium Kit**, or run `/give @s fatgoats:duel_stadium_kit`. Place it at the center of a flat, open area. Only the center table occupies a block. The projected crowd, spires, lights and screens extend about 16 blocks outward and upward, so walls, roofs and hills can obscure them. Break the core to dismiss the show. Existing physical stadiums remain in your world.
+
+Right-click with at least one unlocked or carried card. Pick a solo rival or challenge a nearby player. Hold Shift in battle for the last six moves. **Relay** spends 50% Ultimate charge and your turn to replace your fighter with a different owned card once per match.
+
+Spectators can press **V** within 20 blocks of a visible live table. Choose **1** Director, **2** Orbit, **3** Overhead, **4** Side A or **5** Side B. Scroll to zoom, press **M** to toggle arena sound or **Esc** to exit. Your player stays in the world and can still take damage. The scoreboard uses live match data and animated 3D models. The spectator camera gives you a direct view of the field.
 
 ## Astral Vault
 
 ![The 31 new item icons](docs/inventory.png)
 
-Install the same build on the server and clients. Version 9.1 changes the network protocol. Remove the previous JAR before starting Minecraft. The existing card IDs and player save format are unchanged.
+Install the same build on the server and clients. Version 15 changes the network protocol. Remove the previous JAR before starting Minecraft. The existing card IDs and player save format are unchanged.
 
 The [update notes](CHANGELOG.md) cover the redesigned screens, item art, new recipes, combat changes and animation work. The [latest release](https://github.com/youngtoaster/fatgoats-tcg-forge/releases/latest) includes the installable mod.
 
@@ -23,8 +31,8 @@ The [update notes](CHANGELOG.md) cover the redesigned screens, item art, new rec
 
 ## Highlights
 - **48 Unique Cards** with custom 3D beveled rendering, double-sided duel display, animated holographic foil sheen, and authentic PSA `1–10` wear/creases/folded corners.
-- **Grand Duel Arena Stadium (`duel_stadium_kit`):** Placeable `25W × 14H × 21D` stadium built from **10 all-new custom blocks** featuring tiered bleachers, panoramic balcony glass, royal walkways, **1 grand centerpiece Duel Table**, **3 giant overhead live camera screens** (`CAM 1: Player A`, `CAM 2: Cards at Play`, `CAM 3: Player B / NPC`), and floating holograms directly below them.
-- **Live Shrunk-Down Tabletop Duels (PvP & NPC):** Challenge nearby players (within 10 blocks, `FIGHT` / `FLEE` popup) or solo **Rookie / Champion / Mythic** NPCs. Players float in magic vortex rings, shrink to `0.18x` tiny size with matching `0.30m` 1st-person eye height, duel with hovering double-sided 3D cards & huge VFX, then shoot out in a parabolic grow-back arc with **15-second `WINNER` gold / `LOSER` red auras & overhead signs**.
+- **Eclipse Coliseum** projects three tiers of fans, twin triple-screen displays and an original score around one playable table.
+- **Live Shrunk-Down Tabletop Duels (PvP & NPC):** Challenge nearby players (within 10 blocks, `FIGHT` / `FLEE` popup) or solo **Rookie / Champion / Mythic** NPCs. Players float in magic vortex rings, shrink to `0.18x` tiny size with matching `0.30m` 1st-person eye height, duel with flat cards and 3D summoned fighters & huge VFX, then shoot out in a parabolic grow-back arc with **15-second `WINNER` gold / `LOSER` red auras & overhead signs**.
 - **Elemental Relic Staff:** Sculpted 3D staff showing the **live equipped 3D card** inside its crescent-claw crown with full-body elemental power aura & active magic blast (the sole way to wield card powers).
 - **Sky Showcases:** Supernova **Booster Pack** explosion reveals, **Suit-Wearing Fairy Grading** slabbing shows, **Thor's Hammer Card Cracker** de-slabbing cinematics, and **Quest Unlock** floating orbital animations — all visible in world-space to nearby players.
 - **Collector's Vault Binder (`B`), Admin Command Tome (OPs only), 7+ Display Blocks, Vending Stand, Fusion Anvil, Gacha Machine & Card Trading.**

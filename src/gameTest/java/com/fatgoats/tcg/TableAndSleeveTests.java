@@ -57,6 +57,29 @@ public class TableAndSleeveTests {
     }
 
     @GameTest(template="empty")
+    public static void coliseum(GameTestHelper h) {
+        var center=h.absolutePos(new BlockPos(5,2,5));
+        var level=h.getLevel();
+        var player=h.makeMockPlayer();
+        player.getAbilities().instabuild=true;
+        player.setPos(Vec3.atBottomCenterOf(center.west(3)));
+        var marker=center.east(2);
+        level.setBlockAndUpdate(marker,net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState());
+        ItemStack kit=new ItemStack(ModItems.DUEL_STADIUM_KIT.get());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,kit);
+        var hit=new BlockHitResult(Vec3.atBottomCenterOf(center),net.minecraft.core.Direction.UP,center.below(),false);
+        var use=new net.minecraft.world.item.context.UseOnContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,hit);
+        h.assertTrue(kit.useOn(use).consumesAction(),"kit placement rejected");
+        h.assertTrue(level.getBlockState(center).is(ModBlocks.ECLIPSE_ARENA.get()),"wrong center");
+        h.assertTrue(level.getBlockEntity(center) instanceof com.fatgoats.tcg.block.ArenaJumbotronBlockEntity,"controller");
+        h.assertTrue(level.getBlockState(marker).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),"overwrote terrain");
+        h.assertTrue(level.getBlockState(center.west()).isAir(),"unexpected arena blocks");
+        level.destroyBlock(center,false);
+        h.assertTrue(level.getBlockEntity(center)==null && level.getBlockState(marker).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),"cleanup");
+        h.succeed();
+    }
+
+    @GameTest(template="empty")
     public static void collision(GameTestHelper h) {
         BlockPos center = new BlockPos(5,2,5);
         h.setBlock(center, ModBlocks.DUEL_ARENA.get());

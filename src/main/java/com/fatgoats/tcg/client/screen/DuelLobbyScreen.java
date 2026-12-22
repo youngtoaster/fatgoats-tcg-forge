@@ -1,5 +1,9 @@
 package com.fatgoats.tcg.client.screen;
 
+import com.fatgoats.tcg.client.ClientCache;
+import com.fatgoats.tcg.client.ClientSetup;
+import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.data.DuelRoster;
 import com.fatgoats.tcg.network.C2SDuelLobbyPacket;
 import com.fatgoats.tcg.network.ModNetwork;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,118 +25,108 @@ public class DuelLobbyScreen extends VaultScreen {
     private final List<String> nearbyPlayers;
     private int scroll;
     private int selectedDiff = 0;
-    private int px, py, pw, ph;
+    private static final int WIDTH=462, HEIGHT=264, ROWS=5;
+    private static final String[] PRIZES={"3 emeralds + 25 shards","6 emeralds + 60 shards","12 emeralds + 120 shards"};
+    private static final String[] RIVALS={"Rookie Goat","Champion Goat","Mythic Boss"};
+    private List<CardDefinition> available;
+    private int px, py;
 
     public DuelLobbyScreen(BlockPos arenaPos, List<String> nearbyPlayers) {
-        super(Component.literal("Duel Field Lobby"));
+        super(Component.literal("Eclipse Duel Lobby"));
         this.arenaPos = arenaPos;
         this.nearbyPlayers = nearbyPlayers;
     }
 
-    @Override
-    protected void layout() {
-        pw = Math.min(352, width - 20);
-        ph = Math.min(252, height - 20);
-        px = (width - pw) / 2;
-        py = (height - ph) / 2;
+    @Override protected void layout() {
+        px = (width-WIDTH)/2;
+        py = (height-HEIGHT)/2;
+        available = DuelRoster.available(minecraft.player,ClientCache.DATA);
     }
 
-    @Override
-    protected void paint(GuiGraphics g, int mx, int my, float partialTick) {
-        VaultTheme.drawBackdrop(g, width, height);
-        VaultTheme.drawPanel(g, px, py, pw, ph, 0xF5D07A);
-
-        g.drawCenteredString(font, "✦ DUEL FIELD LOBBY ✦", px + pw / 2, py + 11, VaultTheme.GOLD_BRIGHT);
-        g.drawCenteredString(font, "Play solo or challenge a nearby collector", px + pw / 2, py + 24, VaultTheme.TEXT_MUTED);
-        g.fill(px + 14, py + 36, px + pw - 14, py + 37, VaultTheme.GOLD_DIM);
-
-        // NPC Battle panel with difficulty pills + PLAY launch button
-        int nx = px + 18, ny = py + 43, nw = pw - 36, nh = 54;
-        VaultTheme.drawSubPanel(g, nx, ny, nw, nh, 0xF5D07A);
-        g.drawString(font, "NPC TABLE BATTLE (Solo)", nx + 10, ny + 7, VaultTheme.GOLD_BRIGHT, false);
-        g.drawString(font, new String[]{"3 emeralds + 25 shards","6 emeralds + 60 shards","12 emeralds + 120 shards"}[selectedDiff], nx + 10, ny + 18, VaultTheme.TEXT_MUTED, false);
-
-        int pillY = ny + 32;
-        int pillW = 62;
-        for (int i = 0; i < 3; i++) {
-            int bx = nx + 10 + i * (pillW + 5);
-            VaultTheme.drawStyledButton(g, font, bx, pillY, pillW, 15, DIFF_LABELS[i], i == selectedDiff, inRect(mx, my, bx, pillY, pillW, 15));
+    @Override protected void paint(GuiGraphics g, int mx, int my, float partialTick) {
+        VaultTheme.drawBackdrop(g,width,height);
+        VaultTheme.drawPanel(g,px,py,WIDTH,HEIGHT,0xd5ae61);
+        int left=px+14, right=px+235, top=py+82;
+        g.drawString(font,"ECLIPSE   /   DUEL LOBBY",left,py+12,VaultTheme.GOLD_BRIGHT);
+        var stats=ClientCache.DATA;
+        String record=stats.getDuelsWon()+" W     "+stats.getDuelsLost()+" L     /     STREAK  "+stats.getWinStreak();
+        g.drawString(font,record,px+448-font.width(record),py+12,0xffe6d7ff);
+        g.fill(left,py+27,px+448,py+75,0xde090d21);
+        String line=available.isEmpty() ? "Collect a card before dueling" : "RELAY    /    Swap once for 50% Ult";
+        g.drawString(font,"READY   /   "+available.size()+" CARDS",left+9,py+36,VaultTheme.TEXT_AQUA);
+        for (int i=0;i<Math.min(9,available.size());i++) {
+            int x=px+439-Math.min(9,available.size())*26+i*26;
+            var card=available.get(i);
+            boolean hover=inRect(mx,my,x,py+35,24,32);
+            int y=py+35-(hover?3:0);
+            g.fill(x-1,y-1,x+25,y+33,0xff000000|card.rarity().rgb);
+            g.blit(card.frontTexture(),x,y,0,0,24,32,24,32);
+            if (hover) line=card.name();
         }
-        int playX = nx + nw - 76, playY = ny + 17;
-        VaultTheme.drawStyledButton(g, font, playX, playY, 66, 22, "PLAY!", true, inRect(mx, my, playX, playY, 66, 22));
-
-        // Nearby players section
-        int listTitleY = py + 107;
-        g.drawString(font, "PLAYERS WITHIN 10 BLOCKS (" + nearbyPlayers.size() + ")", px + 18, listTitleY, VaultTheme.TEXT_AQUA, false);
-        int rowY = listTitleY + 13;
-        int maxRows = Math.max(1, (py + ph - 38 - rowY) / 26);
-
-        if (nearbyPlayers.size()>maxRows) g.drawString(font,"Scroll  "+(scroll+1)+"-"+(scroll+maxRows),px+pw-98,listTitleY,VaultTheme.TEXT_MUTED,false);
+        g.drawString(font,VaultTheme.truncate(font,line,180),left+9,py+54,VaultTheme.TEXT_MUTED);
+        VaultTheme.drawSubPanel(g,left,top,213,146,0x51deff);
+        VaultTheme.drawSubPanel(g,right,top,213,146,0xff507e);
+        g.drawString(font,"SOLO   /   "+RIVALS[selectedDiff],left+10,top+10,0xff89f6ff);
+        for (int i=0;i<3;i++) {
+            int x=left+9+i*66;
+            VaultTheme.drawStyledButton(g,font,x,top+28,62,20,DIFF_LABELS[i],selectedDiff==i,inRect(mx,my,x,top+28,62,20));
+            if (selectedDiff==i) g.fill(x+2,top+49,x+60,top+51,0xff61edff);
+        }
+        g.drawString(font,"VICTORY REWARD",left+10,top+64,VaultTheme.GOLD_BRIGHT);
+        g.drawString(font,PRIZES[selectedDiff],left+10,top+79,VaultTheme.TEXT_WHITE);
+        g.drawString(font,"Every third win earns a pack",left+10,top+92,VaultTheme.TEXT_MUTED);
+        VaultTheme.drawStyledButton(g,font,left+9,top+112,195,24,"START DUEL",!available.isEmpty(),inRect(mx,my,left+9,top+112,195,24));
+        String count=nearbyPlayers.size()>ROWS?(scroll+1)+"–"+(scroll+ROWS)+" / "+nearbyPlayers.size():String.valueOf(nearbyPlayers.size());
+        g.drawString(font,"PVP   /   WITHIN 10 BLOCKS",right+10,top+10,0xffff90ba);
+        g.drawString(font,count,right+203-font.width(count),top+10,VaultTheme.TEXT_MUTED);
         if (nearbyPlayers.isEmpty()) {
-            VaultTheme.drawSubPanel(g, nx, rowY, nw, 46, 0x2F3752);
-            g.drawCenteredString(font, "No other players within 10 blocks.", px + pw / 2, rowY + 12, VaultTheme.TEXT_MUTED);
-            g.drawCenteredString(font, "Invite a friend closer or battle an NPC above!", px + pw / 2, rowY + 25, VaultTheme.TEXT_DIM);
-        } else {
-            for (int i = 0; i < Math.min(maxRows, nearbyPlayers.size()-scroll); i++) {
-                String name = nearbyPlayers.get(i+scroll);
-                int ry = rowY + i * 26;
-                boolean hov = inRect(mx, my, nx, ry, nw, 22);
-                VaultTheme.drawSubPanel(g, nx, ry, nw, 22, hov ? 0x62D6F5 : 0x2D3550);
-                if (hov) g.fill(nx, ry, nx + nw, ry + 22, 0x2062D6F5);
-                g.drawString(font, name, nx + 10, ry + 7, VaultTheme.TEXT_WHITE, false);
-                VaultTheme.drawPill(g, font, nx + nw - 74, ry + 5, "CHALLENGE", 0xF08CE8);
-            }
+            g.drawCenteredString(font,"No rivals in range",right+106,top+58,VaultTheme.TEXT_WHITE);
+            g.drawCenteredString(font,"Reopen when a friend is near",right+106,top+74,VaultTheme.TEXT_MUTED);
+            g.drawCenteredString(font,"Victory   /   150 shards",right+106,top+113,VaultTheme.GOLD_BRIGHT);
         }
-
-        // Close button
-        int bx = px + pw / 2 - 42, by = py + ph - 28;
-        VaultTheme.drawStyledButton(g, font, bx, by, 84, 18, "Close", false, inRect(mx, my, bx, by, 84, 18));
+        for (int i=0;i<Math.min(ROWS,nearbyPlayers.size()-scroll);i++) {
+            int y=top+26+i*23;
+            boolean hover=inRect(mx,my,right+8,y,197,20);
+            g.fill(right+8,y,right+205,y+20,hover?0x883d284a:0xbb100f22);
+            g.drawString(font,VaultTheme.truncate(font,nearbyPlayers.get(i+scroll),116),right+14,y+6,VaultTheme.TEXT_WHITE);
+            g.drawString(font,"Challenge  >",right+134,y+6,hover?0xffffd479:0xffff90ba);
+        }
+        String watch=ClientSetup.WATCH.getTranslatedKeyMessage().getString();
+        g.drawString(font,VaultTheme.truncate(font,"["+watch+"]  Watch a live table nearby from the world",330),left,py+240,VaultTheme.TEXT_MUTED);
+        VaultTheme.drawStyledButton(g,font,px+372,py+235,76,18,"Close",false,inRect(mx,my,px+372,py+235,76,18));
     }
 
-    @Override
-    protected boolean vaultClicked(double mx, double my, int button) {
-        if (button != 0) return super.vaultClicked(mx, my, button);
-        int nx = px + 18, ny = py + 43, nw = pw - 36;
-        int pillY = ny + 32;
-        int pillW = 62;
-        for (int i = 0; i < 3; i++) {
-            int bx = nx + 10 + i * (pillW + 5);
-            if (inRect(mx, my, bx, pillY, pillW, 15)) {
-                selectedDiff = i;
+    @Override protected boolean vaultClicked(double mx,double my,int button) {
+        if (button!=0) return false;
+        for (int i=0;i<3;i++) {
+            if (inRect(mx,my,px+23+i*66,py+110,62,20)) {
+                selectedDiff=i;
                 playClick();
                 return true;
             }
         }
-        int playX = nx + nw - 76, playY = ny + 17;
-        if (inRect(mx, my, playX, playY, 66, 22)) {
-            playClick();
-            ModNetwork.sendToServer(new C2SDuelLobbyPacket(C2SDuelLobbyPacket.NPC_BATTLE, arenaPos, String.valueOf(selectedDiff)));
-            onClose();
-            return true;
-        }
-        int rowY = py + 120;
-        int maxRows = Math.max(1, (py + ph - 38 - rowY) / 26);
-        for (int i = 0; i < Math.min(maxRows, nearbyPlayers.size()-scroll); i++) {
-            int ry = rowY + i * 26;
-            if (inRect(mx, my, nx, ry, nw, 22)) {
-                playClick();
-                ModNetwork.sendToServer(new C2SDuelLobbyPacket(C2SDuelLobbyPacket.SEND_CHALLENGE, arenaPos, nearbyPlayers.get(i+scroll)));
-                onClose();
-                return true;
-            }
-        }
-        int bx = px + pw / 2 - 42, by = py + ph - 28;
-        if (inRect(mx, my, bx, by, 84, 18)) {
+        if (inRect(mx,my,px+372,py+235,76,18)) {
             playClick();
             onClose();
             return true;
         }
-        return super.vaultClicked(mx, my, button);
+        if (available.isEmpty()) return false;
+        if (inRect(mx,my,px+23,py+194,195,24)) return launch(C2SDuelLobbyPacket.NPC_BATTLE,String.valueOf(selectedDiff));
+        for (int i=0;i<Math.min(ROWS,nearbyPlayers.size()-scroll);i++) {
+            if (inRect(mx,my,px+243,py+108+i*23,197,20)) return launch(C2SDuelLobbyPacket.SEND_CHALLENGE,nearbyPlayers.get(i+scroll));
+        }
+        return false;
+    }
+
+    private boolean launch(int action,String target) {
+        playClick();
+        ModNetwork.sendToServer(new C2SDuelLobbyPacket(action,arenaPos,target));
+        onClose();
+        return true;
     }
 
     @Override protected boolean vaultScrolled(double x,double y,double d) {
-        int rows = Math.max(1,(ph-158)/26);
-        scroll = Math.max(0, Math.min(nearbyPlayers.size()-rows, scroll-(int)Math.signum(d)));
+        scroll=Math.max(0,Math.min(nearbyPlayers.size()-ROWS,scroll-(int)Math.signum(d)));
         return true;
     }
 

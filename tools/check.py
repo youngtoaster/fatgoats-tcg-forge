@@ -38,6 +38,12 @@ for image in (assets/'textures').rglob('*.png'):
         assert w == h == 32, image
     if image.parent.name == 'block' and w != h:
         assert h % w == 0 and json.loads(Path(str(image)+'.mcmeta').read_text())['animation'], image
+sounds = json.loads((assets/'sounds.json').read_text())
+for name in ('score', 'stands', 'cheer'):
+    for entry in sounds['arena.'+name]['sounds']:
+        key = entry if isinstance(entry,str) else entry['name']
+        sound = assets/'sounds'/(key.removeprefix('fatgoats:')+'.ogg')
+        assert sound.read_bytes().startswith(b'OggS'), sound
 staff = json.loads((assets/'models/item/relic_staff.json').read_text())
 assert staff['textures']['layer0'] == 'fatgoats:item/relic_staff'
 for hand in ['lefthand','righthand']:
@@ -45,6 +51,9 @@ for hand in ['lefthand','righthand']:
 if len(sys.argv)>1:
     with ZipFile(sys.argv[1]) as jar:
         assert jar.testzip() is None
+        assert 'com/fatgoats/tcg/client/screen/BroadcastScreen.class' in jar.namelist()
+        assert 'com/fatgoats/tcg/TableAndSleeveTests.class' not in jar.namelist()
+        assert b'm_90584_(DDD)V' in jar.read('META-INF/accesstransformer.cfg')
         assert not any('astral_goat' in path or 'AstralGoat' in path for path in jar.namelist())
         assert 'com/fatgoats/tcg/client/render/SleeveAnimator.class' in jar.namelist()
         for path in root.rglob('*'):

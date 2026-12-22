@@ -74,6 +74,6 @@ public class ArenaJumbotronBlockEntity extends BlockEntity {
 
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition).inflate(16.0, 10.0, 16.0);
+        return new AABB(worldPosition).inflate(17.0, 17.0, 17.0);
     }
 }

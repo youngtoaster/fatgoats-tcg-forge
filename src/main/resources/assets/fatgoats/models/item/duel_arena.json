@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "fatgoats:item/duel_arena"
-  }
-}
+{"parent":"fatgoats:block/duel_arena"}

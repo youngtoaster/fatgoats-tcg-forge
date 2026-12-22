@@ -11,6 +11,11 @@ import java.util.Set;
 public final class DuelRoster {
     private DuelRoster() {}
 
+    /** Relay is a turn action, distinct from filling an empty slot after a knockout. */
+    public static boolean canRelay(boolean myTurn, int charge, boolean used, String current) {
+        return myTurn && charge >= 50 && !used && !current.isEmpty();
+    }
+
     public static List<CardDefinition> available(Player player, PlayerCardData data) {
         Set<CardDefinition> owned = new LinkedHashSet<>();
         if (player != null) {

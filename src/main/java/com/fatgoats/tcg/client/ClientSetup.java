@@ -27,6 +27,8 @@ import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = FatGoatsMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientSetup {
+    public static final KeyMapping WATCH = new KeyMapping("key.fatgoats.broadcast", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_V, "key.categories.fatgoats");
     public static final KeyMapping OPEN_BINDER_KEY = new KeyMapping(
             "key.fatgoats.open_binder", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.fatgoats"
     );
@@ -47,6 +49,7 @@ public class ClientSetup {
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(OPEN_BINDER_KEY);
+        event.register(WATCH);
         event.register(FLIP_CARD_KEY);
     }
 
@@ -61,6 +64,10 @@ public class ClientSetup {
         public static void onKeyInput(InputEvent.Key event) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.screen != null) return;
+            if (WATCH.consumeClick()) {
+                com.fatgoats.tcg.client.screen.BroadcastScreen.watch(mc);
+                return;
+            }
             while (OPEN_BINDER_KEY.consumeClick()) {
                 mc.setScreen(new BinderScreen());
             }

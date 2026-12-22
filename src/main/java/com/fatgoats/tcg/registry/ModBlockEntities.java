@@ -31,7 +31,7 @@ public final class ModBlockEntities {
     public static final RegistryObject<BlockEntityType<ArenaJumbotronBlockEntity>> ARENA_JUMBOTRON =
             BLOCK_ENTITIES.register("arena_jumbotron", () -> BlockEntityType.Builder.of(
                     ArenaJumbotronBlockEntity::new,
-                    ModBlocks.ARENA_JUMBOTRON_CORE.get()
+                    ModBlocks.ARENA_JUMBOTRON_CORE.get(), ModBlocks.ECLIPSE_ARENA.get()
             ).build(null));
 
     public static final RegistryObject<BlockEntityType<StationMachineBlockEntity>> STATION_MACHINE =

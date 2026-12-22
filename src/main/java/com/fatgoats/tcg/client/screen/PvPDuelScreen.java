@@ -26,7 +26,8 @@ import java.util.List;
 public class PvPDuelScreen extends VaultScreen {
     private long forfeitUntil;
     private float shownLife, shownEnemy;
-    private boolean pickerOpen = false;
+    private boolean pickerOpen = false, relayPicker = false;
+    private final java.util.Deque<String> history = new java.util.ArrayDeque<>();
     private int pickerPage = 0;
     private final List<CardDefinition> pickerCards = new ArrayList<>();
     private boolean draggingLook = false;
@@ -45,6 +46,10 @@ public class PvPDuelScreen extends VaultScreen {
     private void rebuildPickerCards() {
         pickerCards.clear();
         pickerCards.addAll(DuelRoster.available(Minecraft.getInstance().player, ClientCache.DATA));
+        if (relayPicker) pickerCards.removeIf(c -> c.id().equals(ClientCache.PVP_STATE.getString("MyCard")));
+        var opponent = ModCards.get(ClientCache.PVP_STATE.getString("OppCard"));
+        if (opponent != null) pickerCards.sort(java.util.Comparator.<CardDefinition>comparingDouble(
+                c -> c.element().matchupAgainst(opponent.element())).reversed());
         pickerPage = 0;
     }
 
@@ -70,39 +75,43 @@ public class PvPDuelScreen extends VaultScreen {
         shownEnemy += (oppLp-shownEnemy)*smooth(8);
         String log = t.getString("Log");
 
-        // === TOP COMPACT SCOREBOARD BAR (ZERO overlap across all window sizes!) ===
-        int topW = Math.min(440, width - 16);
-        int topX = (width - topW) / 2;
-        int topY = 6;
-        int barHalf = Math.min(118, (topW - 110) / 2);
-        g.fill(topX - 1, topY - 1, topX + topW + 1, topY + 28, myTurn ? 0xFF7CE08A : 0xFFF5D07A);
-        g.fill(topX, topY, topX + topW, topY + 27, 0xD80A0D16);
-
-        g.drawString(font, "YOU " + myLp + " LP • " + myKo + " KO", topX + 8, topY + 4, 0xFF8CEEFF, true);
-        VaultTheme.drawProgressBar(g, topX + 8, topY + 16, barHalf, 6, shownLife / 4000f, 0x62D6F5);
-
-        String centerBadge = myTurn ? "YOUR TURN!" : opp.toUpperCase() + "'S TURN";
-        g.drawCenteredString(font, VaultTheme.truncate(font, centerBadge, 110), width / 2, topY + 5, myTurn ? VaultTheme.TEXT_GREEN : VaultTheme.GOLD_BRIGHT);
-
-        String oppLabel = VaultTheme.truncate(font,opp,78) + " " + oppLp + " LP • " + oppKo + " KO";
-        g.drawString(font, oppLabel, topX + topW - 8 - font.width(oppLabel), topY + 4, 0xFFFF9EA6, true);
-        VaultTheme.drawProgressBar(g, topX + topW - 8 - barHalf, topY + 16, barHalf, 6, shownEnemy / 4000f, 0xFF6B6B);
-
-        // Separate slim action log + HYPE + MUSIC pill directly underneath top bar!
-        String hypeMusic = "HYPE " + hype + "%";
-        if (!log.isEmpty()) {
-            String tLog = VaultTheme.truncate(font, hypeMusic + "  •  " + log, topW - 76);
-            int lw = font.width(tLog) + 14;
-            g.fill(width / 2 - lw / 2, topY + 29, width / 2 + lw / 2, topY + 41, 0xCC0A0D16);
-            g.drawCenteredString(font, tLog, width / 2, topY + 31, hype >= 100 ? VaultTheme.FOIL_PINK : VaultTheme.TEXT_WHITE);
+        if (!log.isBlank() && !log.equals(history.peekFirst())) {
+            history.addFirst(log);
+            if (history.size()>6) history.removeLast();
         }
+        int topW=440, topX=width/2-220, topY=6;
+        g.fill(topX,topY,topX+440,topY+28,0xea080c20);
+        g.fill(topX,topY,topX+148,topY+2,0xff51f1fd);
+        g.fill(topX+292,topY,topX+440,topY+2,0xffff507e);
+        g.drawString(font,"YOU   "+myLp+" LP   "+myKo+" KO",topX+6,topY+4,0xff95f9ff);
+        String rival=VaultTheme.truncate(font,opp,62)+"   "+oppLp+" LP   "+oppKo+" KO";
+        g.drawString(font,rival,topX+434-font.width(rival),topY+4,0xffffa3be);
+        VaultTheme.drawProgressBar(g,topX+6,topY+15,142,5,shownLife/4000f,0x54ecff);
+        VaultTheme.drawProgressBar(g,topX+292,topY+15,142,5,shownEnemy/4000f,0xff507e);
+        VaultTheme.drawProgressBar(g,topX+6,topY+22,142,3,ult/100f,0xffc76a);
+        VaultTheme.drawProgressBar(g,topX+292,topY+22,142,3,t.getInt("OppUlt")/100f,0xffc76a);
+        g.drawCenteredString(font,"TURN "+t.getInt("Turn")+"   /   "+(myTurn?"YOUR MOVE":"RIVAL"),width/2,topY+4,
+                myTurn?VaultTheme.TEXT_AQUA:0xffffa3be);
+        g.drawCenteredString(font,hype==100?"MAX HYPE   +25%":"HYPE   "+hype+"%",width/2,topY+15,VaultTheme.GOLD_BRIGHT);
+        VaultTheme.drawProgressBar(g,width/2-60,topY+25,120,3,hype/100f,0xe893ff);
+        boolean expanded=net.minecraft.client.gui.screens.Screen.hasShiftDown() && !pickerOpen;
+        int line=0;
+        for (String entry:history) {
+            int y=topY+30+line*13;
+            g.fill(topX+59,y,topX+379,y+13,0xdd080c20);
+            g.drawCenteredString(font,VaultTheme.truncate(font,entry,310),width/2,y+2,line==0?0xfffaf4e3:0xffadbad6);
+            if (!expanded) break;
+            line++;
+        }
+        g.drawString(font,"Shift  Log",topX,topY+33,0xffbac8e3);
+        boolean relayReady = DuelRoster.canRelay(myTurn,ult,t.getBoolean("RelayUsed"),myCardId);
         // One-click Music Mute toggle in top-right corner!
         int mxBtn = Math.min(width - 62, topX + topW - 58);
         boolean musicOn = com.fatgoats.tcg.client.DuelArenaAudio.musicEnabled;
         VaultTheme.drawStyledButton(g, font, mxBtn, topY + 30, 56, 13, musicOn ? "♪ ON" : "♪ OFF", musicOn, inRect(mx, my, mxBtn, topY + 30, 56, 13));
 
         // === OPTIONAL INLINE CARD PICKER DRAWER ===
-        if (mcDef!=null) pickerOpen=false;
+        if (pickerOpen && (relayPicker ? !relayReady : mcDef!=null)) pickerOpen=false;
         if (pickerOpen) {
             renderPickerDrawer(g, mx, my);
         } else {
@@ -111,6 +120,10 @@ public class PvPDuelScreen extends VaultScreen {
                 float effect=mcDef.element().matchupAgainst(ocDef.element());
                 hint=mcDef.element().label+" vs "+ocDef.element().label+"  /  "+Math.round(effect*100)+"% attack";
             }
+            if (mx >= width/2-223 && mx<width/2-152 && my>=height-29 && my<height-11 && mcDef!=null)
+                hint = t.getBoolean("RelayUsed") ? "Relay used this match" : "Relay once • Switch card for 50% Ultimate • Ends your turn";
+            if (mx >= width/2-75 && mx<width/2-4 && my>=height-29 && my<height-11 && mcDef!=null)
+                hint = "Switch stance • Defense reduces incoming damage";
             g.drawCenteredString(font,hint,width/2,height-73,VaultTheme.GOLD_BRIGHT);
         }
 
@@ -119,19 +132,9 @@ public class PvPDuelScreen extends VaultScreen {
         int barX = (width - barW) / 2;
         int barY = height - 34;
 
-        // Clean full-name active cards status pill right ABOVE the action bar so ZERO truncation!
-        String slotTxt = "YOU: " + (mcDef == null ? "EMPTY SLOT" : mcDef.name() + " (" + mySlotHp + " HP)");
-        String oppSlotTxt = "OPP: " + (ocDef == null ? "EMPTY" : ocDef.name() + " (" + oppSlotHp + " HP)");
-        int maxPillW = Math.max(barW, font.width(slotTxt) + 16);
-        maxPillW = Math.max(maxPillW, font.width(oppSlotTxt) + 16);
-        maxPillW = Math.min(width - 12, maxPillW);
-        int pillX = (width - maxPillW) / 2;
-        int pillY = barY - 24;
         if (!pickerOpen) {
-            g.fill(pillX - 1, pillY - 1, pillX + maxPillW + 1, pillY + 21, 0xFF3A4466);
-            g.fill(pillX, pillY, pillX + maxPillW, pillY + 20, 0xD80A0D16);
-            g.drawCenteredString(font, slotTxt, width / 2, pillY + 2, mcDef == null ? VaultTheme.GOLD_BRIGHT : VaultTheme.TEXT_AQUA);
-            g.drawCenteredString(font, oppSlotTxt, width / 2, pillY + 11, 0xFFFFB2B8);
+            cardPlate(g,barX,barY-26,mcDef,mySlotHp,t.getBoolean("MyGuard"),myDefMode,0x54ecff);
+            cardPlate(g,barX+barW-227,barY-26,ocDef,oppSlotHp,t.getBoolean("OppGuard"),t.getBoolean("OppDefMode"),0xff507e);
         }
 
         g.fill(barX - 1, barY - 1, barX + barW + 1, barY + 29, 0xFF5D4822);
@@ -142,12 +145,27 @@ public class PvPDuelScreen extends VaultScreen {
         int gap = 4;
         int bw = (barW - 14 - gap * 5) / 6;
         int bx = barX + 7;
-        VaultTheme.drawStyledButton(g, font, bx, by, bw, 18, mcDef != null ? "IN PLAY" : (pickerOpen ? "HIDE" : "SUMMON"), pickerOpen || mcDef == null, inRect(mx, my, bx, by, bw, 18));
+        VaultTheme.drawStyledButton(g, font, bx, by, bw, 18, pickerOpen ? "HIDE" : mcDef == null ? "SUMMON" : t.getBoolean("RelayUsed") ? "IN PLAY" : "RELAY", relayReady || pickerOpen || mcDef == null, inRect(mx, my, bx, by, bw, 18));
         VaultTheme.drawStyledButton(g, font, bx + (bw + gap), by, bw, 18, "STRIKE", canAct, canAct && inRect(mx, my, bx + (bw + gap), by, bw, 18));
         VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 2, by, bw, 18, myDefMode ? "DEF" : "ATK", canAct, canAct && inRect(mx, my, bx + (bw + gap) * 2, by, bw, 18));
         VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 3, by, bw, 18, "GUARD", canAct, canAct && inRect(mx, my, bx + (bw + gap) * 3, by, bw, 18));
         VaultTheme.drawStyledButton(g, font, bx + (bw + gap) * 4, by, bw, 18, ult >= 100 ? "ULT!" : ult + "%", canAct && ult >= 100, canAct && ult >= 100 && inRect(mx, my, bx + (bw + gap) * 4, by, bw, 18));
         VaultTheme.drawDangerButton(g, font, bx + (bw + gap) * 5, by, bw, 18, net.minecraft.Util.getMillis() < forfeitUntil ? "Confirm?" : "Forfeit", true, inRect(mx, my, bx + (bw + gap) * 5, by, bw, 18));
+    }
+
+    private void cardPlate(GuiGraphics g, int x, int y, CardDefinition card, int hp, boolean guarded, boolean defense, int rgb) {
+        g.fill(x,y,x+227,y+24,0xe3080b1b);
+        g.fill(x,y,x+2,y+24,0xff000000|rgb);
+        if (card==null) {
+            g.drawCenteredString(font,"Awaiting summon",x+113,y+8,VaultTheme.TEXT_MUTED);
+            return;
+        }
+        g.blit(card.frontTexture(),x+5,y+2,0,0,15,20,15,20);
+        String status=(guarded?"GUARD  ":"")+(defense?"DEF":"ATK");
+        g.drawString(font,VaultTheme.truncate(font,card.name(),134),x+24,y+3,0xff000000|rgb);
+        g.drawString(font,status,x+221-font.width(status),y+3,0xffffd579);
+        VaultTheme.drawProgressBar(g,x+24,y+15,136,5,Math.min(1,hp/(float)card.hp()),rgb);
+        g.drawString(font,hp+" HP",x+166,y+13,0xffeaf3ff);
     }
 
     private int[] drawerRect() {
@@ -162,10 +180,10 @@ public class PvPDuelScreen extends VaultScreen {
         int[] r = drawerRect();
         int dx = r[0], dy = r[1], dw = r[2], dh = r[3];
         VaultTheme.drawPanel(g, dx, dy, dw, dh, 0x62D6F5);
-        g.drawString(font, "SUMMON A CARD TO YOUR FIELD SLOT", dx + 10, dy + 7, VaultTheme.GOLD_BRIGHT, false);
+        g.drawString(font, relayPicker ? "RELAY   /   50% ULT   /   END TURN" : ClientCache.PVP_STATE.getString("OppCard").isEmpty() ? "SUMMON   /   YOUR CARDS" : "SUMMON   /   BEST MATCHUPS FIRST", dx + 10, dy + 7, VaultTheme.GOLD_BRIGHT, false);
 
         if (pickerCards.isEmpty()) {
-            g.drawCenteredString(font, "Collect a card before summoning.", dx + dw / 2, dy + 50, VaultTheme.TEXT_AQUA);
+            g.drawCenteredString(font, relayPicker ? "You need a different card to relay." : "Collect a card before summoning.", dx + dw / 2, dy + 50, VaultTheme.TEXT_AQUA);
         }
         int tw = 46, th = 61, gap = 8;
         int cols = Math.max(4, (dw - 28 + gap) / (tw + gap));
@@ -182,7 +200,9 @@ public class PvPDuelScreen extends VaultScreen {
             int cx = gx + i * (tw + gap);
             boolean hov = inRect(mx, my, cx, gy, tw, th);
             if (hov) {
-                String stats = def.element().code+"  HP "+def.hp()+"  ATK "+def.atk();
+                var enemy=ModCards.get(ClientCache.PVP_STATE.getString("OppCard"));
+                String bonus=enemy==null?"":"   "+Math.round(def.element().matchupAgainst(enemy.element())*100)+"%";
+                String stats = def.element().code+"  HP "+def.hp()+"  ATK "+def.atk()+bonus;
                 g.drawString(font,stats,dx+dw-font.width(stats)-10,dy+7,VaultTheme.TEXT_AQUA,false);
             }
             VaultTheme.drawCardThumb(g, font, def, cx, gy, tw, th, true, ClientCache.DATA.isFoil(def.id()), 0, 0, hov);
@@ -216,7 +236,7 @@ public class PvPDuelScreen extends VaultScreen {
                 int cx = gx + i * (tw + gap);
                 if (inRect(mx, my, cx, gy, tw, th)) {
                     playClick();
-                    ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.PLACE_CARD, pickerCards.get(idx).id()));
+                    ModNetwork.sendToServer(new C2SPvPDuelPacket(relayPicker ? C2SPvPDuelPacket.RELAY : C2SPvPDuelPacket.PLACE_CARD, pickerCards.get(idx).id()));
                     pickerOpen = false;
                     return true;
                 }
@@ -241,7 +261,16 @@ public class PvPDuelScreen extends VaultScreen {
         int gap = 4;
         int bw = (barW - 14 - gap * 5) / 6;
         int bx = barX + 7;
-        if (inRect(mx, my, bx, by, bw, 18)) { if (!ClientCache.PVP_STATE.getString("MyCard").isEmpty()) return true; pickerOpen = !pickerOpen; if (pickerOpen) rebuildPickerCards(); playClick(); return true; }
+        if (inRect(mx, my, bx, by, bw, 18)) {
+            var state=ClientCache.PVP_STATE;
+            relayPicker=!state.getString("MyCard").isEmpty();
+            if (relayPicker && !DuelRoster.canRelay(state.getBoolean("MyTurn"),state.getInt("MyUlt"),
+                    state.getBoolean("RelayUsed"),state.getString("MyCard"))) return true;
+            pickerOpen=!pickerOpen;
+            if (pickerOpen) rebuildPickerCards();
+            playClick();
+            return true;
+        }
         if (inRect(mx, my, bx + (bw + gap) * 5, by, bw, 18)) {
             long now = net.minecraft.Util.getMillis();
             if (now < forfeitUntil) ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.FORFEIT));

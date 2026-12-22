@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "fatgoats:block/duel_arena"},
+    "facing=east":  {"model": "fatgoats:block/duel_arena", "y": 90},
+    "facing=south": {"model": "fatgoats:block/duel_arena", "y": 180},
+    "facing=west":  {"model": "fatgoats:block/duel_arena", "y": 270}
+  }
+}

@@ -18,6 +18,11 @@ public final class RulesCheck {
             assert card.hp()>0 && card.atk()>0 && card.element().matchupAgainst(card.element())==1f;
             assert RulesCheck.class.getResource("/assets/fatgoats/textures/card/"+card.id()+".png") != null;
         }
+        assert DuelRoster.canRelay(true, 50, false, "camila");
+        assert !DuelRoster.canRelay(true, 49, false, "camila");
+        assert !DuelRoster.canRelay(false, 100, false, "camila");
+        assert !DuelRoster.canRelay(true, 100, true, "camila");
+        assert !DuelRoster.canRelay(true, 100, false, "");
         var stale = new PlayerCardData();
         assert DuelRoster.available(null, stale).isEmpty();
         stale.getSquad().add("aaron");

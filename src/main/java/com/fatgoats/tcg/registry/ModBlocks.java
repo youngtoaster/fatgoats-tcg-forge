@@ -42,6 +42,11 @@ public final class ModBlocks {
     public static final RegistryObject<Block> DISPLAY_BINDER = BLOCKS.register("display_binder",
             () -> new CardDisplayBlock(displayProps(SoundType.WOOD), DisplayType.BINDER));
 
+    public static final RegistryObject<Block> ECLIPSE_ARENA = BLOCKS.register("eclipse_arena",
+            () -> new com.fatgoats.tcg.block.EclipseArenaBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE).strength(3.0f, 6.0f).sound(SoundType.AMETHYST)
+                    .lightLevel(state -> 14).noOcclusion()));
+
     public static final RegistryObject<Block> DUEL_ARENA = BLOCKS.register("duel_arena",
             () -> new DuelArenaBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GREEN)

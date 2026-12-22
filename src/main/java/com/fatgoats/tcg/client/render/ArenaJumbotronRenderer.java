@@ -35,6 +35,7 @@ import java.util.UUID;
  *  - 4 Sweeping Volumetric Stadium Spotlights + floating Millennium Pyramid Eye emblem!
  */
 public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotronBlockEntity> {
+    private final java.util.Map<ArenaJumbotronBlockEntity,Long> reveals = new java.util.WeakHashMap<>();
     private static final float SCREEN_Z = 0.64f;
     private static final float HOLO_Z = 1.25f;
     private static final float LEFT_X = -6.6f;
@@ -67,6 +68,10 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
         long now = System.currentTimeMillis();
         float timeSec = VaultTheme.seconds();
 
+        if (be.getBlockState().getBlock() instanceof com.fatgoats.tcg.block.EclipseArenaBlock) {
+            renderColiseum(be,pose,buffers,mc,facing,now,timeSec);
+            return;
+        }
         BlockPos linked = be.getLinkedTablePos();
         DuelTableWorldRenderer.DuelSnapshot d = null;
         if (linked != null) {
@@ -104,6 +109,46 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
         pose.popPose();
     }
 
+    private void renderColiseum(ArenaJumbotronBlockEntity be, PoseStack pose, MultiBufferSource buffers,
+                                 Minecraft mc, Direction facing, long now, float time) {
+        var pos = be.getBlockPos();
+        var duel = DuelTableWorldRenderer.getDuelAtTable(pos);
+        ArenaAudio.visible(be);
+        float distance = (float)Math.sqrt(pos.distToCenterSqr(mc.gameRenderer.getMainCamera().getPosition()));
+        if (distance>56) return;
+        long start = reveals.computeIfAbsent(be, core -> now);
+        float progress = Mth.clamp((now-start)/1550f,0,1);
+        float rise = progress*progress*(3-2*progress);
+        pose.pushPose();
+        pose.translate(.5,0,.5);
+        // The seating bowl unfurls first, then the suspended screens rise into place.
+        pose.mulPose(Axis.YP.rotationDegrees(16*(1-rise)));
+        float spread=.58f+.42f*Mth.sin(progress*Mth.HALF_PI);
+        pose.scale(spread,.04f+.96f*rise,spread);
+        pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
+        EclipseStage.venue(pose,buffers,time,distance,duel,now);
+        if (progress < .55f) { pose.popPose(); return; }
+        // Inward-facing scoreboards serve opposite sides. Both are bound to this exact anchor.
+        for (int bank=0;bank<2;bank++) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(bank*180));
+            pose.translate(0,9.12,-10.5);
+            pose.scale(.94f,.94f*Math.min(1,(progress-.54f)*3),.94f);
+            String winner = ArenaAudio.winner(pos);
+            if (duel == null) {
+                renderStandbyBroadcast(pose,buffers,mc.font,time);
+                if (winner != null) drawText(pose,buffers,mc.font,winner,0,3.48f,1.23f,.077f,0xffffdc80,true);
+            } else {
+                renderLiveBroadcast(pose,buffers,mc.font,mc,duel,now,time);
+                var key = com.fatgoats.tcg.client.ClientSetup.WATCH.getTranslatedKeyMessage().getString();
+                drawText(pose,buffers,mc.font,"TURN " + duel.turn() + "    /    [" + key + "] WATCH LIVE",
+                        0,3.15f,1.23f,.046f,0xffffdc80,true);
+            }
+            pose.popPose();
+        }
+        pose.popPose();
+    }
+
     private void renderStandbyBroadcast(PoseStack pose, MultiBufferSource buffers, Font font, float timeSec) {
         VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
         drawScreenPanel(solid, pose, LEFT_X, 0.0f, SCREEN_Z, 2.75f, 2.15f, 10, 16, 30, 98, 214, 245);
@@ -137,15 +182,15 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
         drawText(pose, buffers, font, "DUELIST A", LEFT_X, 0.25f, SCREEN_Z + 0.36f, 0.048f, 0xFFFFFFFF, false);
         drawText(pose, buffers, font, "READY", LEFT_X, -0.38f, SCREEN_Z + 0.36f, 0.038f, 0xFF8CFF9B, false);
 
-        drawText(pose, buffers, font, "✦ MILLENNIUM COLOSSEUM ✦", 0.0f, 1.84f, SCREEN_Z + 0.36f, 0.036f, 0xFFFFE57F, false);
+        drawText(pose, buffers, font, "✦ ECLIPSE COLISEUM ✦", 0.0f, 1.84f, SCREEN_Z + 0.36f, 0.036f, 0xFFFFE57F, false);
         drawText(pose, buffers, font, "CENTER DUEL FIELD OPEN", 0.0f, -1.42f, SCREEN_Z + 0.36f, 0.030f, 0xFFFFFFFF, false);
 
         drawText(pose, buffers, font, "● STANDBY • CAM 3", RIGHT_X, 1.72f, SCREEN_Z + 0.36f, 0.034f, 0xFFFF9EA6, false);
         drawText(pose, buffers, font, "DUELIST B / NPC", RIGHT_X, 0.25f, SCREEN_Z + 0.36f, 0.042f, 0xFFFFFFFF, false);
         drawText(pose, buffers, font, "READY", RIGHT_X, -0.38f, SCREEN_Z + 0.36f, 0.038f, 0xFF8CFF9B, false);
 
-        drawText(pose, buffers, font, "✦ MILLENNIUM COLOSSEUM ✦", 0.0f, -3.55f, HOLO_Z, 0.040f, 0xFFFFE57F, true);
-        drawText(pose, buffers, font, "Step to the center Duel Disk to begin a live match!", 0.0f, -4.22f, HOLO_Z, 0.026f, 0xFFFFFFFF, true);
+        drawText(pose, buffers, font, "✦ ECLIPSE COLISEUM ✦", 0.0f, -3.55f, HOLO_Z, 0.040f, 0xFFFFE57F, true);
+        drawText(pose, buffers, font, "Right-click the center table to begin", 0.0f, -4.22f, HOLO_Z, 0.026f, 0xFFFFFFFF, true);
     }
 
     private void renderLiveBroadcast(PoseStack pose, MultiBufferSource buffers, Font font,
@@ -171,6 +216,8 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
         // 3D Live LP energy bars embedded right inside Cam 1 & Cam 3!
         draw3DBar(solid, pose, LEFT_X, -1.78f, SCREEN_Z + 0.14f, 4.4f, 0.22f, d.lpA() / 4000f, 98, 224, 255);
         draw3DBar(solid, pose, RIGHT_X, -1.78f, SCREEN_Z + 0.14f, 4.4f, 0.22f, d.lpB() / 4000f, 255, 102, 118);
+        draw3DBar(solid,pose,LEFT_X,-2f,SCREEN_Z+.16f,4.4f,.067f,d.ultA()/100f,255,204,100);
+        draw3DBar(solid,pose,RIGHT_X,-2f,SCREEN_Z+.16f,4.4f,.067f,d.ultB()/100f,255,204,100);
         // Live HYPE bar embedded right inside Cam 2 bottom!
         draw3DBar(solid, pose, 0.0f, -1.90f, SCREEN_Z + 0.14f, 4.8f, 0.20f, d.hype() / 100f,
                 d.hype() >= 100 ? 255 : 245, d.hype() >= 100 ? 115 : 202, d.hype() >= 100 ? 248 : 86);
@@ -188,45 +235,36 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
 
         // CAM 3 — Live 3D Duelist B / NPC Goat Duelist Avatar on mini pedestal
         boolean bAtk = animActive && !d.animFromA() && (d.animKind() == 1 || d.animKind() == 3);
+        solid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
         CardRenderUtil.renderBox(solid, pose, RIGHT_X - 0.72f, -0.96f, SCREEN_Z + 0.24f, RIGHT_X + 0.72f, -0.82f, SCREEN_Z + 0.96f, 172, 48, 62, 255, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         renderPlayerCamAvatar(pose, buffers, mc, d.idB(), d.isNpc(), d.npcDiff(),
                 RIGHT_X, -0.82f, SCREEN_Z + 0.56f, 0.98f, bAtk, at, timeSec, -16f);
 
-        // CAM 2 — Live 3D Cards at Play (respects ATK vertical vs DEF horizontal rotation!)
-        float aOffX = 0f, aOffY = Mth.sin(timeSec * 2.5f) * 0.06f, bOffX = 0f, bOffY = Mth.sin(timeSec * 2.5f + 1.4f) * 0.06f;
-        if (animActive) {
-            float lunge = Mth.sin(Math.min(1f, at * 1.4f) * (float) Math.PI);
-            if (d.animKind() == 1) {
-                if (d.animFromA()) aOffX += lunge * 0.95f;
-                else bOffX -= lunge * 0.95f;
-            } else if (d.animKind() == 3) {
-                float lift = Mth.sin(at * (float) Math.PI);
-                if (d.animFromA()) { aOffY += lift * 0.30f; aOffX += lunge * 0.45f; }
-                else { bOffY += lift * 0.30f; bOffX -= lunge * 0.45f; }
-            } else if (d.animKind() == 4) {
-                float shake = (1f - at) * 0.18f;
-                if (d.animFromA()) bOffX += Mth.sin(timeSec * 45f) * shake;
-                else aOffX += Mth.sin(timeSec * 45f) * shake;
+        // Alternate the face close-up and the actual character meshes. Cut to the action on a strike.
+        boolean action = animActive && (d.animKind()==1 || d.animKind()==3 || d.animKind()==4);
+        boolean cast = animActive && d.animKind()>=5;
+        boolean fighters = action || cast || ((int)(timeSec / 5) & 1) == 0;
+        for (int side=-1;side<=1;side+=2) {
+            boolean a = side < 0;
+            CardDefinition def = a ? defA : defB;
+            if (def == null) continue;
+            boolean active = a==d.animFromA();
+            boolean defense = a?d.defModeA():d.defModeB();
+            float rush = action && active ? Mth.sin(Mth.PI*Mth.clamp(at*1.4f,0,1)) : 0;
+            float hit = action && !active ? Math.max(0,Mth.sin((at-.23f)*Mth.PI*1.4f)) : 0;
+            pose.pushPose();
+            pose.translate(side*(1.32f-.68f*rush+.15f*hit),fighters ? -1.03f : .04f,SCREEN_Z+1.08f);
+            pose.mulPose(Axis.YP.rotationDegrees(-side*(fighters?42:12)+Mth.sin(timeSec*1.3f)*10));
+            if (fighters) {
+                float zoom = 1.10f + .16f*rush;
+                pose.scale(zoom,zoom,zoom);
+                CardCharacterModels.renderCharacter(buffers,pose,def,timeSec,
+                        cast && active ? Math.min(1,at*2) : 1, action && active ? at : 0, hit, defense);
+            } else {
+                if (defense) pose.mulPose(Axis.ZP.rotationDegrees(90));
+                pose.scale(1.78f,1.78f,1.78f);
+                CardRenderUtil.renderCard3D(pose,buffers,def,false,false,0,CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,timeSec);
             }
-        }
-        if (defA != null) {
-            pose.pushPose();
-            pose.translate(-1.32f + aOffX, 0.0f + aOffY, SCREEN_Z + 0.44f);
-            pose.mulPose(Axis.YP.rotationDegrees(10f));
-            if (d.defModeA()) pose.mulPose(Axis.ZP.rotationDegrees(90f));
-            pose.scale(1.42f, 1.42f, 1.42f);
-            CardRenderUtil.renderCard3D(pose, buffers, defA, false, false, 0,
-                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
-            pose.popPose();
-        }
-        if (defB != null) {
-            pose.pushPose();
-            pose.translate(1.32f + bOffX, 0.0f + bOffY, SCREEN_Z + 0.44f);
-            pose.mulPose(Axis.YP.rotationDegrees(-10f));
-            if (d.defModeB()) pose.mulPose(Axis.ZP.rotationDegrees(-90f));
-            pose.scale(1.42f, 1.42f, 1.42f);
-            CardRenderUtil.renderCard3D(pose, buffers, defB, false, false, 0,
-                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
             pose.popPose();
         }
 
@@ -290,13 +328,15 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
         drawText(pose, buffers, font, d.lpA() + " LP • " + d.koA() + " KO • " + (d.defModeA() ? "DEF" : "ATK"),
                 LEFT_X, -1.42f, SCREEN_Z + 0.78f, 0.025f, d.turnA() ? 0xFFFFE57F : 0xFFFFFFFF, false);
 
-        drawText(pose, buffers, font, (blinkOnAir ? "● LIVE" : "○ LIVE") + "  •  CAM 2: BATTLE FIELD", 0.0f, 1.88f, SCREEN_Z + 0.78f, 0.030f, 0xFFFFE57F, false);
+        drawText(pose, buffers, font, (blinkOnAir ? "● LIVE" : "○ LIVE") + (fighters ? "  /  FIELD CAM" : "  /  CARD CAM"), 0.0f, 1.88f, SCREEN_Z + 0.78f, 0.030f, 0xFFFFE57F, false);
         drawText(pose, buffers, font, "VS", 0.0f, 0.14f, SCREEN_Z + 0.84f, 0.048f, 0xFFFFE57F, true);
         if (animActive && d.animKind() > 0) {
             String pop = switch (d.animKind()) {
                 case 2 -> "✦ COUNTER SHIELD! ✦";
                 case 3 -> "★ ULTIMATE -" + d.animDmg() + " ★";
                 case 4 -> "☠ KO! -" + d.animDmg();
+                case 5 -> "SUMMON";
+                case 6 -> "RELAY";
                 default -> "-" + d.animDmg() + " DMG";
             };
             drawText(pose, buffers, font, pop, 0.0f, 1.05f + at * 0.35f, SCREEN_Z + 0.92f, 0.038f, 0xFFFFE57F, true);
@@ -310,7 +350,7 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
                 RIGHT_X, -1.42f, SCREEN_Z + 0.78f, 0.025f, !d.turnA() ? 0xFFFFE57F : 0xFFFFFFFF, false);
 
         // Projected Millennium Holograms directly BELOW the 3 screens!
-        drawText(pose, buffers, font, "✦ MILLENNIUM SCOREBOARD ✦", 0.0f, -3.10f, HOLO_Z, 0.032f, 0xFFFFE57F, true);
+        drawText(pose, buffers, font, "✦ ECLIPSE  /  LIVE ✦", 0.0f, -3.10f, HOLO_Z, 0.032f, 0xFFFFE57F, true);
         String score = d.nameA() + "  " + d.lpA() + " LP [" + d.koA() + "]   VS   [" + d.koB() + "] " + d.lpB() + " LP  " + d.nameB();
         drawText(pose, buffers, font, score, 0.0f, -3.68f, HOLO_Z, 0.024f, 0xFFFFFFFF, true);
         drawText(pose, buffers, font, (d.turnA() ? "◀ " + d.nameA() + "'s TURN" : d.nameB() + "'s TURN ▶") + "  •  HYPE " + d.hype() + "%",
@@ -324,7 +364,7 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
     private void renderAnimatedCrowd(PoseStack pose, MultiBufferSource buffers, float timeSec,
                                      boolean duelActive, boolean hypedAction, int hype) {
         VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
-        VertexConsumer stickVc = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
+        VertexConsumer stickVc = vc;
         int L = CardRenderUtil.FULL_BRIGHT, O = OverlayTexture.NO_OVERLAY;
 
         float excitement = hypedAction ? 2.8f : (duelActive ? (1.2f + hype / 100f) : 0.45f);
@@ -440,10 +480,15 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
             pose.popPose();
             return;
         }
+        float yaw = 0, pitch = 0;
         ResourceLocation skin = null;
         if (mc.level != null && playerId != null) {
             Player p = mc.level.getPlayerByUUID(playerId);
-            if (p instanceof AbstractClientPlayer acp) skin = acp.getSkinTextureLocation();
+            if (p instanceof AbstractClientPlayer acp) {
+                skin = acp.getSkinTextureLocation();
+                yaw = Mth.clamp(Mth.wrapDegrees(acp.getYHeadRot()-acp.yBodyRot),-55,55);
+                pitch = Mth.clamp(acp.getXRot(),-40,40);
+            }
         }
         float bob = Mth.sin(timeSec * 2.6f) * 0.04f;
         float armPitch = attacking ? -72f * Mth.sin(Math.min(1f, at * 1.4f) * (float) Math.PI) : (Mth.sin(timeSec * 2.0f) * 8f);
@@ -456,7 +501,13 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
 
         if (skin != null) {
             VertexConsumer skinVc = buffers.getBuffer(RenderType.entityCutoutNoCull(skin));
+            pose.pushPose();
+            pose.translate(0,1.44,0);
+            pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+            pose.mulPose(Axis.XP.rotationDegrees(pitch));
+            pose.translate(0,-1.44,0);
             drawTexturedBox(skinVc, pose, -0.25f, 1.44f, -0.25f, 0.25f, 1.94f, 0.25f, 0, 0, 8, 8, 8, L, O);
+            pose.popPose();
             drawTexturedBox(skinVc, pose, -0.25f, 0.72f, -0.13f, 0.25f, 1.44f, 0.13f, 16, 16, 8, 12, 4, L, O);
             pose.pushPose();
             pose.translate(-0.37f, 1.38f, 0f);

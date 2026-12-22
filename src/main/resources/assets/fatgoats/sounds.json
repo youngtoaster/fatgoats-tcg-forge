@@ -1,0 +1,5 @@
+{
+  "arena.score": {"sounds":[{"name":"fatgoats:eclipse","stream":true}]},
+  "arena.stands": {"sounds":[{"name":"fatgoats:stands","stream":true}]},
+  "arena.cheer": {"sounds":["fatgoats:cheer"],"subtitle":"subtitles.fatgoats.cheer"}
+}

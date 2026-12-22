@@ -62,7 +62,7 @@ public final class DuelArenaAudio {
         if (event.phase != TickEvent.Phase.END || !musicEnabled) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.isPaused()) return;
-        if (DuelTableWorldRenderer.getActiveDuelsNear(mc.player.blockPosition(), 28.0).isEmpty()) {
+        if (com.fatgoats.tcg.client.render.ArenaAudio.nearby() || DuelTableWorldRenderer.getActiveDuelsNear(mc.player.blockPosition(), 28.0).isEmpty()) {
             step = 0;
             tickAccum = 0;
             return;
