@@ -34,8 +34,12 @@ public final class FlightCheck {
                         if(camera==eye || camera==front || camera==rear)
                             assert Math.abs(ray.dot(side))<Math.abs(ray.dot(forward))*1.24 : "outside frame";
                     }
-                    Vec3 grip=frame.local(.01*Rift.GRIP_X,-.03,.05+.01*Rift.GRIP_Z);
+                    Vec3 grip=frame.local(aim.side()*.01*Rift.GRIP_X,-.03,.05+.01*Rift.GRIP_Z);
                     assert grip.distanceToSqr(camera)<frame.card().distanceToSqr(camera);
+                    Vec3 ray=grip.subtract(camera);
+                    if(camera==front || camera==eye || camera==rear)
+                        assert Math.abs(ray.dot(side))+.18<Math.abs(ray.dot(forward))*1.24 : "recall clipped";
+                    if(camera==rear)assert Math.abs(ray.dot(side))*4/ray.dot(forward)>.3 : "grip behind head";
                 }
             }
         }

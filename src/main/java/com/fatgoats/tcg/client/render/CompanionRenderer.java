@@ -190,12 +190,13 @@ public final class CompanionRenderer {
             pose.popPose();
             if(opening(back,age)>0){
                 pose.scale(.01f,.01f,.01f*FlightFrame.DEPTH);
-                var mesh=buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
+                // Mirror the grip for left-hand casts. Reflection reverses the quad winding.
+                var mesh=buffers.getBuffer(RenderType.entityCutoutNoCull(CardRenderUtil.WHITE));
                 var pos=pose.last().pose();
                 var n=pose.last().normal();
-                Rift.draw((x,y,z,nx,ny,nz,color)->mesh.vertex(pos,x,y,z)
+                Rift.draw((x,y,z,nx,ny,nz,color)->mesh.vertex(pos,x*launch.side(),y,z)
                         .color(color>>16&255,color>>8&255,color&255,255).uv(.5f,.5f)
-                        .overlayCoords(NO_OVERLAY).uv2(FULL_BRIGHT).normal(n,nx,ny,nz).endVertex(),
+                        .overlayCoords(NO_OVERLAY).uv2(FULL_BRIGHT).normal(n,nx*launch.side(),ny,nz).endVertex(),
                         s.def.accentRgb(),back,age);
             }
             pose.popPose();
@@ -204,7 +205,7 @@ public final class CompanionRenderer {
         Vec3 rest=s.previous.lerp(s.center,partial);
         float trail=back?1-ease(age,2,GRAB-2):ease(age,30,FLY);
         double reach=back?(age<GRAB?1:FlightSequence.reach(age)):ease(age,RIP-2,29);
-        Vec3 emerging=frame.local((back?Rift.GRIP_X*.01:.11)*reach,
+        Vec3 emerging=frame.local(launch.side()*(back?Rift.GRIP_X*.01:.11)*reach,
                 -.03+(back?0:.12*Math.sin(Math.PI*reach)),.05+(back?Rift.GRIP_Z*.01:.74)*reach);
         double arc=Math.sin(trail*Math.PI);
         // A recall from behind or from the opposite shoulder should arc above the player's head.

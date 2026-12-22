@@ -2,22 +2,22 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> Grab the latest compiled JAR (`fatgoats-1.20.1-18.0.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> Grab the latest compiled JAR (`fatgoats-1.20.1-18.1.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
 
-## World companions in 18.0.0
+## World companions in 18.1.0
 
-Hold a trading card and **Shift + right-click**. Choose **Summon Card** beneath the flip button. Your card floats up, a rift opens and the fighter flies free. The companion trails to the side as you move and circles into view when you stop. Nearby players see it too. The projection is cosmetic and has no hitbox.
+Hold a trading card and **Shift + right-click**. Choose **Summon Card** beneath the flip button. The card shoots forward from your casting hand, a rift opens and the fighter flies free. Your companion follows your movement and hovers to one side when you stop. Look directly at it to see it up close. The projection is cosmetic and has no hitbox.
 
 [![Camila leaving the card and returning through a rift](docs/world-summon.gif)](docs/world-summon.gif)
 
-The animation above is a standalone render of the model, card and rift. Use third-person view to watch your companion follow you in Minecraft.
+The animation above is a standalone render of the model, card and rift. Press **F5** to cycle through both third-person views. Nearby players within 48 blocks can watch the throw and recall, including those who arrive during the animation. The direction locks when you cast. The card and rift turn toward each viewer.
 
 - **Recall Card** on the same copy brings it back. A hand reaches through the rift and pulls the fighter home. Summon a different card to recall your current companion first.
 - Only the active copy shows an empty landscape. Each card has a new background inspired by its original setting. The normal face returns on recall. The back, foil, sleeve and grading stay intact.
 - Summoning from a stack separates one copy. Leave one inventory slot free for the other copies. Keep the card in your inventory while it is out. Changing your selected slot is fine.
 - Your companion disappears if the source leaves your inventory, you die or you disconnect. During a table duel the follower is hidden so you can see the match.
-- Install the same 18.0.0 JAR on clients and server. This version changes the network protocol.
+- Install the same 18.1.0 JAR on clients and server. This version changes the network protocol.
 
 ## Duel miniatures in 17.0.0
 
@@ -45,7 +45,7 @@ Spectators can press **V** within 20 blocks of a visible live table. Choose **1*
 
 ![The 31 new item icons](docs/inventory.png)
 
-Install the same build on the server and clients. Version 18.0 changes the network protocol to synchronize companions. Remove the previous JAR before starting Minecraft. The existing card IDs and player save format are unchanged.
+Install the same build on the server and clients. Version 18.1 uses network protocol 7 to share the direction and hand of each cast. Remove the previous JAR before starting Minecraft. The existing card IDs and player save format are unchanged.
 
 The [update notes](CHANGELOG.md) cover the redesigned screens, item art, new recipes, combat changes and animation work. The [latest release](https://github.com/youngtoaster/fatgoats-tcg-forge/releases/latest) includes the installable mod.
 

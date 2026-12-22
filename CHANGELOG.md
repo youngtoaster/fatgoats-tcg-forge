@@ -1,3 +1,10 @@
+## 18.1.0 · Companion visibility and card throws
+
+- Looking directly at a companion keeps it visible at full size. Turning in place no longer swings it away from you.
+- Summon and recall send the card forward past the casting shoulder. Both third-person cameras and nearby players can see the rift and the hand. The held copy hides while the card is in flight.
+- The server shares the casting hand, aim and animation timing with tracking players, including late arrivals. Update clients and server together for protocol 7.
+- Card art, collection data and duel rules are unchanged.
+
 ## 18.0.0 · World companions
 
 - Hold any of the 48 cards, Shift + right-click and choose **Summon Card**. Watch the fighter tear free and fly alongside you. Nearby players can see it, including players arriving mid-flight.

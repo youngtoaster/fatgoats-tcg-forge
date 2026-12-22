@@ -10,7 +10,7 @@ public final class FlightSequence {
         public int side(){return rightHand?1:-1;}
         public double forward(float lift){return .56+1.64*lift;}
         public double lateral(float lift){return side()*(.42+.65*lift);}
-        public double height(float lift){return -.46+.72*lift+.24*Math.sin(Math.PI*lift);}
+        public double height(float lift){return -.46+.66*lift+.24*Math.sin(Math.PI*lift);}
         public float orbit(float heading,double cruising,double time){
             return heading+side()*(float)(56+76*cruising+8*Math.sin(time*.83));
         }
