@@ -15,6 +15,8 @@ final class SummonCheck implements Sculpt.Sink {
 
     @Override public void vertex(float x,float y,float z,float nx,float ny,float nz,int color) {
         assert Float.isFinite(x+y+z) && Math.abs(x)<6 && Math.abs(y)<6 && Math.abs(z)<6;
+        // The summon origin sits 0.05 blocks above the play surface.
+        assert y>=-.04f : "Below table surface at "+y;
         assert Math.abs(nx*nx+ny*ny+nz*nz-1)<.001f;
         assert (color & 0xff000000)==0;
         float[] v=quad[count%4];
@@ -55,6 +57,13 @@ final class SummonCheck implements Sculpt.Sink {
                 assert idle!=check.pose(id,screen,3,1,0,0,false) : id+" idle";
                 assert idle!=check.pose(id,screen,2,1,0,0,true) : id+" guard";
                 assert idle!=check.pose(id,screen,2,1,0,.85,false) : id+" recoil";
+                if (!screen) for (int i=0;i<=32;i++) {
+                    double f=i/32.;
+                    check.pose(id,false,8*f,1,0,0,false);
+                    check.pose(id,false,8*f,1,f,0,false);
+                    check.pose(id,false,8*f,1,0,f,false);
+                    check.pose(id,false,8*f,1,0,0,true);
+                }
                 for(double f:new double[]{0,.25,.65})assert idle!=check.pose(id,screen,2,f,0,0,false) : id+" entry";
                 for(double f:new double[]{.1,.4,.75})assert idle!=check.pose(id,screen,2,1,f,0,false) : id+" attack";
             }

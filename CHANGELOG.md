@@ -1,3 +1,8 @@
+## 16.0.1 · Table clearance
+
+- Raised the lowest sweep of the nine tails and adjusted the guarded golf swing. Recoil and summoning sparks now clear the table.
+- Added a regression check sampling 33 frames each of idle, strike, guard and recoil for all 48 models.
+
 ## 16.0.0 · All 48 duel summons rebuilt
 
 - Summon a card to see the new articulated miniature on the table and on both live screen banks. The new models have moving joints, expressions, individually styled costumes and equipment, with twelve attack motions across the roster.

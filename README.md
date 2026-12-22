@@ -2,7 +2,7 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> **Downloads:** Grab the latest compiled JAR (`fatgoats-1.20.1-16.0.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> **Downloads:** Grab the latest compiled JAR (`fatgoats-1.20.1-16.0.1.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
 
 ## Summons in 16.0.0

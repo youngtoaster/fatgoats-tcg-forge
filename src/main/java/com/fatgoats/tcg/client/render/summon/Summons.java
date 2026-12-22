@@ -37,7 +37,7 @@ public final class Summons extends Figures {
             }
             for(int i=0;i<9;i++){
                 double a=entry*5+i*PI*2/9;
-                jewel(i%2==0?magic:WHITE,32*cos(a),entry*(42+i*6),32*sin(a),.15+2*vanish);
+                jewel(i%2==0?magic:WHITE,32*cos(a),5+entry*(42+i*6),32*sin(a),.15+2*vanish);
             }
         }
         push(0,1+jump+sin(PI*entry)*9,0);
@@ -94,7 +94,7 @@ public final class Summons extends Figures {
             box(INK,ankleX,footY,ankleZ+2,6,4.6,9);
             box(tint(pants,1.4),ankleX,footY-3,ankleZ+2,6.2,1.5,9);
         }
-        push(0,hips+.65*sway,0);
+        push(0,hips+.65*sway+4.2*hit,0);
         double twist=switch(c.move) {
             case SWING,CUT -> 38*wind-48*strike;
             case DASH,THRUST,PUNCH -> 15*wind-23*strike;
@@ -107,7 +107,7 @@ public final class Summons extends Figures {
             case stealth,stealth_lee_clan -> 12;
             default -> 0;
         };
-        tilt(lean+guard*9+strike*10-wind*6-hit*24);
+        tilt(lean+guard*9+strike*10-wind*6-hit*16);
         turn(twist);roll(hit*10+1.5*sway);
         push(0,-29,0);
         uniform();
@@ -238,7 +238,7 @@ public final class Summons extends Figures {
             }
             case syd,mr_lean_party_king,devin_pregame_couch -> cup(c==Cast.syd?0xf4bb79:WHITE);
             case nkosi -> {
-                roll(28+110*wind-146*strike);tilt(154-64*wind-87*strike);
+                roll(guard>0?35:28+110*wind-146*strike);tilt(guard>0?88:154-64*wind-87*strike);
                 line(STEEL,0,-6,0,0,38,0,1.4);box(INK,-4,38,0,6,3,4);
             }
             case berry_host -> {roll(21);line(INK,0,-6,0,0,12,0,2.5);bead(STEEL,0,14,0,5);ring(SKY,0,12,0,4.8);}
@@ -349,9 +349,9 @@ public final class Summons extends Figures {
             case toaster_tailed_beast -> {
                 for(int j=-4;j<=4;j++) {
                     push(0,32,-8);
-                    roll(j*25+sway*5);
+                    roll(j*21+sway*3);
                     for(int i=0;i<5;i++){
-                        tilt(-7+4*sin(beat+i+j));roll(j*1.4+4*sin(beat+j-i*.9)+strike*6);
+                        tilt(-7+4*sin(beat+i+j));roll(j*.88+2*sin(beat+j-i*.9)+strike*2);
                         oval(i==4?LIGHT:i%2==1?0xffbc21:0xff7921,0,7,0,5+i*.55,11,5,0);
                         push(0,13,0);
                     }
