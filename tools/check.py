@@ -53,6 +53,8 @@ if len(sys.argv)>1:
         assert jar.testzip() is None
         assert 'com/fatgoats/tcg/client/screen/BroadcastScreen.class' in jar.namelist()
         assert "com/fatgoats/tcg/client/render/summon/Summons.class" in jar.namelist()
+        assert "com/fatgoats/tcg/data/SummonSequence.class" in jar.namelist()
+        assert "com/fatgoats/tcg/quest/PlaySequenceTest.class" not in jar.namelist()
         assert "com/fatgoats/tcg/client/render/SolidVisionMesh.class" not in jar.namelist()
         assert 'com/fatgoats/tcg/TableAndSleeveTests.class' not in jar.namelist()
         assert b'm_90584_(DDD)V' in jar.read('META-INF/accesstransformer.cfg')

@@ -242,7 +242,7 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
 
         // Alternate the face close-up and the actual character meshes. Cut to the action on a strike.
         boolean action = animActive && (d.animKind()==1 || d.animKind()==3 || d.animKind()==4);
-        boolean cast = animActive && d.animKind()>=5;
+        boolean cast = d.playing();
         boolean fighters = action || cast || ((int)(timeSec / 5) & 1) == 0;
         for (int side=-1;side<=1;side+=2) {
             boolean a = side < 0;
@@ -252,15 +252,30 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
             boolean defense = a?d.defModeA():d.defModeB();
             float rush = action && active ? Mth.sin(Mth.PI*Mth.clamp(at*1.4f,0,1)) : 0;
             float hit = action && !active ? Math.max(0,Mth.sin((at-.23f)*Mth.PI*1.4f)) : 0;
+            var play=a?d.playA():d.playB();
             pose.pushPose();
-            pose.translate(side*(1.32f-.68f*rush+.15f*hit),fighters ? -1.03f : .04f,SCREEN_Z+1.08f);
-            pose.mulPose(Axis.YP.rotationDegrees(-side*(fighters?42:12)+Mth.sin(timeSec*1.3f)*10));
-            if (fighters) {
+            pose.translate(side*(1.32f-.68f*rush+.15f*hit),0,SCREEN_Z+1.08f);
+            float targetYaw=-side*42+Mth.sin(timeSec*1.3f)*10;
+            if (play.active()) {
+                // The live close-up follows the same card, even if both players open together.
+                pose.pushPose();
+                pose.translate(0,.04f-1.10f*play.slide(),0);
+                pose.mulPose(Axis.XP.rotationDegrees(play.tilt()));
+                float scale=play.scale()*(1.48f-.45f*play.slide());
+                pose.scale(scale,scale,scale);
+                CardRenderUtil.renderCard3D(pose,buffers,def,false,false,0,CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,timeSec);
+                pose.popPose();
+            }
+            if (fighters && play.visible()) {
+                pose.translate(0,-1.03f,0);
+                pose.mulPose(Axis.YP.rotationDegrees(play.turn()*targetYaw));
                 float zoom = 1.10f + .16f*rush;
                 pose.scale(zoom,zoom,zoom);
-                CardCharacterModels.render(buffers,pose,def,timeSec,
-                        cast && active ? Math.min(1,at*2) : 1, action && active ? at : 0, hit, defense || (a ? d.guardA() : d.guardB()),true);
-            } else {
+                CardCharacterModels.render(buffers,pose,def,timeSec,play.spawn(),
+                        action && active ? at : 0, hit, defense || (a ? d.guardA() : d.guardB()),true);
+            } else if(!play.active()) {
+                pose.translate(0,.04f,0);
+                pose.mulPose(Axis.YP.rotationDegrees(-side*12+Mth.sin(timeSec*1.3f)*10));
                 if (defense) pose.mulPose(Axis.ZP.rotationDegrees(90));
                 pose.scale(1.78f,1.78f,1.78f);
                 CardRenderUtil.renderCard3D(pose,buffers,def,false,false,0,CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,timeSec);
@@ -328,15 +343,13 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
         drawText(pose, buffers, font, d.lpA() + " LP • " + d.koA() + " KO • " + (d.defModeA() ? "DEF" : "ATK"),
                 LEFT_X, -1.42f, SCREEN_Z + 0.78f, 0.025f, d.turnA() ? 0xFFFFE57F : 0xFFFFFFFF, false);
 
-        drawText(pose, buffers, font, (blinkOnAir ? "● LIVE" : "○ LIVE") + (fighters ? "  /  FIELD CAM" : "  /  CARD CAM"), 0.0f, 1.88f, SCREEN_Z + 0.78f, 0.030f, 0xFFFFE57F, false);
+        drawText(pose, buffers, font, (blinkOnAir ? "● LIVE" : "○ LIVE") + (cast ? "  /  "+(d.featuredA()?d.playA():d.playB()).phase() : fighters ? "  /  FIELD CAM" : "  /  CARD CAM"), 0.0f, 1.88f, SCREEN_Z + 0.78f, 0.030f, 0xFFFFE57F, false);
         drawText(pose, buffers, font, "VS", 0.0f, 0.14f, SCREEN_Z + 0.84f, 0.048f, 0xFFFFE57F, true);
-        if (animActive && d.animKind() > 0) {
+        if (animActive && d.animKind() > 0 && d.animKind()<5) {
             String pop = switch (d.animKind()) {
                 case 2 -> "✦ COUNTER SHIELD! ✦";
                 case 3 -> "★ ULTIMATE -" + d.animDmg() + " ★";
                 case 4 -> "☠ KO! -" + d.animDmg();
-                case 5 -> "SUMMON";
-                case 6 -> "RELAY";
                 default -> "-" + d.animDmg() + " DMG";
             };
             drawText(pose, buffers, font, pop, 0.0f, 1.05f + at * 0.35f, SCREEN_Z + 0.92f, 0.038f, 0xFFFFE57F, true);

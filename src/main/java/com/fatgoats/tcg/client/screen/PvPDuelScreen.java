@@ -1,6 +1,8 @@
 package com.fatgoats.tcg.client.screen;
 
 import com.fatgoats.tcg.client.ClientCache;
+import com.fatgoats.tcg.client.render.DuelTableWorldRenderer;
+import com.fatgoats.tcg.data.SummonSequence;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.DuelRoster;
 import com.fatgoats.tcg.data.ModCards;
@@ -104,7 +106,8 @@ public class PvPDuelScreen extends VaultScreen {
             line++;
         }
         g.drawString(font,"Shift  Log",topX,topY+33,0xffbac8e3);
-        boolean relayReady = DuelRoster.canRelay(myTurn,ult,t.getBoolean("RelayUsed"),myCardId);
+        var play=DuelTableWorldRenderer.localPlay(false);
+        boolean relayReady = !play.active() && DuelRoster.canRelay(myTurn,ult,t.getBoolean("RelayUsed"),myCardId);
         // One-click Music Mute toggle in top-right corner!
         int mxBtn = Math.min(width - 62, topX + topW - 58);
         boolean musicOn = com.fatgoats.tcg.client.DuelArenaAudio.musicEnabled;
@@ -124,6 +127,10 @@ public class PvPDuelScreen extends VaultScreen {
                 hint = t.getBoolean("RelayUsed") ? "Relay used this match" : "Relay once • Switch card for 50% Ultimate • Ends your turn";
             if (mx >= width/2-75 && mx<width/2-4 && my>=height-29 && my<height-11 && mcDef!=null)
                 hint = "Switch stance • Defense reduces incoming damage";
+            if(play.active()) {
+                hint=play.phase()+(mcDef==null?"   /   Pick your card":"");
+                VaultTheme.drawProgressBar(g,width/2-55,height-64,110,2,play.age()/SummonSequence.READY,0xf8c572);
+            }
             g.drawCenteredString(font,hint,width/2,height-73,VaultTheme.GOLD_BRIGHT);
         }
 
@@ -141,7 +148,7 @@ public class PvPDuelScreen extends VaultScreen {
         g.fill(barX, barY, barX + barW, barY + 28, 0xDE0A0D16);
 
         int by = barY + 5;
-        boolean canAct = myTurn && mcDef != null;
+        boolean canAct = !play.active() && myTurn && mcDef != null;
         int gap = 4;
         int bw = (barW - 14 - gap * 5) / 6;
         int bx = barX + 7;
@@ -264,6 +271,7 @@ public class PvPDuelScreen extends VaultScreen {
         if (inRect(mx, my, bx, by, bw, 18)) {
             var state=ClientCache.PVP_STATE;
             relayPicker=!state.getString("MyCard").isEmpty();
+            if (relayPicker && DuelTableWorldRenderer.localPlay(false).active()) return true;
             if (relayPicker && !DuelRoster.canRelay(state.getBoolean("MyTurn"),state.getInt("MyUlt"),
                     state.getBoolean("RelayUsed"),state.getString("MyCard"))) return true;
             pickerOpen=!pickerOpen;
@@ -278,7 +286,7 @@ public class PvPDuelScreen extends VaultScreen {
             playClick();
             return true;
         }
-        if (my >= by && my < by + 18 && (!ClientCache.PVP_STATE.getBoolean("MyTurn") || ClientCache.PVP_STATE.getString("MyCard").isEmpty())) return true;
+        if (my >= by && my <= by + 18 && (DuelTableWorldRenderer.localPlay(false).active() || !ClientCache.PVP_STATE.getBoolean("MyTurn") || ClientCache.PVP_STATE.getString("MyCard").isEmpty())) return true;
         if (inRect(mx, my, bx + (bw + gap), by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.ATTACK)); playClick(); return true; }
         if (inRect(mx, my, bx + (bw + gap) * 2, by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.TOGGLE_MODE)); playClick(); return true; }
         if (inRect(mx, my, bx + (bw + gap) * 3, by, bw, 18)) { ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.GUARD)); playClick(); return true; }

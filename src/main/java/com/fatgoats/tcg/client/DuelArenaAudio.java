@@ -50,13 +50,6 @@ public final class DuelArenaAudio {
         }
     }
 
-    public static void playSummonChime() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !musicEnabled) return;
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL.value(), 1.25f, 0.28f));
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f, 0.22f));
-    }
-
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !musicEnabled) return;

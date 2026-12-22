@@ -42,7 +42,7 @@ public final class Summons extends Figures {
         }
         push(0,1+jump+sin(PI*entry)*9,0);
         size(.035+.965*entry);
-        turn(vanish*(c.move==Cast.Move.DASH?355:106));
+        // The duel scene owns yaw so the miniature emerges facing the player.
         double landing=sin(PI*entry)*vanish;
         scale(1-.22*landing,1+.5*landing,1-.22*landing);
         if(c==Cast.yungdoor) door();

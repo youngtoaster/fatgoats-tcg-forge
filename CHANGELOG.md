@@ -1,3 +1,10 @@
+## 16.1.0 · Card reveals and summon animations
+
+- Each card stands upright before gliding onto the field. Once it lands, the fighter rises facing its owner, pauses, then turns toward the opponent.
+- The table, arena screens and spectator Director camera follow the same timing for all 48 cards, Relay swaps and NPC replacements. Spectators joining mid-play see the current phase.
+- Both players can fill empty slots together. Combat waits until the last fighter has turned. You can still forfeit at any time.
+- Update both server and clients for the new network protocol. Card faces, backs and save data are unchanged.
+
 ## 16.0.1 · Table clearance
 
 - Raised the lowest sweep of the nine tails and adjusted the guarded golf swing. Recoil and summoning sparks now clear the table.

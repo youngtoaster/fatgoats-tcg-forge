@@ -79,13 +79,20 @@ public final class BroadcastScreen extends VaultScreen {
         Vec3 center=Vec3.atCenterOf(screen.table).add(0,1.06,0);
         Vec3 target=center;
         Vec3 offset;
-        if (angle==2) offset=new Vec3(.025,6.3,1.35);
+        if(screen.shot==0 && d.playing()) {
+            boolean a=d.featuredA();
+            var play=a?d.playA():d.playB();
+            // Stay on the owner's side for the complete reveal instead of cutting mid-turn.
+            target=center.add(play.x(a),play.aimHeight()-.76f,play.z(a));
+            double side=a?-1:1;
+            offset=new Vec3(-side*play.slide()*1.65,.35+1.05*play.slide(),side*(2.35+.65*play.turn()));
+        } else if (angle==2) offset=new Vec3(.025,6.3,1.35);
         else if (angle>=3) {
             int sign=angle==3 ? -1 : 1;
             offset=new Vec3(-sign*1.36,1.25,sign*4.42);
             target=center.add(sign*.24,.04,0);
         } else offset=new Vec3(5.55*Math.sin(time*.38),2.75+.62*Math.sin(time*.62),5.55*Math.cos(time*.38));
-        double zoom=screen.zoom*(screen.shot==0 && hit ? 1-.17*Mth.sin(beat*Mth.PI) : 1);
+        double zoom=screen.zoom*(screen.shot==0 && hit && !d.playing() ? 1-.17*Mth.sin(beat*Mth.PI) : 1);
         Vec3 wanted=target.add(offset.scale(zoom));
         var obstruction=mc.level.clip(new ClipContext(target,wanted,ClipContext.Block.VISUAL,ClipContext.Fluid.NONE,mc.player));
         Vec3 eye=obstruction.getType()==HitResult.Type.MISS ? wanted :

@@ -6,6 +6,7 @@ import com.fatgoats.tcg.capability.CapabilityEvents;
 import com.fatgoats.tcg.capability.PlayerCardDataProvider;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.DuelRoster;
+import com.fatgoats.tcg.data.SummonSequence;
 import com.fatgoats.tcg.data.ModCards;
 import com.fatgoats.tcg.network.*;
 import com.fatgoats.tcg.registry.ModItems;
@@ -87,6 +88,20 @@ public final class PvPDuelManager {
         boolean defModeA = false, defModeB = false;
         int hype = 0;
         int summonSeqA = 0, summonSeqB = 0;
+        long placedA = -1, placedB = -1;
+
+        boolean summoning(long tick) {
+            return SummonSequence.elapsed(Math.max(placedA,placedB),tick)<SummonSequence.READY;
+        }
+
+        void play(boolean sideA, boolean relay, long tick) {
+            if(sideA) { summonSeqA++; placedA=tick; }
+            else { summonSeqB++; placedB=tick; }
+            animKind=relay?6:5;
+            animSeq++;
+            animFromA=sideA;
+            animDmg=0;
+        }
         boolean turnA = true;
         int animKind = 0;       // 0=none, 1=strike, 2=guard, 3=ultimate, 4=ko
         boolean animFromA = true;
@@ -401,8 +416,17 @@ public final class PvPDuelManager {
                     if (b.position().distanceToSqr(padB) > 0.0025) b.teleportTo(sl, padB.x, padB.y, padB.z, b.getYRot(), b.getXRot());
                 }
 
+                // Let the card settle before the sound and light appear at the actual slot.
+                for(int side=0;side<2;side++) {
+                    if(SummonSequence.elapsed(side==0?d.placedA:d.placedB,sl.getGameTime())!=SummonSequence.RISE) continue;
+                    int sign=side==0?-1:1;
+                    sl.sendParticles(ParticleTypes.END_ROD, d.arenaPos.getX()+.5+sign*SummonSequence.SLOT_X,
+                            d.arenaPos.getY()+.91, d.arenaPos.getZ()+.5+sign*SummonSequence.SLOT_Z,
+                            16,.23,.06,.23,.045);
+                    sl.playSound(null,d.arenaPos,SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.85f,side==0?1.35f:1.15f);
+                }
                 // Drive scheduled NPC turn with full 3D animations!
-                if (d.isNpc && !d.turnA && d.npcNextActionTick > 0 && sl.getGameTime() >= d.npcNextActionTick) {
+                if (d.isNpc && !d.turnA && d.npcNextActionTick > 0 && sl.getGameTime() >= d.npcNextActionTick && !d.summoning(sl.getGameTime())) {
                     d.npcNextActionTick = -1L;
                     performNpcTurn(server, sl, d, a);
                 }
@@ -417,15 +441,19 @@ public final class PvPDuelManager {
         d.cardB = def.id();
         d.slotHpB = Math.max(400, Math.round(def.hp() * NPC_MULT[d.npcDiff]));
         d.defModeB = false;
-        d.summonSeqB++;
+        d.play(false,false,sl.getGameTime());
         d.hype = Math.min(100, d.hype + 15);
-        sl.sendParticles(ParticleTypes.END_ROD, d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.05, d.arenaPos.getZ() + 0.85, 14, 0.25, 0.25, 0.25, 0.05);
-        sl.playSound(null, d.arenaPos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.15f);
+        sl.playSound(null,d.arenaPos,SoundEvents.BOOK_PAGE_TURN,SoundSource.PLAYERS,.8f,.94f);
     }
 
     private static void performNpcTurn(MinecraftServer server, ServerLevel sl, Duel d, ServerPlayer player) {
         if (d.cardB.isEmpty()) {
             summonNpcCard(d, sl);
+            d.lastLog=d.nameB+" summoned "+ModCards.get(d.cardB).name()+"!";
+            d.npcNextActionTick=sl.getGameTime()+SummonSequence.READY+3;
+            broadcastTable(server,d,false);
+            syncPvPHud(server,d,false,false);
+            return;
         }
         CardDefinition atkDef = ModCards.get(d.cardB);
         CardDefinition defDef = d.cardA.isEmpty() ? null : ModCards.get(d.cardA);
@@ -502,7 +530,7 @@ public final class PvPDuelManager {
 
     public static Vec3 tablePadPos(BlockPos arenaPos, boolean sideA) {
         // Seated cleanly on TOP of the grand 5.2 x 6.0 Duel Field deck (y + 0.80, dz = ±2.45)!
-        return new Vec3(arenaPos.getX() + 0.5, arenaPos.getY() + 0.80, arenaPos.getZ() + (sideA ? -1.95 : 2.95));
+        return new Vec3(arenaPos.getX() + 0.5, arenaPos.getY() + 0.80, arenaPos.getZ()+.5+(sideA?-SummonSequence.PAD:SummonSequence.PAD));
     }
 
     public static void handleAction(ServerPlayer sp, int action, String cardId) {
@@ -517,6 +545,8 @@ public final class PvPDuelManager {
         }
         if (!d.shrunkIntoTable) return;
 
+        // An empty opposing slot can still be filled concurrently. Never lock forfeit.
+        if(action!=C2SPvPDuelPacket.PLACE_CARD && d.summoning(sp.level().getGameTime())) return;
         boolean relay = action == C2SPvPDuelPacket.RELAY;
         if (action == C2SPvPDuelPacket.PLACE_CARD || relay) {
             CardDefinition def = ModCards.get(cardId);
@@ -530,8 +560,8 @@ public final class PvPDuelManager {
                 sp.displayClientMessage(Component.literal("You haven't collected this card.").withStyle(ChatFormatting.RED), true);
                 return;
             }
-            if (isA) { d.cardA = def.id(); d.slotHpA = def.hp(); d.defModeA = false; d.summonSeqA++; }
-            else { d.cardB = def.id(); d.slotHpB = def.hp(); d.defModeB = false; d.summonSeqB++; }
+            if (isA) { d.cardA = def.id(); d.slotHpA = def.hp(); d.defModeA = false; }
+            else { d.cardB = def.id(); d.slotHpB = def.hp(); d.defModeB = false; }
             d.hype = Math.min(100, d.hype + 15);
             if (relay) {
                 if (isA) { d.ultA -= 50; d.relayA = true; d.guardA = false; }
@@ -540,15 +570,9 @@ public final class PvPDuelManager {
                 d.turnA = !d.turnA;
                 if (d.isNpc) d.npcNextActionTick = sp.level().getGameTime() + NPC_DELAY_TICKS;
             }
-            d.animKind = relay ? 6 : 5;
-            d.animSeq++;
-            d.animFromA = isA;
-            d.animDmg = 0;
+            d.play(isA,relay,sp.level().getGameTime());
             d.lastLog = sp.getScoreboardName() + (relay ? " relayed to " : " summoned ") + def.name() + "!";
-            sp.level().playSound(null, d.arenaPos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.35f);
-            if (sp.level() instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.END_ROD, d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.05, d.arenaPos.getZ() + (isA ? 0.15 : 0.85), 14, 0.25, 0.25, 0.25, 0.05);
-            }
+            sp.level().playSound(null,d.arenaPos,SoundEvents.BOOK_PAGE_TURN,SoundSource.PLAYERS,.8f,1.1f);
             broadcastTable(sp.server, d, false);
             syncPvPHud(sp.server, d, false, false);
             return;
@@ -761,15 +785,22 @@ public final class PvPDuelManager {
     @SubscribeEvent
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof ServerPlayer player) {
-            Duel duel = BY_PLAYER.get(player.getUUID());
-            if (duel != null && viewer.level().dimension().equals(duel.dimension)) {
-                ModNetwork.sendToPlayer(viewer, new S2CTableDuelPacket(duel.duelId, tableTag(duel), false));
-            }
+            if(viewer.level()!=player.level()) return;
+            S2CTableDuelPacket current=trackingPacket(player);
+            if(current!=null) ModNetwork.sendToPlayer(viewer,current);
         }
     }
 
+    static S2CTableDuelPacket trackingPacket(ServerPlayer player) {
+        Duel duel=BY_PLAYER.get(player.getUUID());
+        if(duel==null || !player.level().dimension().equals(duel.dimension)) return null;
+        return new S2CTableDuelPacket(duel.duelId,tableTag(duel,player.level().getGameTime()),false);
+    }
+
     private static void broadcastTable(MinecraftServer server, Duel d, boolean ended) {
-        CompoundTag t = tableTag(d);
+        ServerLevel level=server.getLevel(d.dimension);
+        if(level==null) return;
+        CompoundTag t = tableTag(d,level.getGameTime());
         ServerPlayer a = server.getPlayerList().getPlayer(d.idA);
         ServerPlayer b = d.isNpc ? null : server.getPlayerList().getPlayer(d.idB);
         if (a != null) ModNetwork.sendToTrackingAndSelf(a, new S2CTableDuelPacket(d.duelId, t, ended));
@@ -783,7 +814,7 @@ public final class PvPDuelManager {
         if (b != null) ModNetwork.sendToPlayer(b, new S2CSyncPvPDuelPacket(hudTag(d, false), open, close));
     }
 
-    private static CompoundTag tableTag(Duel d) {
+    private static CompoundTag tableTag(Duel d,long now) {
         CompoundTag t = new CompoundTag();
         t.putString("Dimension", d.dimension.location().toString());
         t.putInt("X", d.arenaPos.getX());
@@ -812,6 +843,8 @@ public final class PvPDuelManager {
         t.putBoolean("DefModeA", d.defModeA);
         t.putBoolean("DefModeB", d.defModeB);
         t.putInt("Hype", d.hype);
+        t.putInt("SummonAgeA",SummonSequence.elapsed(d.placedA,now));
+        t.putInt("SummonAgeB",SummonSequence.elapsed(d.placedB,now));
         t.putInt("SummonSeqA", d.summonSeqA);
         t.putInt("SummonSeqB", d.summonSeqB);
         t.putBoolean("TurnA", d.turnA);
