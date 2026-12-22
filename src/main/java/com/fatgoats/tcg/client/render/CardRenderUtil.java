@@ -312,11 +312,17 @@ public final class CardRenderUtil {
                                   float z,int r,int g,int b,int light,int overlay) {
         int index=def.index();
         float header=switch(def.id()){
-            case "donovan","camila","yungdueler_new_kid","berry_host","devin_rat_king","king_ritz" -> .232f;
-            case "cyrus","toaster","fatgoats_brotherhood","yungdoor" -> .16f;
-            default -> .203f;
+            case "yungdueler" -> .202f;
+            case "stealth","high_on_stealth","mr_lean_party_king","nick_cameraman_chronicles","fatgoats_brotherhood" -> .215f;
+            case "jacob_ark_survivor","yungdoor","devin_over_indulged" -> .231f;
+            case "devin_rat_king","king_ritz","toaster_six_paths","toaster_tailed_beast","jacob_swashbuckler",
+                 "royal_dickhead","lord_toaster_bedroom_vigilante","jacob_ritz_cracker","stealth_lee_clan",
+                 "toaster_brave_knight","devin_pregame_boot" -> .25f;
+            case "mikey_bear","black_mr_beast" -> .295f;
+            case "devin_pregame_couch","aaron_faithful_wizard" -> .276f;
+            default -> .263f;
         };
-        float footer=.88f, top=.5f-header, base=.5f-footer;
+        float footer=.866f, top=.5f-header, base=.5f-footer;
         var print=buffers.getBuffer(RenderType.entityCutoutNoCull(def.frontTexture()));
         quad(print,pose,-.375f,top,z,.375f,top,z,.375f,.5f,z,-.375f,.5f,z,
                 0,header,1,0,0,0,1,r,g,b,255,light,overlay);

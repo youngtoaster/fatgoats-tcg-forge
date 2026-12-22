@@ -44,6 +44,7 @@ public final class CompanionRenderer {
         Vec3 previous,center;
         float yaw,lastYaw;
         int age,missing;
+        double cruising;
         Show(S2CCompanionPacket state){
             this.state=state;
             def=ModCards.get(state.card());
@@ -59,9 +60,12 @@ public final class CompanionRenderer {
             Vec3 velocity=new Vec3(p.getX()-p.xo,0,p.getZ()-p.zo);
             boolean moving=velocity.lengthSqr()>.002;
             Vec3 origin=p.position().add(0,p.getEyeHeight()-.12,0);
-            Vec3 target=origin.add(right.scale(1.72+.32*Math.sin(t*1.17)))
-                    .add(forward.scale((moving?-1.62:-.76)+.48*Math.sin(t*.85)))
-                    .add(0,.12+.21*Math.sin(t*2.4),0);
+            cruising+=((moving?1:0)-cruising)*.12;
+            // Glide into peripheral view during a pause, trail behind on the move.
+            double drift=.52+1.47*Math.sin(t*.83);
+            Vec3 target=origin.add(right.scale(1.77+.22*Math.sin(t*1.17)))
+                    .add(forward.scale(drift*(1-cruising)-1.64*cruising))
+                    .add(0,.28+.21*Math.sin(t*2.4),0);
             Vec3 next=center==null||center.distanceToSqr(target)>49?target:center.lerp(target,.2);
             if(next.distanceToSqr(origin)<1.85)next=target;
             var wall=p.level().clip(new ClipContext(origin,next,ClipContext.Block.COLLIDER,
@@ -188,7 +192,7 @@ public final class CompanionRenderer {
         if(size<=.001)return;
         Vec3 rest=s.previous.lerp(s.center,partial);
         float trail=back?1-ease(age,2,GRAB-2):ease(age,30,FLY);
-        double reach=back?FlightSequence.reach(age):ease(age,RIP-2,29);
+        double reach=back?(age<GRAB?1:FlightSequence.reach(age)):ease(age,RIP-2,29);
         Vec3 emerging=card.add(right.scale((back?Rift.GRIP_X*.01:.11)*reach))
                 .add(forward.scale(-.05-(back?Rift.GRIP_Z*.01:.74)*reach))
                 .add(up.scale(-.03+(back?0:.12*Math.sin(Math.PI*reach))));
@@ -196,7 +200,13 @@ public final class CompanionRenderer {
         Vec3 pos=emerging.lerp(rest,trail).add(right.scale(.84*arc)).add(0,.3*arc,0);
         float scale=(float)((.59-.20*(back?1-trail:0))*size);
         // Never block the view in a narrow corridor or on a very sharp turn.
-        if(trail>.9)scale*=ease((float)pos.distanceTo(camera),.76f,1.35f);
+        if(trail>.9) {
+            scale*=ease((float)pos.distanceTo(camera),.76f,1.35f);
+            if(p==Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()){
+                double alignment=pos.subtract(eye).normalize().dot(forward);
+                scale*=1-ease((float)alignment,.82f,.94f);
+            }
+        }
         if(scale<.01f)return;
         float followYaw=Mth.rotLerp(partial,s.lastYaw,s.yaw);
         float facing=Mth.rotLerp(trail,180-yaw,followYaw);

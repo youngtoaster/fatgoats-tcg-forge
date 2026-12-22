@@ -1,3 +1,10 @@
+## 18.0.0 · World companions
+
+- Hold any of the 48 cards, Shift + right-click and choose **Summon Card**. Watch the fighter tear free and fly alongside you. Nearby players can see it, including players arriving mid-flight.
+- Choose **Recall Card** to see a hand emerge from the card and draw the fighter back in. Switching cards recalls the old fighter first.
+- Each active card has a character-free landscape. Only one physical copy changes. The original art returns on recall. Foil, grade and sleeve stay with the item.
+- Added server checks for the held copy, stack splitting, swapping and recall. Clients and server must update together for protocol 6.
+
 ## 17.0.0 · Redesigned duel miniatures
 
 - Reworked all 48 duel summons for the table and live displays with sculpted faces, hair, expressive eyes, layered armor and clothing, new stances and more detailed equipment.

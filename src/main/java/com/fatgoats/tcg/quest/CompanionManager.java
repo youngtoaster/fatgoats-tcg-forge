@@ -152,8 +152,13 @@ public final class CompanionManager {
         if(f==null || !f.matches(stack))stack.removeTagKey(CardHelper.FLIGHT);
     }
 
-    @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent e){
-        if(e.phase!=TickEvent.Phase.END || !(e.player instanceof ServerPlayer sp))return;
+    // Run once per server tick, independent of movement packets and connection ticks.
+    @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e){
+        if(e.phase!=TickEvent.Phase.END || (active.isEmpty() && choices.isEmpty()))return;
+        for(ServerPlayer sp:e.getServer().getPlayerList().getPlayers()) update(sp);
+    }
+
+    private static void update(ServerPlayer sp){
         var choice=choices.get(sp.getUUID());
         if(choice!=null && sp.level().getGameTime()>choice.until)choices.remove(sp.getUUID());
         Flight f=active.get(sp.getUUID());

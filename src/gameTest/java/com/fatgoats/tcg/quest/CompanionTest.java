@@ -61,7 +61,7 @@ public class CompanionTest {
         h.runAfterDelay(108,()->{
             var current=CompanionManager.snapshot(p);
             h.assertTrue(current.card().equals("donovan") && current.link().equals(CardHelper.flight(b))
-                    && CardHelper.flight(a)==null && CardHelper.getSleeve(a)==3 && CardHelper.isFoil(a),"swap");
+                    && CardHelper.flight(a)==null && CardHelper.getSleeve(a)==3 && CardHelper.isFoil(a),"swap "+current+" source="+a.getTag()+" target="+b.getTag());
         });
         h.runAfterDelay(164,off);
         h.runAfterDelay(216,()->{

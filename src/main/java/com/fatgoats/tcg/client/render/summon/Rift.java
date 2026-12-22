@@ -7,7 +7,7 @@ import static com.fatgoats.tcg.data.FlightSequence.*;
 /** Card-local space. The tear, hand and fighter use the same grip point in hundredths of a block. */
 public final class Rift extends Sculpt {
     private static final int VOID=0x120a26, BLUE=0x7646de, ICE=0x98faff, PALM=0x493292;
-    public static final double GRIP_X=38,GRIP_Z=62;
+    public static final double GRIP_X=51,GRIP_Z=62;
     private Rift(Sink sink){super(sink,false);}
 
     public static void draw(Sink sink,int color,boolean returning,float age){
@@ -67,10 +67,10 @@ public final class Rift extends Sculpt {
         // close them around its right side as the opposing thumb folds in.
         push(0,-3,5);size(extend);
         taper(VOID,0,0,0,14,-10,22,16);
-        taper(PALM,12,-10,21,29,-7,42,13);
+        taper(PALM,12,-10,21,GRIP_X-6,-7,42,13);
         for(int i=0;i<3;i++)
-            line(i==1?GOLD:BLUE,14+4*i,-10+i,23+5*i,16+4*i,-9+i,26+5*i,13-i*.8);
-        for(int j=-1;j<=1;j++)line(ICE,5+j*4,3,10,21+j*4,2,35,1.05);
+            line(i==1?GOLD:BLUE,14+7*i,-10+i,23+5*i,17+7*i,-9+i,26+5*i,13-i*.8);
+        for(int j=-1;j<=1;j++)line(ICE,5+j*4,3,10,32+j*4,2,35,1.05);
         push(GRIP_X,0,GRIP_Z-5);
         ball(PALM,0,-2,-15,22,19,11);
         oval(BLUE,9,-5,-11,13,17,7,-21);
