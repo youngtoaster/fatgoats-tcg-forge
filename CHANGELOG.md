@@ -1,3 +1,11 @@
+## 18.7.0 · Exact Aaron (Fire Fist Adventurer) GLB 3D Model
+
+- Replaced **`aaron`** in-game with the **exact supplied `Fire Fist Adventurer.glb` 3D model** via `ExternalSummonModels`:
+  - Decimated cleanly in Blender 5.3 from `2,592,274` triangles down to **`20,000` triangles** preserving UVs & normals pixel-for-pixel.
+  - Real embedded **`1024×1024` PBR color texture** with linear filtering — straw hat on back, backwards red cap, red vest with yellow buttons & sash, chest X-scar, swirling white steam clouds, and blazing magma-cracked Haki fire fist.
+  - Renders across the Duel Table, Eclipse Coliseum live Jumbotron screens, and World Companions with full idle, spawn, strike, guard, and recoil animations.
+- Install 18.7.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 18.6.0 · Exact Yungdueler New Kid GLB 3D Model
 
 - Replaced **`yungdueler_new_kid` (Yungdueler The New Kid)** in-game with the **exact supplied `Street Duelist Figure.glb` 3D model** via `ExternalSummonModels`:

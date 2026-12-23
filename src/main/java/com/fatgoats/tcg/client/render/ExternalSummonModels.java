@@ -38,7 +38,8 @@ public final class ExternalSummonModels {
     /** Cards that ship with a real GLB-exported textured 3D mesh. */
     private static final Set<String> REGISTERED = Set.of(
             "toaster_brave_knight",
-            "yungdueler_new_kid"
+            "yungdueler_new_kid",
+            "aaron"
     );
 
     private static final class Entry {
