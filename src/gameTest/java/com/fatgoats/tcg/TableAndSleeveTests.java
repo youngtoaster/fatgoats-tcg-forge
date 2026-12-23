@@ -62,8 +62,9 @@ public class TableAndSleeveTests {
     @GameTest(template="empty")
     public static void coliseum(GameTestHelper h) {
         // Suspended above the test plots so there is no terrain to catch a falling player.
-        var center=h.absolutePos(new BlockPos(5,32,5));
+        var center=h.absolutePos(new BlockPos(5,2,5)).atY(h.getLevel().getMaxBuildHeight()-64);
         var level=h.getLevel();
+        h.assertTrue(level.isEmptyBlock(center),"test site obstructed "+center+" "+level.getBlockState(center));
         level.setBlockAndUpdate(center.below(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         var player=h.makeMockPlayer();
         player.getAbilities().instabuild=true;
@@ -74,7 +75,8 @@ public class TableAndSleeveTests {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,kit);
         var hit=new BlockHitResult(Vec3.atBottomCenterOf(center),net.minecraft.core.Direction.UP,center.below(),false);
         var use=new net.minecraft.world.item.context.UseOnContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,hit);
-        h.assertTrue(kit.useOn(use).consumesAction(),"kit placement rejected");
+        var action=kit.useOn(use);
+        h.assertTrue(action.consumesAction(),"kit placement "+action+" at "+center+" "+level.getBlockState(center));
         h.assertTrue(level.getBlockState(center).is(ModBlocks.ECLIPSE_ARENA.get()),"wrong center");
         h.assertTrue(level.getBlockEntity(center) instanceof com.fatgoats.tcg.block.ArenaJumbotronBlockEntity,"controller");
         h.assertTrue(level.getBlockState(marker).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),"overwrote terrain");
@@ -89,7 +91,13 @@ public class TableAndSleeveTests {
             var state=level.getBlockState(pos);
             h.assertTrue(state.is(ModBlocks.COLISEUM_PART.get()) && state.getValue(ColiseumPartBlock.PART)==cell.part()
                     && !state.getCollisionShape(level,pos).isEmpty(),"missing collider "+cell);
-            if(cell.part().seat())seats++;
+            if(cell.part().seat()){
+                seats++;
+                var sight=new net.minecraft.world.level.ClipContext(Vec3.atBottomCenterOf(pos).add(0,1.47,0),
+                        Vec3.atCenterOf(center).add(0,1.4,0),net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                        net.minecraft.world.level.ClipContext.Fluid.NONE,player);
+                h.assertTrue(level.clip(sight).getType()==HitResult.Type.MISS,"blocked camera from "+cell);
+            }
         }
         h.assertTrue(seats==48,"expected 48 open seats, found "+seats);
         var rider=h.makeMockSurvivalPlayer();
@@ -117,12 +125,35 @@ public class TableAndSleeveTests {
         rider.stopRiding();
         mount.tick();
         h.assertTrue(mount.isRemoved(),"empty seat leaked");
+        h.assertTrue(rider.getY()>=chair.getY()+.49,"dismounted into seat");
         level.getBlockState(chair).use(level,player,net.minecraft.world.InteractionHand.MAIN_HAND,chairHit);
         h.assertTrue(player.isPassenger(),"could not reuse seat");
         level.destroyBlock(center,false);
         h.assertTrue(!player.isPassenger() && level.getBlockState(chair).isAir() && level.getBlockState(center.west()).isAir(),"seat or floor leaked");
         h.assertTrue(level.getBlockEntity(center)==null && level.getBlockState(marker).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),"cleanup");
         h.succeed();
+    }
+
+    @GameTest(template="empty")
+    public static void upgradeOldArena(GameTestHelper h){
+        var core=h.absolutePos(new BlockPos(5,2,5)).atY(h.getLevel().getMaxBuildHeight()-32);
+        var level=h.getLevel();
+        var state=ModBlocks.ECLIPSE_ARENA.get().defaultBlockState().setValue(
+                com.fatgoats.tcg.block.DuelArenaBlock.FACING,net.minecraft.core.Direction.EAST);
+        level.setBlockAndUpdate(core,state);
+        // Old saves have a controller without ColiseumCells and no placement callback.
+        h.runAfterDelay(6,()->{
+            var board=core.offset(10,9,0);
+            h.assertTrue(level.getBlockState(board).is(ModBlocks.COLISEUM_PART.get())
+                    && level.getBlockState(board).getValue(ColiseumPartBlock.PART)==ColiseumPlan.Part.SCREEN_X,
+                    "east-west legacy screens did not upgrade");
+            var replacement=core.north(4);
+            level.setBlockAndUpdate(replacement,net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState());
+            level.destroyBlock(core,false);
+            h.assertTrue(level.getBlockState(board).isAir() && level.getBlockState(replacement).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),
+                    "legacy teardown changed a replacement");
+            h.succeed();
+        });
     }
 
     @GameTest(template="empty")

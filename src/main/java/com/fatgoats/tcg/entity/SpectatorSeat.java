@@ -1,6 +1,7 @@
 package com.fatgoats.tcg.entity;
 
 import com.fatgoats.tcg.block.ColiseumPartBlock;
+import com.fatgoats.tcg.block.ColiseumPlan;
 import com.fatgoats.tcg.block.ColiseumPlan.Part;
 import com.fatgoats.tcg.registry.ModBlocks;
 import com.fatgoats.tcg.registry.ModEntities;
@@ -39,13 +40,24 @@ public final class SpectatorSeat extends Entity {
         }
         var seat=new SpectatorSeat(ModEntities.SPECTATOR_SEAT.get(),level);
         float yaw=Direction.valueOf(part.name()).toYRot();
+        // Seat orientation is cardinal, but spectators should look straight at the field.
+        for(var chair:ColiseumPlan.SEATS){
+            if(chair.part()!=part)continue;
+            var core=pos.offset(-chair.x(),-chair.y(),-chair.z());
+            if(level.hasChunkAt(core) && level.getBlockState(core).is(ModBlocks.ECLIPSE_ARENA.get())){
+                yaw=(float)Math.toDegrees(Math.atan2(chair.x(),-chair.z()));
+                break;
+            }
+        }
         seat.moveTo(pos.getX()+.5,pos.getY()+.04,pos.getZ()+.5,yaw,0);
         if(!level.addFreshEntity(seat))return;
         if(!player.startRiding(seat,true)){seat.discard();return;}
+        seat.positionRider(player);
+        player.setYRot(yaw);
         player.setYBodyRot(yaw);
         player.setYHeadRot(yaw);
         if(player instanceof net.minecraft.server.level.ServerPlayer sp)
-            sp.connection.teleport(seat.getX(),seat.getY(),seat.getZ(),yaw,0);
+            sp.connection.teleport(player.getX(),player.getY(),player.getZ(),yaw,5);
         player.displayClientMessage(Component.literal("Sneak to stand up"),true);
     }
 

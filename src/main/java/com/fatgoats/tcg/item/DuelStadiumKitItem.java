@@ -1,6 +1,7 @@
 package com.fatgoats.tcg.item;
 
 import com.fatgoats.tcg.registry.ModBlocks;
+import com.fatgoats.tcg.block.ColiseumPlan;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,20 @@ public final class DuelStadiumKitItem extends BlockItem {
 
     @Override
     protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
+        // Never let two new cores depend on the same floor or supporting wall.
+        if(context.getLevel() instanceof ServerLevel server){
+            var center=context.getClickedPos();
+            for(var cell:ColiseumPlan.structure(context.getHorizontalDirection().getAxis()==net.minecraft.core.Direction.Axis.X)){
+                var at=center.offset(cell.x(),cell.y(),cell.z());
+                var old=server.getBlockState(at);
+                if(old.is(ModBlocks.COLISEUM_PART.get()) || old.is(ModBlocks.ECLIPSE_ARENA.get())
+                        || server.isOutsideBuildHeight(at) || !server.getWorldBorder().isWithinBounds(at)){
+                    if(context.getPlayer()!=null)context.getPlayer().displayClientMessage(
+                            Component.literal("Find a clear 31 × 31 space away from other stadiums."),true);
+                    return false;
+                }
+            }
+        }
         if (!super.placeBlock(context, state)) return false;
         if (context.getLevel() instanceof ServerLevel level) {
             var pos = context.getClickedPos();

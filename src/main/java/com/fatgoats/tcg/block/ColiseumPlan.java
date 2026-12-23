@@ -14,6 +14,7 @@ public final class ColiseumPlan {
     public record Cell(int x,int y,int z,Part part) {}
     public static final List<Cell> BOWL=build();
     public static final List<Cell> CROWD=BOWL.stream().filter(c->c.part==Part.FAN).toList();
+    public static final List<Cell> SEATS=BOWL.stream().filter(c->c.part.seat()).toList();
     private ColiseumPlan(){}
 
     private static List<Cell> build(){
