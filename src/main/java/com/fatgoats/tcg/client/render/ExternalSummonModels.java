@@ -39,7 +39,8 @@ public final class ExternalSummonModels {
     private static final Set<String> REGISTERED = Set.of(
             "toaster_brave_knight",
             "yungdueler_new_kid",
-            "aaron"
+            "aaron",
+            "camila"
     );
 
     private static final class Entry {

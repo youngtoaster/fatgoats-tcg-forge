@@ -1,3 +1,11 @@
+## 18.8.0 · Exact Camila (The Superbutterfly) GLB 3D Model
+
+- Replaced **`camila` (Camila The Superbutterfly)** in-game with the **exact supplied `meshy_1798065801711.glb` 3D model** via `ExternalSummonModels`:
+  - Decimated cleanly in Blender 5.3 from `2,697,644` triangles down to **`26,000` triangles** preserving UVs (including `KHR_texture_transform` quantized UV unpacking!) and normals pixel-for-pixel.
+  - Real embedded **`1024×1024` PBR color texture** with linear filtering — Camila with rainbow butterfly wings, rainbow skirt & superhero mask, soaring alongside her winged golden retriever and two winged cats on a rainbow trail!
+  - Renders across the Duel Table, Eclipse Coliseum live Jumbotron screens, and World Companions with full idle, spawn, strike, guard, and recoil animations.
+- Install 18.8.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 18.7.0 · Exact Aaron (Fire Fist Adventurer) GLB 3D Model
 
 - Replaced **`aaron`** in-game with the **exact supplied `Fire Fist Adventurer.glb` 3D model** via `ExternalSummonModels`:
