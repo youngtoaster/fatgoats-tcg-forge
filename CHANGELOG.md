@@ -1,3 +1,12 @@
+## 18.9.0 · Exact GLB 3D Models: Lord Toaster, Stealth Lee Clan & Jacob The Celebrant
+
+- Replaced **3 more in-game duel & companion 3D models** via `ExternalSummonModels` with their **exact supplied GLB meshes** (decimated cleanly in Blender 5.3 with `KHR_texture_transform` quantized UVs unpacked pixel-for-pixel and `1024×1024` PBR color textures):
+  - **`lord_toaster_bedroom_vigilante` (Lord Toaster The Bedroom Vigilante):** `20,000` tris — leather tufted bed & pillows, zebra-striped blanket, martini glass with olive.
+  - **`stealth_lee_clan` (Stealth Leader of the Stealth Lee Clan):** `24,000` tris — tattered flowing cloak, headband, leaping pose over mossy gnarled branch with swirling green wind chakra & shuriken.
+  - **`jacob_the_celebrant` (Jacob The Celebrant):** `24,000` tris — top hat, suit & tallit prayer shawl, menorah, challah bread, cash stacks, kiddush cup & swirling musical aura ribbons.
+- Now shipping **7 real GLB models**: `toaster_brave_knight`, `yungdueler_new_kid`, `aaron`, `camila`, `lord_toaster_bedroom_vigilante`, `stealth_lee_clan`, and `jacob_the_celebrant`.
+- Install 18.9.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 18.8.0 · Exact Camila (The Superbutterfly) GLB 3D Model
 
 - Replaced **`camila` (Camila The Superbutterfly)** in-game with the **exact supplied `meshy_1798065801711.glb` 3D model** via `ExternalSummonModels`:

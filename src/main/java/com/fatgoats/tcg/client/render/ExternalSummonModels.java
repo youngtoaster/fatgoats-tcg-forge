@@ -40,7 +40,10 @@ public final class ExternalSummonModels {
             "toaster_brave_knight",
             "yungdueler_new_kid",
             "aaron",
-            "camila"
+            "camila",
+            "lord_toaster_bedroom_vigilante",
+            "stealth_lee_clan",
+            "jacob_the_celebrant"
     );
 
     private static final class Entry {
