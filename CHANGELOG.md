@@ -1,3 +1,11 @@
+## 18.6.0 · Exact Yungdueler New Kid GLB 3D Model
+
+- Replaced **`yungdueler_new_kid` (Yungdueler The New Kid)** in-game with the **exact supplied `Street Duelist Figure.glb` 3D model** via `ExternalSummonModels`:
+  - Decimated cleanly in Blender 5.3 from `2,771,330` triangles down to **`20,000` triangles (`22,578` verts, `742 KB` gzipped)** preserving UVs & normals pixel-for-pixel.
+  - Real embedded **`1024×1024` PBR color texture (`1.38 MB` PNG)** with linear filtering — fluffy hair, glasses, mustache, silver dog-tags, yellow-trimmed brown & black hoodie, emblem patch, fanned cards, held card, chunky red-and-silver Duel Disk with glowing blue card slots, and sneakers.
+  - Renders across the Duel Table, Eclipse Coliseum live Jumbotron screens, and World Companions with full idle, spawn, strike, guard, and recoil animations.
+- Install 18.6.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 18.5.0 · Real Textured GLB 3D Model Support (Sir Toast-a-Lot)
 
 - Added **`ExternalSummonModels`**: a GPU-cached binary `.fgm.gz` textured 3D mesh loader and renderer hooked into `CardCharacterModels` so cards can display **real, high-detail GLB-exported 3D models** across the Duel Table, Eclipse Coliseum live Jumbotron screens, and World Companions (with smooth spawn bounce, idle breathing, strike lunge/glow, guard brace, and hit recoil animations).
