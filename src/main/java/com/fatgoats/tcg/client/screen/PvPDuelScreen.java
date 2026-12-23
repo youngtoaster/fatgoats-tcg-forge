@@ -1,6 +1,9 @@
 package com.fatgoats.tcg.client.screen;
 
 import com.fatgoats.tcg.client.ClientCache;
+import com.fatgoats.tcg.client.DuelArenaAudio;
+import com.fatgoats.tcg.client.render.ArenaAudio;
+import org.lwjgl.glfw.GLFW;
 import com.fatgoats.tcg.client.render.DuelTableWorldRenderer;
 import com.fatgoats.tcg.data.SummonSequence;
 import com.fatgoats.tcg.data.CardDefinition;
@@ -81,7 +84,7 @@ public class PvPDuelScreen extends VaultScreen {
             history.addFirst(log);
             if (history.size()>6) history.removeLast();
         }
-        int topW=440, topX=width/2-220, topY=6;
+        int topX=width/2-220, topY=6;
         g.fill(topX,topY,topX+440,topY+28,0xea080c20);
         g.fill(topX,topY,topX+148,topY+2,0xff51f1fd);
         g.fill(topX+292,topY,topX+440,topY+2,0xffff507e);
@@ -109,9 +112,13 @@ public class PvPDuelScreen extends VaultScreen {
         var play=DuelTableWorldRenderer.localPlay(false);
         boolean relayReady = !play.active() && DuelRoster.canRelay(myTurn,ult,t.getBoolean("RelayUsed"),myCardId);
         // One-click Music Mute toggle in top-right corner!
-        int mxBtn = Math.min(width - 62, topX + topW - 58);
-        boolean musicOn = com.fatgoats.tcg.client.DuelArenaAudio.musicEnabled;
-        VaultTheme.drawStyledButton(g, font, mxBtn, topY + 30, 56, 13, musicOn ? "♪ ON" : "♪ OFF", musicOn, inRect(mx, my, mxBtn, topY + 30, 56, 13));
+        int mxBtn = soundX();
+        boolean musicOn = DuelArenaAudio.musicEnabled;
+        VaultTheme.drawStyledButton(g, font, mxBtn, topY + 30, 56, 13, musicOn ? "M ♪ ON" : "M ♪ OFF", musicOn, inRect(mx, my, mxBtn, topY + 30, 56, 13));
+
+        VaultTheme.drawStyledButton(g,font,mxBtn,50,72,13,
+                DuelArenaAudio.crowdEnabled ? "C Crowd ON" : "C Crowd OFF",
+                musicOn && DuelArenaAudio.crowdEnabled,inRect(mx,my,mxBtn,50,72,13));
 
         // === OPTIONAL INLINE CARD PICKER DRAWER ===
         if (pickerOpen && (relayPicker ? !relayReady : mcDef!=null)) pickerOpen=false;
@@ -251,12 +258,14 @@ public class PvPDuelScreen extends VaultScreen {
             if (inRect(mx, my, dx, dy, dw, dh)) return true;
         }
 
-        // Music toggle button click
-        int topW = Math.min(440, width - 16);
-        int topX = (width - topW) / 2;
-        int mxBtn = Math.min(width - 62, topX + topW - 58);
+        int mxBtn = soundX();
+        if (inRect(mx,my,mxBtn,50,72,13)) {
+            ArenaAudio.toggleCrowd();
+            playClick();
+            return true;
+        }
         if (inRect(mx, my, mxBtn, 36, 56, 13)) {
-            com.fatgoats.tcg.client.DuelArenaAudio.musicEnabled = !com.fatgoats.tcg.client.DuelArenaAudio.musicEnabled;
+            ArenaAudio.toggleSound();
             playClick();
             return true;
         }
@@ -319,9 +328,18 @@ public class PvPDuelScreen extends VaultScreen {
         return true;
     }
 
+    private int soundX() { return Math.min(width-62,width/2+162); }
+
+    @Override public boolean keyPressed(int key,int scan,int mods) {
+        if(key==GLFW.GLFW_KEY_C) ArenaAudio.toggleCrowd();
+        else if(key==GLFW.GLFW_KEY_M) ArenaAudio.toggleSound();
+        else return super.keyPressed(key,scan,mods);
+        return true;
+    }
+
     private void playClick() {
         if (minecraft != null) {
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, .22f));
         }
     }
 

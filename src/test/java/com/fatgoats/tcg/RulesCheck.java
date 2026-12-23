@@ -10,6 +10,7 @@ public final class RulesCheck {
         assert ModCards.ALL.size() == 48 && ModCards.BY_ID.size() == 48;
         SequenceCheck.run();
         FlightCheck.main(args);
+        ArenaAudioCheck.main(args);
         SummonCheck.run();
         Random rng = new Random(903);
         for (int i=0; i<10000; i++) {
