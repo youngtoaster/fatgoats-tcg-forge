@@ -33,8 +33,9 @@ public final class DuelStadiumKitItem extends BlockItem {
     }
 
     @Override public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
-        tip.add(Component.literal("Place the center table to project Eclipse Coliseum").withStyle(ChatFormatting.GOLD));
-        tip.add(Component.literal("Open sky • 32 blocks across • 16 high").withStyle(ChatFormatting.AQUA));
-        tip.add(Component.literal("Break the core to remove the projection").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Place the center table to build Eclipse Coliseum").withStyle(ChatFormatting.GOLD));
+        tip.add(Component.literal("Clear 31 × 31 space • 16 high • air only").withStyle(ChatFormatting.AQUA));
+        tip.add(Component.literal("Right-click a gold seat • Sneak to stand").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Break the core to remove the stadium").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "particle": "fatgoats:block/arena_floor_tile",
+    "surface": "fatgoats:block/arena_floor_tile"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#surface"
+        },
+        "down": {
+          "texture": "#surface"
+        },
+        "east": {
+          "texture": "#surface"
+        },
+        "south": {
+          "texture": "#surface"
+        },
+        "west": {
+          "texture": "#surface"
+        },
+        "north": {
+          "texture": "#surface"
+        }
+      }
+    }
+  ]
+}

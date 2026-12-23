@@ -115,25 +115,21 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
         var duel = DuelTableWorldRenderer.getDuelAtTable(pos);
         ArenaAudio.visible(be);
         float distance = (float)Math.sqrt(pos.distToCenterSqr(mc.gameRenderer.getMainCamera().getPosition()));
-        if (distance>56) return;
+        if (distance>96) return;
         long start = reveals.computeIfAbsent(be, core -> now);
         float progress = Mth.clamp((now-start)/1550f,0,1);
         float rise = progress*progress*(3-2*progress);
         pose.pushPose();
         pose.translate(.5,0,.5);
-        // The seating bowl unfurls first, then the suspended screens rise into place.
-        pose.mulPose(Axis.YP.rotationDegrees(16*(1-rise)));
-        float spread=.58f+.42f*Mth.sin(progress*Mth.HALF_PI);
-        pose.scale(spread,.04f+.96f*rise,spread);
+        // The bowl is fixed to the block grid. Only the screens rise on arrival.
+        EclipseStage.venue(pose,buffers,time,distance,duel,now,be.getLevel(),pos);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
-        EclipseStage.venue(pose,buffers,time,distance,duel,now);
-        if (progress < .55f) { pose.popPose(); return; }
         // Inward-facing scoreboards serve opposite sides. Both are bound to this exact anchor.
         for (int bank=0;bank<2;bank++) {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(bank*180));
             pose.translate(0,9.12,-10.5);
-            pose.scale(.94f,.94f*Math.min(1,(progress-.54f)*3),.94f);
+            pose.scale(.94f,.94f*(.02f+.98f*rise),.94f);
             String winner = ArenaAudio.winner(pos);
             if (duel == null) {
                 renderStandbyBroadcast(pose,buffers,mc.font,time);
@@ -146,6 +142,9 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
             }
             pose.popPose();
         }
+        // Finish both banks, including text and models, before the eight moving spotlights.
+        if(buffers instanceof MultiBufferSource.BufferSource source)source.endBatch();
+        EclipseStage.beams(pose,buffers,time,duel,now);
         pose.popPose();
     }
 
@@ -170,7 +169,7 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
             pose.popPose();
         }
 
-        VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
+        VertexConsumer glow = buffers.getBuffer(StadiumLight.BEAM);
         float scanY = -1.9f + ((timeSec * 1.1f) % 3.8f);
         CardRenderUtil.renderBox(glow, pose, LEFT_X - 2.6f, scanY, SCREEN_Z + 0.02f, LEFT_X + 2.6f, scanY + 0.08f, SCREEN_Z + 0.03f, 98, 214, 245, 52, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         CardRenderUtil.renderBox(glow, pose, -2.8f, scanY, SCREEN_Z + 0.02f, 2.8f, scanY + 0.08f, SCREEN_Z + 0.03f, 245, 206, 112, 52, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
@@ -308,7 +307,7 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
         // ============================================================
         // PASS 2: TRANSLUCENT VFX (lasers, shields, projector rays!)
         // ============================================================
-        VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
+        VertexConsumer glow = buffers.getBuffer(StadiumLight.BEAM);
         if (d.guardA() && defA != null) {
             CardRenderUtil.renderBox(glow, pose, -1.92f, -0.82f, SCREEN_Z + 0.14f, -0.72f, 0.78f, SCREEN_Z + 0.72f,
                     98, 224, 255, 85, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
@@ -434,7 +433,7 @@ public class ArenaJumbotronRenderer implements BlockEntityRenderer<ArenaJumbotro
     /** 4 sweeping volumetric Colosseum spotlights + floating golden Millennium Eye crest! */
     private void renderSpotlightsAndCrest(PoseStack pose, MultiBufferSource buffers, float timeSec,
                                           boolean active, boolean maxHype) {
-        VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
+        VertexConsumer glow = buffers.getBuffer(StadiumLight.BEAM);
         int L = CardRenderUtil.FULL_BRIGHT, O = OverlayTexture.NO_OVERLAY;
 
         float[][] corners = {{-12f, 6.2f, 1.5f}, {12f, 6.2f, 1.5f}, {-12f, 6.2f, 20.5f}, {12f, 6.2f, 20.5f}};

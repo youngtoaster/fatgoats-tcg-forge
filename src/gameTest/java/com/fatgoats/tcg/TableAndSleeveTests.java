@@ -1,6 +1,9 @@
 package com.fatgoats.tcg;
 
 import com.fatgoats.tcg.block.DuelBoundary;
+import com.fatgoats.tcg.block.ColiseumPlan;
+import com.fatgoats.tcg.block.ColiseumPartBlock;
+import com.fatgoats.tcg.entity.SpectatorSeat;
 import com.fatgoats.tcg.capability.PlayerCardData;
 import com.fatgoats.tcg.data.*;
 import com.fatgoats.tcg.network.S2CSleeveShowPacket;
@@ -58,8 +61,10 @@ public class TableAndSleeveTests {
 
     @GameTest(template="empty")
     public static void coliseum(GameTestHelper h) {
-        var center=h.absolutePos(new BlockPos(5,2,5));
+        // Suspended above the test plots so there is no terrain to catch a falling player.
+        var center=h.absolutePos(new BlockPos(5,32,5));
         var level=h.getLevel();
+        level.setBlockAndUpdate(center.below(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         var player=h.makeMockPlayer();
         player.getAbilities().instabuild=true;
         player.setPos(Vec3.atBottomCenterOf(center.west(3)));
@@ -73,8 +78,49 @@ public class TableAndSleeveTests {
         h.assertTrue(level.getBlockState(center).is(ModBlocks.ECLIPSE_ARENA.get()),"wrong center");
         h.assertTrue(level.getBlockEntity(center) instanceof com.fatgoats.tcg.block.ArenaJumbotronBlockEntity,"controller");
         h.assertTrue(level.getBlockState(marker).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),"overwrote terrain");
-        h.assertTrue(level.getBlockState(center.west()).isAir(),"unexpected arena blocks");
+        var table=level.getBlockEntity(center);
+        var saved=table.saveWithoutMetadata();
+        h.assertTrue(saved.getLongArray("ColiseumCells").length>1000,"lost structure manifest");
+        table.load(saved);
+        int seats=0;
+        for(var cell:ColiseumPlan.BOWL){
+            var pos=center.offset(cell.x(),cell.y(),cell.z());
+            if(pos.equals(marker))continue;
+            var state=level.getBlockState(pos);
+            h.assertTrue(state.is(ModBlocks.COLISEUM_PART.get()) && state.getValue(ColiseumPartBlock.PART)==cell.part()
+                    && !state.getCollisionShape(level,pos).isEmpty(),"missing collider "+cell);
+            if(cell.part().seat())seats++;
+        }
+        h.assertTrue(seats==48,"expected 48 open seats, found "+seats);
+        var rider=h.makeMockSurvivalPlayer();
+        var mob=ModEntities.CARD_MERCHANT.get().create(level);
+        for(var actor:new LivingEntity[]{rider,mob}){
+            for(int r=0;r<=3;r++){
+                var tile=center.offset(2,0,r==0?6:8+2*r);
+                actor.setPos(Vec3.atBottomCenterOf(tile).add(0,6,0));
+                actor.move(MoverType.SELF,new Vec3(0,-9,0));
+                h.assertTrue(Math.abs(actor.getY()-center.getY()-(r==0?.125:r))<.001,"fell through tier "+r);
+            }
+            actor.setPos(Vec3.atBottomCenterOf(center.offset(2,3,14)));
+            actor.move(MoverType.SELF,new Vec3(0,0,2));
+            h.assertTrue(actor.getBoundingBox().maxZ<=center.getZ()+15.001,"walked through wall");
+        }
+        var chair=center.offset(3,2,12);
+        var chairHit=new BlockHitResult(Vec3.atCenterOf(chair),net.minecraft.core.Direction.UP,chair,false);
+        rider.setPos(Vec3.atBottomCenterOf(chair.north()));
+        level.getBlockState(chair).use(level,rider,net.minecraft.world.InteractionHand.MAIN_HAND,chairHit);
+        h.assertTrue(rider.getVehicle() instanceof SpectatorSeat,"could not sit");
+        var mount=rider.getVehicle();
+        player.setPos(Vec3.atBottomCenterOf(chair.north()));
+        level.getBlockState(chair).use(level,player,net.minecraft.world.InteractionHand.MAIN_HAND,chairHit);
+        h.assertTrue(!player.isPassenger(),"seat double booked");
+        rider.stopRiding();
+        mount.tick();
+        h.assertTrue(mount.isRemoved(),"empty seat leaked");
+        level.getBlockState(chair).use(level,player,net.minecraft.world.InteractionHand.MAIN_HAND,chairHit);
+        h.assertTrue(player.isPassenger(),"could not reuse seat");
         level.destroyBlock(center,false);
+        h.assertTrue(!player.isPassenger() && level.getBlockState(chair).isAir() && level.getBlockState(center.west()).isAir(),"seat or floor leaked");
         h.assertTrue(level.getBlockEntity(center)==null && level.getBlockState(marker).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),"cleanup");
         h.succeed();
     }
