@@ -120,5 +120,11 @@ if (version.toString().split('-')[0] == '18.4.0') {
         commandLine(System.getProperty('os.name').startsWith('Windows') ? 'py' : 'python3',
                     'tools/figure_release.py', archive.absolutePath)
     }
-    tasks.named('build') { dependsOn 'figureRelease' }
+    tasks.register('checkFigureRelease', JavaExec) {
+        dependsOn 'figureRelease'
+        classpath = files(tasks.named('jar').get().archiveFile) + sourceSets.test.runtimeClasspath
+        mainClass = 'com.fatgoats.tcg.SummonCheck'
+        enableAssertions = true
+    }
+    tasks.named('build') { dependsOn 'checkFigureRelease' }
 }

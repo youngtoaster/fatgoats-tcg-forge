@@ -24,14 +24,14 @@ abstract class Legends extends Figures {
         hip-=drop;
         if(sage)toad();
         if(beast)fox();
-        if(bag||ninja) spiral(bag?SUN:BLUE,bag?35:31,bag?55:37,bag?2:1);
+        if(bag||ninja) spiral(bag?SUN:BLUE,bag?35:31,bag?40:37,bag?2:1);
         if(paths)for(int j=0;j<9;j++){
             double u=j*PI/8;
             bead(SATIN|0x19151b,35*cos(u),63+34*sin(u)+1.6*sin(beat+j),-20+5*sin(t+j),3.15);
         }
         if(ranger)helmet();
         if(kid)for(int j=0;j<16;j++)ball(WHITE,(13+6*cos(j*2))*((j&1)*2-1),1,10*sin(j*3.4),4,1.8+cos(j),3);
-        int trouser=knight?SILVER:ranger?SCARLET:bag?0x526983:beast?SUN:ninja||sage?0xfb7021:BLACK;
+        int trouser=knight?SILVER:ranger?SCARLET:bag?0x526983:beast?SATIN|0xf89b18:ninja||sage?0xfb7021:BLACK;
         ball(trouser,0,hip,0,11.5,7,8);
         for(int s=-1;s<2;s+=2) leg(s,hip,trouser);
         push(0,hip+.55*sway,0);
@@ -65,7 +65,10 @@ abstract class Legends extends Figures {
             plate(knight?SILVER:BRASS,kx,ky,kz+4,5.6,6,2.45,-s*16);
             bead(BRASS,kx+5*s,ky,kz,1.65);
             line(BRASS,kx,ky,kz,kx*.82+.18*x,ky*.82+.18*y,kz*.82+.18*z,5.85);
-            if(ranger)oval(SCARLET,(kx+x)/2,(ky+y)/2,(kz+z)/2+4.55,2.8,5.9,.8,27);
+            if(ranger)for(int j=0;j<2;j++){
+                push((kx+x)/2+(j==0?-2:2),(ky+y)/2,(kz+z)/2+4.55);scale(1,1.65,1);roll(45);
+                box(SCARLET,0,0,0,1.76,1.76,.77);pop();
+            }
         }
         if(ninja&&s<0)for(int j=0;j<3;j++){
             double f=.33+j*.09;
@@ -83,7 +86,7 @@ abstract class Legends extends Figures {
     }
 
     private int fabric(){return knight?SILVER:bag?0x292425:ranger?SCARLET:sage?VELVET:
-            ninja?0xec631a:duel?0x432577:kid?0x4b3229:0xffb11c;}
+            ninja?0xec631a:duel?0x432577:kid?0x4b3229:SATIN|0xffac1f;}
     private void outfit(){
         int cloth=fabric();
         disc(knight?0x443b38:skin,0,30,0,5.3,11);
@@ -91,6 +94,15 @@ abstract class Legends extends Figures {
         ball(cloth,0,17,0,12.8,13.2,8.35);
         if(knight){
             cape();
+            for(int j=0;j<4;j++){
+                disc(0x463f3b,0,28+j,0,6.25,1.16);
+                for(int k=-3;k<=3;k++)bead(ALLOY|0x87786e,k*1.42+.35*(j%2),28+j,6.35-.18*k*k,.49);
+            }
+            for(int s=-1;s<=1;s+=2){
+                line(VELVET,s*9,26,7,s*12,28,-7,2.18);
+                plate(SILVER,s*11,0,5,5,6,2.1,s*29);
+                for(int j=0;j<5;j++)bead(ALLOY|0x96887c,s*(6+j*1.86),1,7.44-j*.37,.61);
+            }
             for(int s=-1;s<2;s+=2){
                 oval(SILVER,6*s,21,3,9,8,7,s*14);
                 line(ALLOY|0x716970,2*s,5,8,6*s,17,9,.58);
@@ -117,6 +129,15 @@ abstract class Legends extends Figures {
                     oval(cloth,9*s,27,-1,6,9,8,-s*28);
                     line(border,s*5,4,8,s*7,22,8.4,.85);
                     line(border,s*7,22,8.4,s*11,31,5,1);
+                    if(duel||kid||radiant){
+                        // Wide opening at the hem keeps the cards and forward hand clear.
+                        push(9*s,8,0);roll(s*(radiant?39:kid?8:16));tilt(192+2*sway);
+                        double drop=duel?31:kid?13:21;
+                        oval(cloth,0,drop*.35,0,5.9,drop*.65,7,0);
+                        line(border,-s*3.7,0,-5,-s*3.7,drop*.81,-4,.79);
+                        if(radiant)badge(BLACK,0,drop*.62,-6,2.4);
+                        pop();
+                    }
                     if(!kid)for(int j=0;j<3;j++){
                         double h=sage?17:duel?39:27;
                         push(s*(7+3*j),5,-3-j*2);turn(-s*14);roll(s*(10+6*j+3*sway));tilt(202+4*j+3*sway);
@@ -125,7 +146,16 @@ abstract class Legends extends Figures {
                         pop();
                     }
                 }
-                if(radiant)badge(BLACK,s*12,24,8,3.6);
+                if(radiant){
+                    badge(BLACK,s*12,24,8,3.6);badge(BLACK,s*12,24,8,2.41);
+                    line(BLACK,s*12,19,7,s*8,16,8,1.1);
+                    for(int j=0;j<4;j++)curl(j%2==0?FIRE:SUN,s*(13+j*2),3,-9,2.2,9+5*sin(j+beat),2,-s*43);
+                }
+                if(duel){
+                    plate(coat,15*s,23,4,5,5,3,-s*31);
+                    line(BRASS,s*13,27,4,s*19,22,5,.54);
+                    line(BRASS,s*6,20,9,s*11,23,8,.73);
+                }
                 if(duel||kid)line(STEEL,s*5,28,7,0,19,10,.35);
             }
             if(kid||duel)box(ALLOY|0xb5a896,0,18,10,1.3,2,.5);
@@ -192,11 +222,11 @@ abstract class Legends extends Figures {
                 oval(brown,s*4.6,-5.7,4.05,1.8,5,2,-s*49);
                 oval(brown,2*s,-4,8,2.3,.74,.84,-s*14);
                 if(!ranger)for(int j=0;j<3;j++)
-                    line(brown,s*5,-1-j*.94,6.4,s*7.26,-.3-j*1.4,4.4,.17);
+                    line(brown,s*5,-1.78-j*.89,7.08,s*7.16,-1.1-j*1.25,5.12,.15);
             }
             push(3.64*s,0,7.78);turn(21*s);
             double h=(specs?1.86:1.07)*(1-.88*max(hit,ease((.12-abs((t+phase)%4.4-.12))/.07)));
-            oval(brown,0,.25,.38,2.61,h+.34,.65,s*(specs?4:17));
+            oval(brown,0,.25,.38,2.61,h+.28,.65,s*(specs?4:17));
             oval(WHITE,0,.06,.58,2.4,h,.62,s*(specs?4:17));
             ball(BLACK,-s*.3,0,1.12,1.16,h,.4);
             ball(radiant?FIRE:0x824021,-s*.3,-.2*h,1.4,.87,h*.72,.22);
@@ -282,11 +312,15 @@ abstract class Legends extends Figures {
         ball(glove,0,0,0,3.81,4.3,3.56);
         for(int j=0;j<4;j++){
             double a=(j-1.5)*1.46;
-            if(open)taper(glove,a,1,2,a*1.85,6-abs(a)+s,5.5,.98);
+            if(open)taper(glove,a,1,2,a*2.36,7.55-abs(a)+s,5.5,1.05);
             else if(sign&&j<2)line(skin,a,2,2,a-1,9,2,.91);
             else ball(glove,a,-.6,2.6,1.05,2.6,1.59);
         }
         oval(glove,-s*3.1,1,2,1.53,2.7,1.6,-s*32);
+        if(knight){
+            for(int j=-1;j<=1;j++)line(ALLOY|0x706362,j*1.46,-2.3,3.5,j*1.46,.44,4,.17);
+            line(ALLOY|0x756765,-3,3,2,3,3,2,.46);
+        }
         if(lead){
             if(knight)sword();
             if(ninja||radiant)vortex(paths?BLUE:beast?0x692982:ICE);
@@ -354,22 +388,25 @@ abstract class Legends extends Figures {
     }
     private void vortex(int color){
         push(-4,4,6);roll(t*156);
-        ball(color,0,0,0,8,8,8);ball(GLOW|0xfff4c2,0,0,5,5,5,4);
+        int deep=ninja?0x147bc1:paths?0x23366d:0x32123e;
+        ball(deep,0,0,0,8,8,8);
+        for(int j=0;j<4;j++)badge(j%2==0?deep:color,0,0,5+j,7-j*1.35);
+        ball(ninja?ICE:GLOW|0xfff4c2,0,0,7,3,3,2);
         for(int j=0;j<8;j++){
-            curl(j%2==0?(ninja?BLUE:SUN):color,0,-4,7,1.68,13,.98,-34);
-            curl(ninja?BLUE:SUN,5,0,1,1.24,13+3*cos(j*4),2,25);
+            curl(j%2==0?(ninja?BLUE:SUN):color,0,-4,7,1.16,14,.89,-34);
+            curl(ninja?BLUE:SUN,5,0,1,.87,13+3*cos(j*4),2,25);
             roll(45);
         }pop();
     }
     private void spiral(int color,double radius,double height,int loops){
         for(int j=0;j<loops;j++)for(int k=0;k<2;k++){
-            push(0,4+j*height*.47,0);turn(beat*22+180*k+17*j);
+            push(0,3+j*height*.51,0);turn(beat*22+180*k+17*j);
             int count=small?18:28;
             for(int i=0;i<count;i++){
-                double a=2*PI*i/count,b=2*PI*(i+1)/count;
+                double a=2*PI*i/count,b=2*PI*(i+1.04)/count;
                 double r=radius+2.4*sin(2*a),q=radius+2.4*sin(2*b);
-                line(k==0?color:bag?GLOW|0xffeba1:ICE,r*cos(a),height*a/6.29,r*sin(a),
-                        q*cos(b),height*b/6.29,q*sin(b),.21+(k==0?1.22:.46)*sin(a*.5));
+                line(k==0?color:bag?GLOW|0xffeba1:ICE,r*cos(a),height*a/(2*PI),r*sin(a),
+                        q*cos(b),height*b/(2*PI),q*sin(b),.21+(k==0?1.22:.46)*sin(a*.5));
             }pop();
         }
     }
@@ -383,14 +420,14 @@ abstract class Legends extends Figures {
                 curl(i%2==0?SUN:FIRE,8,h,8,5,29+6*sin(i+beat*2),3,-19);
             }pop();
         }
-        push(25,91+2*sway,-12);turn(34+12*sway);tilt(18);
-        ball(FIRE,0,0,0,12,13,12);ball(SUN,0,-3,10,7,5,9);
+        push(27,91+2*sway,-12);turn(34+12*sway);tilt(18);
+        ball(FIRE,0,0,0,13,13,12);ball(SUN,0,-3,10,7,5,9);
         ball(0x982910,0,-2,18,3,2,2);
         ball(0x77210e,0,-7,10,5,2+strike,6);
         for(int s=-1;s<=1;s+=2){
             thorn(SUN,s*8,7,0,s*15,24,-3,6.6);thorn(FIRE,s*8,7,4,s*15,22,-2,4);
             oval(BLACK,s*6,2,10,5.3,1.98,1,33*s);
-            oval(ICE,s*5,2,11,2.4,.74,.7,33*s);
+            oval(GLOW|0xffee8c,s*5,2,11,2.4,.74,.7,33*s);
             thorn(WHITE,s*4,-5,14,s*3,-9,14,1.22);
             for(int j=0;j<3;j++)curl(j%2==0?SUN:FIRE,9*s,3-j*5,1,6,17,6,-s*76);
         }pop();
@@ -444,13 +481,13 @@ abstract class Legends extends Figures {
             for(int j=0;j<4;j++)badge(BRASS,0,-6-3*j,0,2.16);
             line(BRASS,0,-16,0,0,-23,0,.86);box(BRASS,1,-22,0,1.99,1,.65);pop();
         }
-        push(-25,0,5);scale(.85,1,1);turn(-29-49*strike+5*guard-2*sway);
+        push(-25,0,5);scale(.83,1,1);turn(-29-49*strike+5*guard-2*sway);
         for(int i=0;i<7;i++)box(i%2==0?0x965428:0x79401f,3.5+i*7,43,0,3.5,40,3.2);
         for(int j=0;j<3;j++){
             box(BRASS,24.5,10+j*29,3,25,2.1,1);
             for(int s=-1;s<=1;s+=2)bead(BRASS,24+20*s,10+j*29,4,1.3);
         }
-        push(24,59,4);size(1.03);face(0xa86532);
+        push(24,59,4);size(1.04);face(0xa86532);
         for(int s=-1;s<2;s+=2){
             oval(BROWN,s*10,7,14,8,2,2,s*12);
             oval(WHITE,s*8,0,16,5,2.36,2,0);bead(0x4b2314,s*8,0,17,2.56);
@@ -462,6 +499,10 @@ abstract class Legends extends Figures {
             for(int j=0;j<5;j++)lock(j%2==0?BROWN:WOOD,s*(4+j*4),16-j*2,10-j,4,9,5,-s*29);
         }
         line(BLACK,-2,2,18,2,2,18,1);
+        for(int s=-1;s<=1;s+=2){
+            for(int i=0;i<4;i++)curl(i%2==0?0x85451f:0xd08740,s*(10+i*1.5),-12+i,12-i,1.65,6,1.15,-s*26);
+            for(int i=0;i<2;i++)badge(0x552918,s*13,-27,0,6-i*3);
+        }
         ball(0xba7849,0,-4,17,3,3.7,3);
         ball(BROWN,0,-9,15,9,4,2.2);ball(WHITE,0,-8,16,8,2,2);
         pop();badge(BRASS,24,29,5,6);bead(BRASS,24,35,5,3);pop();

@@ -46,6 +46,22 @@ final class SummonCheck implements Sculpt.Sink {
             assert top>.85 && top<2.2 : id+" height "+top;
         return signature;
     }
+    /** Classpath starts with the assembled mod, then tests and Forge dependencies. */
+    public static void main(String[] args) {
+        for (Class<?> type : new Class<?>[]{Summons.class, Sculpt.class, ModCards.class,
+                com.fatgoats.tcg.client.render.summon.Rift.class}) {
+            String source=type.getProtectionDomain().getCodeSource().getLocation().getPath();
+            assert source.endsWith(".jar") && source.contains("fatgoats-1.20.1-") : source;
+        }
+        run();
+        // Exercise the original release's rift against the updated surface primitives.
+        for (int i=0;i<60;i++) {
+            com.fatgoats.tcg.client.render.summon.Rift.draw((x,y,z,nx,ny,nz,rgb)->{
+                assert Float.isFinite(x+y+z+nx+ny+nz);
+            },0xa671ff,true,i);
+        }
+        System.out.println("Verified packaged roster, figures and original companion rift.");
+    }
     static void run() {
         assert Summons.count()==ModCards.ALL.size();
         var check=new SummonCheck();
