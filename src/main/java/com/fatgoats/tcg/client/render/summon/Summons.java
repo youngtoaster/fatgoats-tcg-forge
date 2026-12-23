@@ -11,7 +11,7 @@ public final class Summons extends Figures {
     }
     public static int count(){return Cast.values().length;}
     public static void draw(String id,Sink sink,boolean screen,double t,double spawn,double attack,double recoil,boolean defense) {
-        Cast c=Cast.valueOf(id);
+        Cast c=Cast.valueOf(id.equals("jacob_the_celebrant")?"jewcob_the_celebrant":id);
         Summons rig=new Summons(c,sink,screen,t,attack,recoil,defense);
         rig.show(ease(spawn),attack);
         rig.balanced();
@@ -76,8 +76,13 @@ public final class Summons extends Figures {
         double hips=29-squat;
         for(int s=-1;s<=1;s+=2) {
             int pants=switch(c) {
-                case mikey_bear,aaron,jacob_block_survivor,toaster_ninja_hero -> trim;
-                case berry_camo,toaster_ranger,dueler_kame_hero,berry_host,jacob_swashbuckler -> coat;
+                case mikey_bear,aaron,jacob_block_survivor,toaster_paper_bag_vigilante -> trim;
+                case berry_camo,toaster_ranger,dueler_kame_hero,berry_host,jacob_swashbuckler,toaster_ninja_hero -> coat;
+                case toaster_tailed_beast -> 0xffb82c;
+                case toaster_six_paths -> 0x1b1a22;
+                case yungdueler -> 0x1e1d26;
+                case yungdueler_new_kid -> 0x262a36;
+                case toaster_sage_toads -> 0xee8a3a;
                 default -> tint(coat,.61);
             };
             double spread=sitting?12:switch(c.move) {
@@ -112,12 +117,16 @@ public final class Summons extends Figures {
                 default -> false;
             };
             int leather=switch(c){
-                case jacob_ark_survivor,cyrus,rupert,donovan,jacob_swashbuckler,aaron,bdlap -> 0x6d382b;
-                case toaster_brave_knight -> 0x53647e;
+                case jacob_ark_survivor,cyrus,rupert,donovan,jacob_swashbuckler,aaron,bdlap,yungdueler_new_kid -> 0x6d382b;
+                case toaster_brave_knight -> 0x9aa6ba;
                 case toaster_ranger -> WHITE;
+                case toaster_six_paths,toaster_tailed_beast -> 0xe6a828;
+                case toaster_ninja_hero,toaster_sage_toads -> 0x242838;
+                case yungdueler -> 0x4d2880;
                 default -> 0x30273d;
             };
             if(steel)plate(trim,kneeX,kneeY,kneeZ+5,5,5.8,2.3,-s*8);
+            if(c==Cast.toaster_ninja_hero && s==1) box(0x20222a,kneeX+5.5,kneeY+4,kneeZ,3.6,5.2,4.2);
             taper(leather,kneeX,kneeY,kneeZ,ankleX,footY,ankleZ,6);
             push(ankleX,footY,ankleZ);turn(s*16);
             if(fly)tilt(lead?52:24);
@@ -183,6 +192,11 @@ public final class Summons extends Figures {
         if(c==Cast.devin_pregame_boot && right){y=42+18*wind;z=22;x=19;}
         if(c==Cast.nick_cameraman_chronicles){x=s*12;z=19+4*strike;y=51+6*strike;}
         if(c==Cast.toaster_sage_toads){x=s*5;y=49;z=19;}
+        if(c==Cast.toaster_paper_bag_vigilante){x=s*9;y=43+2*sin(beat+s);z=20+4*strike;}
+        if(c==Cast.toaster_ninja_hero){x=right?24:-6;y=right?47+4*strike:46;z=right?4+18*strike:20;}
+        if(c==Cast.toaster_six_paths){x=right?26:-22;y=right?45+5*strike:41;z=right?18+12*strike:14;}
+        if(c==Cast.toaster_tailed_beast){x=right?25:-22;y=right?46+5*strike:45;z=right?14+14*strike:20;}
+        if(c==Cast.toaster_ranger){x=right?-22:24;y=right?42:46+5*strike;z=right?4:24+10*strike;}
         if(c==Cast.nkosi){x=14+s*4+6*wind-24*strike;y=37+18*wind+13*strike;z=19;}
         if(c==Cast.berry_host && right){x=15;y=49+strike*6;z=19;}
         if(c==Cast.aaron && right){x+=3;y+=2;z+=3;}
@@ -217,7 +231,8 @@ public final class Summons extends Figures {
         if(guard>0){x=right?24:-8;y=right?35:51;z=right?15:21;}
         double ex=s*23+(x-s*22)*.28,ey=(y+49)*.5-5,ez=z*.45-3;
         boolean bare=switch(c) {
-            case aaron,nkosi,bdlap,devin_pregame_boot,devin_pregame_couch,high_on_stealth,jacob_ark_survivor -> true;
+            case aaron,nkosi,bdlap,devin_pregame_boot,devin_pregame_couch,high_on_stealth,jacob_ark_survivor,
+                 toaster_paper_bag_vigilante -> true;
             default -> false;
         };
         boolean armor=switch(c){
@@ -313,20 +328,40 @@ public final class Summons extends Figures {
     @Override void hand(int side) {
         if(side<0){
             switch(c) {
-                case yungdueler,yungdueler_new_kid -> {
-                    roll(14);box(INK,0,4,5,20,6,3);
-                    badge(GOLD,9,6,7,8);ball(0x6943ae,9,6,8,7,7,3);
+                case yungdueler -> {
+                    // Ornate purple-and-gold Yu-Gi-Oh! Duel Disk with glowing crystal hub & cards.
+                    roll(18);
+                    box(0x2d184d,0,4,5,21,5.5,3.2);
+                    line(0xf2be38,-21,4,8.2,21,4,8.2,1.15);
+                    box(0x4d2880,9,6,6.6,9,7,3.4);
+                    bead(0xc858ff,9,6,10.2,4.4);
+                    bead(0xf7caff,9,6.8,12.2,1.8);
                     for(int i=-2;i<=2;i++){
-                        box(GOLD,i*7-2,4,8,3.2,4,.8);
-                        box(i==0?VIOLET:0x34528d,i*7-2,4,9,2.55,3.3,.7);
+                        box(0xf2be38,i*7-4,4,8.5,3.2,4.4,.9);
+                        box(i%2==0?0x763ec8:0x2d4e8c,i*7-4,4,9.3,2.5,3.6,.7);
                     }
-                    jewel(0xff66ed,9,6,11,3.4);
+                }
+                case yungdueler_new_kid -> {
+                    // Chunky silver-and-red mechanical Duel Disk with glowing sky-blue cards!
+                    roll(18);
+                    box(0x9ca6b4,0,4,5,21,6.2,3.6);
+                    line(0x636c7a,-21,1,8.2,21,1,8.2,1.1);
+                    disc(0xd42c34,9,6,6.8,8.5,4.2);
+                    bead(0x42b4ff,9,6,9.5,3.8);
+                    for(int i=-2;i<=2;i++){
+                        box(WHITE,i*7-4,4,8.8,3.2,4.6,.9);
+                        box(0x2c82d4,i*7-4,4,9.6,2.5,3.8,.7);
+                    }
                 }
                 case toaster_brave_knight -> {
-                    plate(INK,0,1,5,16,20,4,0);plate(STEEL,0,1,7,15,19,4,0);
-                    plate(0x394862,0,2,9,12,15,4,0);
-                    for(int k=-1;k<=1;k+=2)thorn(GOLD,k*3,5,13,k*10,10,12,3);
-                    jewel(magic,0,1,14,5);
+                    // Bare clenched chrome gauntlet fist (shield emblem lives on his chest!).
+                }
+                case toaster_six_paths -> {
+                    // Long diagonal black shakujo staff.
+                    roll(-28);tilt(18+24*strike);
+                    line(0x1f1e26,0,-34,0,0,42,0,2.35);
+                    disc(0x3a3846,0,34,0,3.2,2.2);
+                    disc(0x3a3846,0,-26,0,3.2,2.2);
                 }
                 case rupert,berry_camo -> {
                     ball(INK,0,1,5,13,17,4);ball(coat,0,1,7,12,16,4);
@@ -334,7 +369,7 @@ public final class Summons extends Figures {
                 }
                 case black_mr_beast -> {box(RED,0,3,4,10,9,7);box(GOLD,0,3,4,2,10,8);box(GOLD,0,4,4,11,2,8);}
                 case mr_lean_party_king -> cup(WHITE);
-                case king_ritz,toaster_paper_bag_vigilante -> cracker(0,1,4,11);
+                case king_ritz -> cracker(0,1,4,11);
                 case aaron_faithful_wizard,dylan -> {box(0x852646,0,4,6,9,12,3);box(GOLD,0,4,9,8,11,1);box(coat,0,4,10,7,10,1);jewel(trim,0,4,11,4);}
                 case cyrus -> {
                     for(int i=-2;i<=2;i++)line(LIGHT,i*4,0,6,i*4,20,6,.7);
@@ -357,10 +392,52 @@ public final class Summons extends Figures {
             case donovan,toaster,rupert,king_ritz,dylan,devin_rat_king -> staff(GOLD,magic);
             case mikey,berry_ninja -> sword(c==Cast.mikey?0xe46070:STEEL,40,1.45);
             case bdlap,jacob_swashbuckler -> sword(WHITE,46,1.4);
-            case toaster_brave_knight -> sword(0xff8627,43,2.8);
-            case toaster_ranger -> sword(LIGHT,29,2.2);
-            case toaster_six_paths -> staff(INK,LIGHT);
-            case yungdueler,yungdueler_new_kid,black_mr_beast -> cards(c==Cast.black_mr_beast?GREEN:coat);
+            case toaster_brave_knight -> {
+                // Iconic blazing molten-orange flame sword!
+                tilt(22-34*wind+70*strike);roll(-34+strike*48);
+                line(0x5c361c,0,-11,0,0,8,0,2.4);
+                jewel(GOLD,0,-11,0,2.9);
+                line(0xf0b828,-11,7,0,11,7,0,2.6);
+                for(int s=-1;s<=1;s+=2) thorn(0xf0b828,s*6,7,0,s*14,13,0,2.7);
+                push(0,8,0);
+                thorn(0xff4e06,0,0,0,0,54,0,7.2);
+                thorn(0xff8e14,0,2,1.2,0,49,1.2,5.2);
+                thorn(0xffdf48,0,4,2.2,0,42,2.2,3.1);
+                for(int i=0;i<6;i++) {
+                    double fy=9+i*6.5,fl=(i%2==0?1:-1);
+                    lock(i%2==0?0xff660c:0xffae1c,fl*(5.0-i*.42),fy,0,3.4,9.2-i*.5,2.6,fl*(-28-10*sin(t*7+i)));
+                }
+                pop();
+            }
+            case toaster_ranger -> {}
+            case toaster_six_paths -> {
+                bead(0x1655c8,0,2,10,7.2+strike*3);
+                bead(0xffe066,0,2,11.5,3.8+strike*1.5);
+                push(0,2,10);roll(t*130);
+                for(int i=0;i<4;i++) {
+                    oval(i%2==0?0x5be3ff:WHITE,6.8,0,1.2,3.4,1.3,1.2,25);
+                    roll(90);
+                }
+                pop();
+            }
+            case toaster_tailed_beast -> {
+                bead(0x461c80,0,2,10,7.8+strike*3);
+                bead(0xffde66,0,2,11.2,3.6+strike*1.5);
+                push(0,2,10);roll(t*140);
+                for(int i=0;i<4;i++) {
+                    oval(i%2==0?0xaa55ff:0xff9a28,7.4,0,1.2,4.0,1.4,1.2,30);
+                    roll(90);
+                }
+                pop();
+            }
+            case yungdueler,yungdueler_new_kid -> {
+                push(0,6.5,2.5);roll(-14);
+                box(0xf2be38,0,0,0,4.6,6.4,.9);
+                box(0x523118,0,0,.7,3.9,5.6,.5);
+                box(0x28170c,0,0,1.1,2.8,3.8,.4);
+                pop();
+            }
+            case black_mr_beast -> cards(GREEN);
             case aaron -> {
                 double r=12+strike*6;bead(0x351524,0,0,2,r);
                 for(int i=-1;i<=1;i++){
@@ -389,7 +466,17 @@ public final class Summons extends Figures {
                 line(STEEL,0,-6,0,0,38,0,1.4);box(INK,-4,38,0,6,3,4);
             }
             case berry_host -> {roll(21);line(INK,0,-6,0,0,12,0,2.5);bead(STEEL,0,14,0,5);ring(SKY,0,12,0,4.8);}
-            case toaster_ninja_hero,dueler_kame_hero -> {bead(SKY,0,0,8,7+strike*4);push(0,0,8);roll(beat*60);ring(WHITE,0,0,0,10);pop();}
+            case toaster_ninja_hero -> {
+                bead(0x22b8ff,0,1,9,7.0+strike*3.5);
+                bead(0xd4f8ff,0,1,11.2,3.8+strike*1.5);
+                push(0,1,9);roll(t*160);
+                for(int i=0;i<4;i++) {
+                    oval(i%2==0?0x66e6ff:WHITE,6.8,0,1.4,3.8,1.3,1.2,28);
+                    roll(90);
+                }
+                pop();
+            }
+            case dueler_kame_hero -> {bead(SKY,0,0,8,7+strike*4);push(0,0,8);roll(beat*60);ring(WHITE,0,0,0,10);pop();}
             case jacob_block_survivor -> {
                 roll(-23);tilt(25+83*strike-44*wind);
                 for(int i=0;i<=8;i++)box(i<3?WOOD:SKY,0,i*4,0,3,2.2,2);
@@ -418,11 +505,7 @@ public final class Summons extends Figures {
                 for(int i=-2;i<=2;i++){line(GOLD,0,9,2,i*5,15,2,1.1);line(GOLD,i*5,15,2,i*5,20,2,1);jewel(LIGHT,i*5,22,2,1.8);}
             }
             case devin_colorado_kid -> {box(INK,-9,3,5,12,5,4);bead(RED,-3,4,9,2);box(WHITE,-15,4,9,3,1,1);box(WHITE,-15,4,9,1,3,1);}
-            case toaster_paper_bag_vigilante -> {box(WOOD,0,5,4,8,9,3);box(0xffd07f,0,5,6,7,8,2);ball(0xffcc77,0,12,4,10,5,3);}
-            case royal_dickhead -> {
-                roll(-28);line(GOLD,0,-7,0,0,18,0,2);bead(0xf3d595,0,21,0,6);crown(29,5);
-            }
-            case mikey_bear,devin_over_indulged,toaster_tailed_beast,toaster_sage_toads,
+            case toaster_paper_bag_vigilante,mikey_bear,devin_over_indulged,toaster_sage_toads,
                  yungdoor,fatgoats_brotherhood -> {} // Two-handed and scenic poses.
         }
     }
@@ -488,26 +571,41 @@ public final class Summons extends Figures {
                 for(int i=0;i<6;i++)box(i%2==0?GOLD:LIGHT,34+3*sin(beat+i*2),65+(i*3+t*11)%18,-15,1.8,1.8,1.8);
             }
             case toaster_tailed_beast -> {
-                for(int s=-1;s<=1;s+=2)for(int i=0;i<4;i++) {
-                    double h=9+4*sin(t*5+i+s);
-                    push(s*(14+i*8),h+2,3-i*3);
-                    lock(0xfe7322,0,0,0,6,h+2,4,175+5*sway);
-                    lock(LIGHT,1,-3,2,4,h*.67,3,164);pop();
-                }
-            }
-            case toaster_sage_toads -> {
+                // Towering blazing orange Nine-Tailed Fox (Kurama) spirit head & flame cocoon!
+                push(21,82,-7);turn(-16+4*sway);
+                ball(0xff6b0c,0,0,0,20,18,19);
+                ball(0xff9b1c,0,-2,16,10.5,7.8,13);
+                ball(0xff6b0c,0,-9,13,8.8,3.6,10.5);
+                for(int s=-1;s<=1;s+=2) thorn(WHITE,s*5,-6.5,20,s*5,-11.5,20,1.9);
                 for(int s=-1;s<=1;s+=2) {
-                    push(s*33,37+2*sway,-7);turn(-s*20);size(.78);
-                    ball(s<0?0xce6246:GREEN,0,0,0,14,11,10);
-                    ball(0xffde9a,0,-3,5,11,7,6);
-                    for(int j=-1;j<=1;j+=2) {
-                        bead(WHITE,7*j,7,6,5);ball(INK,7*j,7,10,3,1,1);
-                        oval(s<0?0xce6246:GREEN,12*j,-4,4,4,6,6,10*j);
-                    }
+                    oval(0x1f0a06,s*9.5,4.2,15.5,5.8,2.8,1.9,s*-28);
+                    oval(0xffe848,s*9.5,4.2,17.0,4.2,1.8,1.3,s*-28);
+                    thorn(0xff6a0c,s*11,10,-4,s*23,37,-10,8.2);
+                    thorn(0xffc938,s*11,11,-2,s*21,32,-8,4.8);
+                }
+                pop();
+                for(int i=-5;i<=5;i++) {
+                    double fx=i*8.5,h=26+16*cos(i*.34)+6*sin(t*6+i);
+                    push(fx,4+h*1.05,-20+abs(i)*1.3);
+                    roll(i*-9+3*sway);
+                    lock(i%2==0?0xff6a0c:0xffa01a,0,0,0,9.5,h,6,0);
+                    lock(0xffe04e,0,-3,3,5.2,h*.62,3.4,0);
                     pop();
                 }
             }
-            case yungdueler,dylan,syd,aaron_faithful_wizard -> {
+            case toaster_sage_toads -> {
+                for(int i=0;i<4;i++) {
+                    double a=t*1.6+i*PI/2;
+                    bead(0xffc838,34*cos(a),54+8*sin(2*a),16*sin(a),1.8);
+                }
+            }
+            case yungdueler -> {
+                for(int i=0;i<4;i++) {
+                    double a=beat*.9+i*PI/2;
+                    jewel(i%2==0?0xb858ff:0xf2be38,36*cos(a),56+10*sin(2*a),14*sin(a),1.5);
+                }
+            }
+            case dylan,syd,aaron_faithful_wizard -> {
                 int ink=c==Cast.syd?GOLD:magic;
                 push(0,61,-27);tilt(90);turn(beat*8);
                 ring(ink,0,0,0,41);
@@ -653,28 +751,38 @@ public final class Summons extends Figures {
                 }
             }
             case toaster_tailed_beast -> {
-                for(int j=-4;j<=4;j++) {
-                    push(0,32,-8);
-                    roll(j*21+sway*3);
-                    for(int i=0;i<5;i++){
-                        tilt(-7+4*sin(beat+i+j));roll(j*.88+2*sin(beat+j-i*.9)+strike*2);
-                        oval(i==4?LIGHT:i%2==1?0xffbc21:0xff7921,0,7,0,5+i*.55,11,5,0);
-                        push(0,13,0);
-                    }
-                    thorn(LIGHT,0,0,0,2,16,-7,7);
-                    for(int i=0;i<6;i++)pop();
+                // Additional sweeping flame aura tails flanking his sides.
+                for(int s=-1;s<=1;s+=2)for(int i=0;i<3;i++) {
+                    push(s*(25+i*7),24+i*9,-10);
+                    roll(s*(-20-i*14)+3*sway);
+                    lock(i%2==0?0xff6a0c:0xffa61a,0,0,0,6.8,19+i*3,4.2,0);
+                    lock(0xffe35c,0,-2,2,3.6,12+i*2,2.4,0);
+                    pop();
                 }
             }
             case toaster_sage_toads -> {
-                ball(0x577743,0,15,0,39,16,28);ball(0xdbb070,0,10,13,30,10,18);
+                // HUGE grumpy olive-green & tan Giant Toad base!
+                ball(0x4d7330,0,16,-2,43,18,32);
+                ball(0x668e3f,0,22,2,38,12,26);
+                ball(0xc9a85c,0,9,17,32,10,18);
+                // Dappled mossy brow spots.
                 for(int s=-1;s<=1;s+=2) {
-                    ball(0x7c9c48,22*s,23,17,14,14,10);
-                    bead(GOLD,s*22,24,25,8);
-                    ball(INK,s*22,24,32,6,2.5,2);
-                    bead(WHITE,s*24,26,33,1.4);
-                    oval(0x81a64e,s*31,7,7,12,7,21,s*12);
+                    oval(0x3a5a24,s*26,22,12,8,5,6,s*18);
+                    // HUGE bulging orange eyes with wide dark horizontal slit pupils!
+                    ball(0x527a34,s*24,28,15,15,12,12);
+                    bead(0xf07a14,s*24,28.5,24.5,9.0);
+                    bead(0xffc038,s*23,30.5,29.5,4.2);
+                    box(0x161412,s*24,28.5,31.5,6.8,1.8,1.6);
+                    bead(WHITE,s*21,31.5,32.5,1.4);
+                    // Thick muscular webbed forelegs braced wide on the table!
+                    oval(0x4a6e2d,s*34,7.5,11,11,8,20,s*14);
+                    for(int toe=-1;toe<=1;toe++)
+                        taper(0x3f5e24,s*34,4,25,s*34+toe*7,2.5,36,3.2);
                 }
-                line(INK,-18,12,30,18,12,30,1.5);
+                // Wide grumpy downturned mouth line & chunky brow ridges.
+                for(int s=-1;s<=1;s+=2) box(0x3a5a24,s*24,35,19,9.5,2.6,5.5);
+                line(0x161412,-27,12,30.5,0,15.5,33.5,2.2);
+                line(0x161412,0,15.5,33.5,27,12,30.5,2.2);
             }
             case donovan -> {
                 for(int i=0;i<3;i++) {
@@ -704,12 +812,21 @@ public final class Summons extends Figures {
                 box(0xc8e6ef,-23,19,30,6,18,17);box(WHITE,-23,38,30,7,2,18);
                 for(int i=0;i<4;i++)jewel(magic,23*sin(beat+i*2),83+4*sin(i+beat),15*cos(beat+i*2),3);
             }
-            case toaster_six_paths,dueler_kame_hero -> {
+            case toaster_six_paths -> {
+                // Iconic 6 glossy dark Truth-Seeking Orbs in a neat semicircular arc!
+                for(int i=0;i<6;i++) {
+                    double a=PI*(.12+.76*i/5.0);
+                    double ox=41*cos(a),oy=58+43*sin(a);
+                    bead(0x1b1922,ox,oy,-14,5.8);
+                    bead(0x5d5a6e,ox-1.6,oy+2.0,-9.0,1.7);
+                }
+            }
+            case dueler_kame_hero -> {
                 for(int i=0;i<8;i++){
                     double a=i*PI/4+beat*.18;
                     double x=35*cos(a),y=61+35*sin(a);
-                    bead(c==Cast.toaster_six_paths?INK:GOLD,x,y,-15,5);
-                    bead(c==Cast.toaster_six_paths?LIGHT:RED,x-1,y+1,-11,1.8);
+                    bead(GOLD,x,y,-15,5);
+                    bead(RED,x-1,y+1,-11,1.8);
                 }
             }
             case jacob_ark_survivor -> {
@@ -726,7 +843,20 @@ public final class Summons extends Figures {
                     box(GREEN,0,9+5*i,0,11,3,10);pop();
                 }
             }
-            case stealth_lee_clan,toaster_ninja_hero -> {
+            case toaster_ninja_hero -> {
+                // Sleek sweeping cyan-blue & orange wind-chakra energy trails wrapping wide around him!
+                for(int k=0;k<2;k++)for(int j=0;j<12;j++) {
+                    double p=j/11.0,a=p*3.6+k*PI+t*1.4;
+                    double r=34-p*3+sin(p*PI)*5;
+                    double a2=(j+1)/11.0*3.6+k*PI+t*1.4;
+                    double r2=34-(j+1)/11.0*3+sin((j+1)/11.0*PI)*5;
+                    line(k==0?0x38d8ff:0xff8224,
+                            r*cos(a),10+p*64,r*sin(a),
+                            r2*cos(a2),10+(j+1)/11.0*64,r2*sin(a2),
+                            1.15+sin(p*PI)*1.15);
+                }
+            }
+            case stealth_lee_clan -> {
                 for(int s=-1;s<=1;s+=2){
                     push(s*10,51,-8);roll(s*(55+8*sway));tilt(30+strike*22);
                     lock(trim,0,-17,0,5,25,3,0);
@@ -759,8 +889,16 @@ public final class Summons extends Figures {
                     for(int i=0;i<3;i++)box(i==1?GOLD:SKY,36*s,12+i*12,-7,8,4,1);
                 }
             }
-            case devin_colorado_kid,yungdueler_new_kid -> {
+            case devin_colorado_kid -> {
                 for(int i=0;i<10;i++)jewel(i%2==0?SKY:WHITE,32*sin(i*2.4+t),91-((t*17+i*19)%90),18*cos(i*2.4+t),1.9);
+            }
+            case yungdueler_new_kid -> {
+                // Cute sculpted fluffy white snow mounds & clumps around his brown boots!
+                for(int i=-2;i<=2;i++) {
+                    double sx=i*13,sz=i%2==0?8:-4;
+                    ball(0xeaf4ff,sx,3.5,sz,10.5-abs(i),4.2,9.5-abs(i));
+                }
+                for(int i=0;i<4;i++) bead(WHITE,-26+i*17,2.2,16-(i%2)*4,3.2);
             }
             case nkosi -> {
                 bead(WHITE,30,4,28,3);
@@ -774,13 +912,18 @@ public final class Summons extends Figures {
                 }
             }
             case toaster_ranger -> {
-                push(-36,64+4*sway,4);turn(26+13*sway);roll(14);
-                ball(RED,0,0,0,12,13,11);box(INK,0,0,9,11,4.5,4);
-                plate(STEEL,0,-6,10,6,5,3,0);jewel(GOLD,0,6,11,3);
-                for(int s=-1;s<=1;s+=2)line(GOLD,s*10,6,8,s*4,1,14,1.2);pop();
+                // Sleek floating Red Ranger helmet hovering right above-left of his head!
+                push(-30,80+4*sway,3);turn(22+10*sway);roll(16);
+                ball(0xdc1e2e,0,0,0,12.5,13.5,11.5);
+                box(0x16141a,0,1.2,9.2,11.2,4.4,3.8);
+                line(WHITE,-10,3.6,10.5,10,3.6,10.5,.9);
+                plate(0xd5dbe4,0,-6.2,9.8,6.8,5.6,3.2,0);
+                line(0x16141a,-3.5,-6.2,13.0,3.5,-6.2,13.0,.8);
+                oval(WHITE,0,7.2,10.2,4.2,2.2,1.6,0);
+                pop();
+                // Crisp white diamond cuffs on gloves & boots!
                 for(int s=-1;s<=1;s+=2) {
-                    thorn(GOLD,16*s,53,0,28*s,60,-7,5);
-                    box(WHITE,16*s,16,3*s,5,3,5);
+                    box(WHITE,s*15.5,15,4*s,5.2,3.4,5.2);
                 }
             }
             case mr_lean_party_king -> {
@@ -789,14 +932,29 @@ public final class Summons extends Figures {
                     for(int j=0;j<2;j++){badge(magic,33*s,16+j*23,-4,8);bead(STEEL,33*s,16+j*23,-4,4+sin(t*12));}
                 }
             }
-            case toaster_paper_bag_vigilante,jacob_ritz_cracker,black_mr_beast,aaron_faithful_wizard -> {
+            case toaster_paper_bag_vigilante -> {
+                // Sleek sweeping golden wind/crumb aura ribbons orbiting cleanly outside his torso!
+                for(int k=0;k<3;k++) {
+                    double phaseOff=k*2.1;
+                    for(int j=0;j<13;j++) {
+                        double p=j/12.0,p2=(j+1)/12.0;
+                        double a=p*4.0+t*1.2+phaseOff,a2=p2*4.0+t*1.2+phaseOff;
+                        double r=34-p*4+sin(p*PI)*7,r2=34-p2*4+sin(p2*PI)*7;
+                        line(k==2?0xfff09a:j%2==0?0xffcf48:0xe09b22,
+                                r*cos(a),9+p*68,r*sin(a),
+                                r2*cos(a2),9+p2*68,r2*sin(a2),
+                                1.2+sin(p*PI)*1.4);
+                    }
+                }
+            }
+            case jacob_ritz_cracker,black_mr_beast,aaron_faithful_wizard -> {
                 for(int i=0;i<4;i++){
                     double a=t*1.5+i*PI/2;
                     push(37*sin(a),51+14*sin(2*a+i),19*cos(a));turn(a*49);
                     if(c==Cast.jacob_ritz_cracker)cracker(0,0,0,6);
                     else if(c==Cast.black_mr_beast){box(GREEN,0,0,0,8,4,.6);bead(LIGHT,0,0,1,2);}
-                    else if(c==Cast.aaron_faithful_wizard){box(RED,0,0,0,5,7,2);box(GOLD,0,0,2,4,5,1);}
-                    else {box(WOOD,0,0,0,5,6,2);box(0xffc476,0,0,2,4,5,1);}pop();
+                    else {box(RED,0,0,0,5,7,2);box(GOLD,0,0,2,4,5,1);}
+                    pop();
                 }
             }
             default -> {}
@@ -805,33 +963,65 @@ public final class Summons extends Figures {
 
     private void door() {
         tilt(-hit*14);
-        for(int i=-1;i<=1;i+=2){
-            line(0x755538,i*32,1,0,i*32,83,0,6);
-            disc(GOLD,i*32,6,0,8,7);disc(GOLD,i*32,81,0,8,5);
-            jewel(magic,32*i,93,0,6);
+        // Ornate carved oak archway + gnarled spreading roots + leafy crown!
+        for(int i=-1;i<=1;i+=2) {
+            line(0x633818,i*30,4,0,i*30,80,0,6.5);
+            // Spreading wooden tree roots gripping the table!
+            taper(0x522e12,i*28,12,0,i*42,3,12,6.2);
+            taper(0x633818,i*28,9,2,i*46,2.5,-8,5.2);
+            taper(0x522e12,i*28,6,4,i*35,2,18,4.0);
+            // Lush draped mossy green vines along sides.
+            for(int j=0;j<5;j++)
+                oval(j%2==0?0x4c9e30:0x68bf42,i*31+sin(j*2)*3,18+j*14,5,4.6,8.2,3.2,i*(25+j*8));
         }
-        box(DARK,0,47,-5,29,45,4);box(GOLD,0,89,-2,34,4,6);
-        push(0,47,1);scale(1,1.45,1);badge(0x288467,0,0,0,24);
-        for(int j=0;j<4;j++){badge(j%2==0?magic:VIOLET,0,0,0,4+((t*11+6*j)%22));}
+        // Carved branching oak crown at top with emerald jewel!
+        box(0x5c3314,0,84,0,34,4.5,6.5);
+        for(int i=-2;i<=2;i++) {
+            thorn(0x7a4822,i*12,86,0,i*14,102-(abs(i)*4),0,4.8);
+            oval(i%2==0?0x4c9e30:0x68bf42,i*12,92-abs(i)*2,4,6.5,5.2,3.5,i*24);
+        }
+        jewel(0x52e63c,0,94,5.5,4.5);
+        // Deep cosmic purple-blue spiral galaxy portal glowing visibly on the right side!
+        box(0x160a38,0,45,-4.5,27,41,3.2);
+        push(11,45,2.0);scale(.95,1.42,1);
+        bead(0x281066,0,0,0,18);
+        bead(0x6d30f0,0,0,1.6,12.5);
+        bead(0x28c8ff,0,0,2.8,6.2);
+        for(int i=0;i<8;i++) {
+            double a=i*PI/4+t*1.1;
+            bead(i%2==0?WHITE:0x9ae8ff,10.5*cos(a),10.5*sin(a),3.2,1.5);
+        }
         pop();
-        push(-28,0,4);turn(-10-6*sway-strike*92+guard*4);
-        for(int i=0;i<7;i++)box(i%2==0?0x94502a:0x76341f,4+i*8,45,0,4,42,3);
-        for(int y=12;y<=78;y+=33)box(GOLD,28,y,3,28,2,1);
-        for(int s=-1;s<=1;s+=2){
-            line(WOOD,28+25*s,38,2,28+39*s,44,6,5);
-            line(WOOD,28+39*s,44,6,28+44*s,57+sway*4,8,4.5);
-            bead(WOOD,28+44*s,57+sway*4,9,5.4);
-            taper(WOOD,28+44*s,57+sway*4,9,28+41*s,68+sway*4,9,2.8);
-            for(int j=0;j<4;j++)lock(j%2==0?GREEN:0x81b94b,28+s*27,73-j*13,5,5,10,3,37*s);
-            jewel(GOLD,28+21*s,16,5,3);
+        // Cracked-open carved oak door panel swung open showing the cosmic galaxy portal!
+        push(-28,0,4);turn(-34-5*sway-strike*62+guard*4);
+        for(int i=0;i<7;i++) box(i%2==0?0x8a4e24:0x6e3b18,4+i*7.5,44,0,4.2,40,3.2);
+        // Carved curved golden belt band & ornate lion-head door knocker!
+        box(0xe8b42c,27,26,3.2,26,4.2,1.8);
+        bead(0xf2c638,27,26,5.8,6.2);
+        bead(0xb57c16,27,26,7.8,4.0);
+        push(27,21,7.2);tilt(90);ring(0xffdf58,0,0,0,5.2);pop();
+        // Two wooden thumbs-up arms wrapped in dangling metallic key chains!
+        for(int s=-1;s<=1;s+=2) {
+            line(0x7a4822,27+s*24,39,2,27+s*38,44,6,5.2);
+            line(0x7a4822,27+s*38,44,6,27+s*44,53+sway*3,8,4.6);
+            bead(0x8c552c,27+s*44,54+sway*3,8.5,5.0);
+            taper(0x8c552c,27+s*44,56+sway*3,8.5,27+s*44,66+sway*3,8.5,2.5);
+            // Metallic wrist chains & dangling golden keys!
+            for(int k=-1;k<=1;k++) {
+                line(STEEL,27+s*(40+k*3.2),45,9,27+s*(40+k*3.2),32-abs(k)*3,9,.85);
+                bead(0xe8b838,27+s*(40+k*3.2),30-abs(k)*3,9,2.1);
+            }
         }
-        push(28,51,5);size(1.17);head();pop();
-        bead(GOLD,48,35,6,4);badge(GOLD,28,25,5,7);pop();
-        for(int j=0;j<6;j++)oval(GREEN,11*j-28,92+4*sin(j+beat),4,5,11,4,j*35);
-        push(0,45,-10);
-        badge(GOLD,0,0,0,22);badge(0x87ffbc,0,0,0,17);
-        for(int j=0;j<8;j++){jewel(magic,0,21,-2,2.8);roll(45);}
-        jewel(GOLD,0,0,0,9);pop();
+        // Big warm carved smiling wooden face with glasses!
+        push(27,54,5.5);size(1.18);head();pop();
+        pop();
+        // Two cute glowing glossy lime-green slimes sitting at bottom-left!
+        for(int k=0;k<2;k++) {
+            double sx=k==0?-34:-21,sr=k==0?8.2:4.8;
+            ball(0x5ae022,sx,sr*.8,16,sr,sr*.82,sr);
+            bead(0xb6ff6a,sx-sr*.3,sr*1.1,16+sr*.45,sr*.28);
+            for(int e=-1;e<=1;e+=2) bead(INK,sx+e*sr*.32,sr*.85,16+sr*.86,sr*.14);
+        }
     }
 
 

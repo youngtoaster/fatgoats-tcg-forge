@@ -79,7 +79,7 @@ public final class SummonGallery implements Sculpt.Sink {
             default -> idx%2==0 ? -13 : 13;
         });
         double time=switch(id){
-            case "jewcob_the_celebrant","black_mr_beast" -> 2.21;
+            case "jacob_the_celebrant","jewcob_the_celebrant","black_mr_beast" -> 2.21;
             case "aaron_faithful_wizard" -> 2.62;
             default -> 1.81;
         };

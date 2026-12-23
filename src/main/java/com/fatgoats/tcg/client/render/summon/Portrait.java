@@ -22,8 +22,10 @@ abstract class Portrait extends Sculpt {
         int iris=switch(c) {
             case camila,syd,rupert -> 0x59bb8d;
             case donovan,cyrus,toaster_brave_knight,aaron_faithful_wizard -> 0x4ca3c1;
-            case mikey,berry_ninja,toaster_tailed_beast -> 0xf14934;
-            case dylan,yungdueler -> 0xb688ff;
+            case mikey,berry_ninja -> 0xf14934;
+            case toaster_sage_toads,toaster_six_paths,toaster_tailed_beast -> 0xf5a623;
+            case dylan -> 0xb688ff;
+            case yungdueler,yungdueler_new_kid,yungdoor -> 0x52311f;
             default -> 0x995026;
         };
         double blink=ease((.115-abs((t+phase)%4.6-.115))/.065);
@@ -52,9 +54,18 @@ abstract class Portrait extends Sculpt {
                 }
                 oval(tint(hair,.72),0,6.5+s*(.52+.4*sway),1,5.9,1.46,1.23,s*angle);
                 if(c.has(SPECS)){
-                    badge(0x170f1a,0,0,4.1,7.35);
-                    line(INK,6.8*s,1,4,10*s,1,-6,.93);
-                    if(!small)line(0xffe8c9,-5,5,4.5,-3.5,6,4.7,.52);
+                    if(c==Cast.yungdueler||c==Cast.yungdueler_new_kid||c==Cast.yungdoor) {
+                        double gw=c==Cast.yungdoor?8.2:7.2,gh=c==Cast.yungdoor?5.0:4.6;
+                        line(0x16141a,-gw,gh,4.4,gw,gh,4.4,.85);
+                        line(0x16141a,-gw,-gh,4.4,gw,-gh,4.4,.75);
+                        line(0x16141a,-gw,-gh,4.4,-gw,gh,4.4,.8);
+                        line(0x16141a,gw,-gh,4.4,gw,gh,4.4,.8);
+                        line(0x16141a,gw*s,1.5,4.2,10.5*s,1.5,-5,.75);
+                    } else {
+                        badge(0x170f1a,0,0,4.1,7.35);
+                        line(INK,6.8*s,1,4,10*s,1,-6,.93);
+                    }
+                    if(!small)line(0xffe8c9,-5,4.5,4.6,-3.2,5.6,4.8,.5);
                 }
             }
             pop();
@@ -92,7 +103,8 @@ abstract class Portrait extends Sculpt {
         }
         boolean covered=switch(c) {
             case aaron,nkosi,berry_camo,high_on_stealth,dylan,jacob_swashbuckler,rupert,devin_colorado_kid,
-                 bdlap,jewcob_the_celebrant,stealth_lee_clan,berry_ninja,toaster_ninja_hero,toaster_sage_toads -> true;
+                 bdlap,jewcob_the_celebrant,stealth_lee_clan,berry_ninja,toaster_ninja_hero,toaster_sage_toads,
+                 toaster_six_paths,toaster_tailed_beast -> true;
             default -> false;
         };
         if(covered)return;
@@ -142,7 +154,8 @@ abstract class Portrait extends Sculpt {
         ball(tint(skin,.86),0,-3.6,16.6,2.1,1.66,1.88);
         boolean grin=switch(c) {
             case high_on_stealth,black_mr_beast,devin_pregame_boot,devin_pregame_couch,yungdoor,camila,
-                 nick_cameraman_chronicles,donovan,king_ritz,berry_host,aaron -> true;
+                 nick_cameraman_chronicles,donovan,king_ritz,berry_host,aaron,yungdueler,yungdueler_new_kid,
+                 toaster_ranger -> true;
             default -> false;
         };
         double open=1.52+strike*1.35+(grin?1.15:0);
