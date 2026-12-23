@@ -19,6 +19,9 @@ public final class CardCharacterModels {
     static void render(MultiBufferSource buffers,PoseStack pose,CardDefinition def,
                        float time,float spawn,float attack,float recoil,boolean defending,boolean screen) {
         if(def==null) return;
+        if(ExternalSummonModels.render(def.id(), pose, time, spawn, attack, recoil, defending)) {
+            return;
+        }
         var out=buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
         var m=pose.last().pose();
         var n=pose.last().normal();

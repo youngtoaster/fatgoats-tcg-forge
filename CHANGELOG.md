@@ -1,3 +1,10 @@
+## 18.5.0 · Real Textured GLB 3D Model Support (Sir Toast-a-Lot)
+
+- Added **`ExternalSummonModels`**: a GPU-cached binary `.fgm.gz` textured 3D mesh loader and renderer hooked into `CardCharacterModels` so cards can display **real, high-detail GLB-exported 3D models** across the Duel Table, Eclipse Coliseum live Jumbotron screens, and World Companions (with smooth spawn bounce, idle breathing, strike lunge/glow, guard brace, and hit recoil animations).
+- Replaced **`toaster_brave_knight` (Toaster The Brave Knight / Sir Toast-a-Lot)** in-game with the **exact supplied `Sir Toastalot.glb` 3D model** — decimated cleanly in Blender 5.3 from 2.54M triangles down to **`19,999` triangles (`22,762` verts, `747 KB` gzipped)** with its **real embedded `1024×1024` PBR color texture (`1.78 MB` PNG)** preserved pixel-for-pixel (chrome two-slot toaster helmet, glowing angry eyes, chainmail joints, crimson lightning shield, billowing red cape, and molten flame sword).
+- Preserved the procedural `Summons.java` sculpt as automatic fallback for `SummonCheck` and missing-asset safety.
+- Install 18.5.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 18.4.0 · Custom Sculpted 3D Card Models
 
 - Redesigned **10 duel summon 3D models** in the sculpted `com.fatgoats.tcg.client.render.summon` engine to match the uploaded character concept art:
