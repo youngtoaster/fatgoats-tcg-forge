@@ -1,3 +1,18 @@
+## 18.3.0 · Jacob The Celebrant, craftable stations, audit fixes
+
+- Completed the celebrant rename: the card is now **Jacob The Celebrant** (`card_jacob_the_celebrant`) everywhere — item, model, texture, name, summon, relic effect and quest. Existing copies in inventories and chests, plus unlocks, foils, stored counts, squads and pinned quests, migrate automatically. The card artwork itself is byte-identical.
+- Every station, arcade and arena block and most tools are now craftable in survival (45 new recipes). Station blocks follow the existing pattern of gold, iron, a booster pack and a themed core; arena pieces craft in batches. God/Chaos packs, the Golden Slab, Foil Spray and the Astral Crown remain reward-only, and the Admin Tome and merchant spawn egg remain Creative-only.
+- Added missing display names for the coliseum structure block and spectator seat.
+- Hardened `tools/check.py`: it can no longer pass silently under `python3 -O`, checks every JAR passed to it, rejects stale/extra files inside the JAR, duplicate JSON keys, missing parent/blockstate models, missing lang entries, card-texture/manifest drift, and version disagreement between `gradle.properties`, the README, the changelog and the JAR.
+- README refreshed: install/compatibility notes, complete controls list, and the coliseum described as the physical build it now is.
+- Exploit and loss fixes from a full audit: `/fatgoats booster` and `/fatgoats pvp` are now OP-only; daily streak, bounty and tournament prizes are per-player per day (tournament needs 2+ real entrants and only an entrant can start it); Trophy Photos can no longer be deposited, salvaged, fused, sold, traded, auctioned, graded or summoned from; binder stored copies now track foil per copy, foil infusion charges every time and foils exactly one copy, and Prestige/graded/sleeved copies are never eaten by accident; Restorer and Foil Spray upgrade exactly one copy; grading and staff-socketing preserve Prestige and sleeve.
+- Nothing owed is lost when someone logs out: auction refunds/winnings, booster-rack earnings, grading/cracker show cards and trade offers go into persistent pending delivery and arrive on next login. Breaking an auction podium mid-auction refunds the bidder and returns the card to the seller.
+- Duel gravity is restored on logout, death, dimension change and server stop; duels forfeit cleanly on death/dimension change. Trades check distance, cannot hijack a player who is already trading, and survive server stops via pending delivery.
+- Meteor drops no longer fire immediately after a restart, overwrite an active drop, or get claimed by spectators. Merchant spawns check for safe ground and despawn when far away. Boss drop multiplier 0 now really means no boss drops. Admin config actions work even if the selected player went offline.
+- Shift-click the Vending Stand or Gacha Machine to open their screens (direct on-machine use unchanged). Duel Arena item uses its flat icon. All blocks have mineable tags, all 62 recipes have recipe-book unlock advancements, and arena sounds are registered so `/playsound fatgoats:arena.cheer` works.
+- Build is reproducible: Gradle wrapper added, ForgeGradle pinned, CI runs the GameTests and gates publishing on them, and release notes come from this changelog.
+- Install 18.3.0 on clients and servers together (network protocol 7, unchanged). Back up your world before upgrading.
+
 ## 18.2.1 · Quieter duel crowds
 
 - Replaced the harsh cheer and looping stands noise with quieter crowd recordings. Cheers have a short fade and cannot stack, even on rapid knockouts or a finishing hit.

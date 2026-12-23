@@ -2,7 +2,7 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> Grab the latest compiled JAR (`fatgoats-1.20.1-18.2.1.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> Grab the latest compiled JAR (`fatgoats-1.20.1-18.3.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
 
 ## World companions in 18.1.0
@@ -17,7 +17,7 @@ The animation above is a standalone render of the model, card and rift. Press **
 - Only the active copy shows an empty landscape. Each card has a new background inspired by its original setting. The normal face returns on recall. The back, foil, sleeve and grading stay intact.
 - Summoning from a stack separates one copy. Leave one inventory slot free for the other copies. Keep the card in your inventory while it is out. Changing your selected slot is fine.
 - Your companion disappears if the source leaves your inventory, you die or you disconnect. During a table duel the follower is hidden so you can see the match.
-- Install the same 18.2.1 JAR on clients and server.
+- Install the same 18.3.0 JAR on clients and server.
 
 ## Duel miniatures in 17.0.0
 
@@ -31,11 +31,11 @@ Choose **Summon** in a duel and pick a card you own. The card appears upright, g
 
 [![All 48 FatGoats summons in card order](docs/summons.png)](docs/summons.png)
 
-Both previews render the mod’s geometry outside Minecraft. Regenerate it with `gradle summonGallery`. Run `gradle rulesCheck` to check each fighter's motion and geometry in both table and broadcast views.
+Both previews render the mod’s geometry outside Minecraft. Regenerate the roster image (`docs/summons.png`) with `gradle summonGallery`; the GIFs are standalone renders. Run `gradle rulesCheck` to check each fighter's motion and geometry in both table and broadcast views.
 
 ## Eclipse Coliseum
 
-Search Creative inventory for **Duel Stadium Kit**, or run `/give @s fatgoats:duel_stadium_kit`. Place the center table in an open **31 × 31** area with 16 blocks of headroom. Use a clear site for a complete floor. The kit fills air and leaves existing blocks in place. Older Eclipse tables build their physical stands the first time the area loads after updating.
+Craft a **Duel Stadium Kit** from gold blocks, arena trim and an Eclipse Duel Table, find it in Creative inventory, or run `/give @s fatgoats:duel_stadium_kit`. Place the center table in an open **31 × 31** area with 16 blocks of headroom. Use a clear site for a complete floor. The kit fills air and leaves existing blocks in place. Older Eclipse tables build their physical stands the first time the area loads after updating.
 
 - Enter through any of four gates. Follow the stairs beside each entrance to choose one of **48 gold-trimmed red seats** across three tiers.
 - Right-click a seat to sit. Sneak to stand back up. Other players can see you in the stands, and each seat holds one spectator.
@@ -52,15 +52,17 @@ Press **C** during a table duel or spectator broadcast to mute just the audience
 
 For finer control in Minecraft’s Music & Sounds menu, adjust **Ambient/Environment** for the crowd, **Jukebox/Note Blocks** for the score and **Players** for combat effects.
 
-## Astral Vault
+## Install & compatibility
 
-![The 31 new item icons](docs/inventory.png)
+![FatGoats item icons](docs/inventory.png)
 
-Install the same build on the server and clients. Version 18.1 uses network protocol 7 to share the direction and hand of each cast. Remove the previous JAR before starting Minecraft. The existing card IDs and player save format are unchanged.
+Install the same build on the server and clients. The mod uses network protocol 7, so clients and server must run the same version. Remove the previous JAR before starting Minecraft. Card IDs and the player save format are unchanged, except the celebrant card was renamed to **Jacob The Celebrant** in 18.3.0 — existing copies, unlocks, foils, stored counts, squads and pinned quests migrate automatically. Back up your world before upgrading, as always.
+
+Every station, arcade and arena block and most tools now have survival crafting recipes (station blocks use gold, iron, a booster pack and a themed core item). God/Chaos packs, the Golden Slab, Foil Spray and the Astral Crown stay reward-only.
 
 The [update notes](CHANGELOG.md) cover the redesigned screens, item art, new recipes, combat changes and animation work. The [latest release](https://github.com/youngtoaster/fatgoats-tcg-forge/releases/latest) includes the installable mod.
 
-## Changes in 9.1
+## Good to know
 
 - Duel with a card you have unlocked or currently carry. A trade counts immediately while you have the card. An empty binder and inventory no longer give access to a practice deck.
 - Walk around the table to spectate. During a duel, the whole expanded field is reserved for the two scripted positions.
@@ -70,15 +72,19 @@ The [update notes](CHANGELOG.md) cover the redesigned screens, item art, new rec
 
 ## Highlights
 - **48 Unique Cards** with custom 3D beveled rendering, double-sided duel display, animated holographic foil sheen, and authentic PSA `1–10` wear/creases/folded corners.
-- **Eclipse Coliseum** projects three tiers of fans, twin triple-screen displays and an original score around one playable table.
+- **Eclipse Coliseum** builds three physical tiers of fans, twin triple-screen displays and an original score around one playable table.
 - **Live Shrunk-Down Tabletop Duels (PvP & NPC):** Challenge nearby players (within 10 blocks, `FIGHT` / `FLEE` popup) or solo **Rookie / Champion / Mythic** NPCs. Players float in magic vortex rings, shrink to `0.18x` tiny size with matching `0.30m` 1st-person eye height, duel with flat cards and 3D summoned fighters & huge VFX, then shoot out in a parabolic grow-back arc with **15-second `WINNER` gold / `LOSER` red auras & overhead signs**.
 - **Elemental Relic Staff:** Sculpted 3D staff showing the **live equipped 3D card** inside its crescent-claw crown with full-body elemental power aura & active magic blast (the sole way to wield card powers).
 - **Sky Showcases:** Supernova **Booster Pack** explosion reveals, **Suit-Wearing Fairy Grading** slabbing shows, **Thor's Hammer Card Cracker** de-slabbing cinematics, and **Quest Unlock** floating orbital animations — all visible in world-space to nearby players.
-- **Collector's Vault Binder (`B`), Admin Command Tome (OPs only), 7+ Display Blocks, Vending Stand, Fusion Anvil, Gacha Machine & Card Trading.**
+- **Collector's Vault Binder (`B`), Admin Command Tome (OPs only), 8 Display Blocks, Vending Stand, Fusion Anvil, Gacha Machine & Card Trading.**
 
 ## Controls
 - **`B`** — Open Collector's Vault Binder
 - **`R`** — Flip held card
+- **Shift + right-click** (holding a card) — Flip, Summon Card or Recall Card
+- **Shift + right-click** Vending Stand or Gacha Machine — open its screen (plain right-click uses the machine directly)
+- **`V`** — Watch the nearest live duel (within 20 blocks); **`1`–`5`** pick the broadcast camera, **mouse wheel** zooms, **`Esc`** exits
+- **`C`** — Mute the duel crowd only; **`M`** — toggle crowd and arena music together
 
 - **Ctrl+F** — Focus search in Vault and Forge
 - **Page Up / Page Down** — Browse binder pages or lists
@@ -86,14 +92,14 @@ The [update notes](CHANGELOG.md) cover the redesigned screens, item art, new rec
 - **Mouse wheel** — Browse inventory choices and duel opponents
 
 ## Building from Source
-Requires **JDK 17** and **Gradle 8.9**:
+Requires **JDK 17** (the Gradle wrapper provides Gradle 8.9):
 ```powershell
-gradle build --no-daemon
+./gradlew build --no-daemon
 ```
 Output JAR is written to `build/libs/fatgoats-1.20.1-<mod_version>.jar`.
 
 
-Run `python3 tools/check.py build/libs/*.jar` after a clean build to check resource references and preserved card artwork. Gradle runs the game rule and player data checks during the build.
+Run `python3 tools/check.py build/libs/fatgoats-1.20.1-18.3.0.jar` after a clean build (on Windows, `py` works instead of `python3`) to check resource references and preserved card artwork. Gradle runs the game rule and player data checks during the build.
 
 The Forge workflow builds on mod changes to main, runs checks, and publishes the reobfuscated JAR to GitHub Releases. Bump `mod_version` for a named release. If that version is already released, subsequent builds get a unique build suffix. Pull requests and forge development branches only build and test.
 
