@@ -1,3 +1,11 @@
+## 19.0.0 · 8 More Exact GLB 3D Models (15 Total!)
+
+- Added **8 more exact supplied GLB 3D models** via `ExternalSummonModels` (decimated cleanly in Blender 5.3 with `KHR_texture_transform` quantized UVs unpacked pixel-for-pixel and `1024×1024` PBR color textures):
+  - **`donovan`**, **`high_on_stealth`**, **`jacob_block_survivor`**, **`mikey_bear`**, **`nickolas`**, **`toaster`**, **`toaster_paper_bag_vigilante`**, and **`yungdueler`**.
+- All **15 real GLB models** render across the Duel Table, Eclipse Coliseum live Jumbotron screens, and World Companions with full idle, spawn, strike, guard, and recoil animations:
+  `aaron`, `camila`, `donovan`, `high_on_stealth`, `jacob_block_survivor`, `jacob_the_celebrant`, `lord_toaster_bedroom_vigilante`, `mikey_bear`, `nickolas`, `stealth_lee_clan`, `toaster`, `toaster_brave_knight`, `toaster_paper_bag_vigilante`, `yungdueler`, and `yungdueler_new_kid`.
+- Install 19.0.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 18.9.0 · Exact GLB 3D Models: Lord Toaster, Stealth Lee Clan & Jacob The Celebrant
 
 - Replaced **3 more in-game duel & companion 3D models** via `ExternalSummonModels` with their **exact supplied GLB meshes** (decimated cleanly in Blender 5.3 with `KHR_texture_transform` quantized UVs unpacked pixel-for-pixel and `1024×1024` PBR color textures):
