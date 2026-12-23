@@ -19,6 +19,14 @@ public class ArenaJumbotronBlockEntity extends BlockEntity {
     @Nullable
     private BlockPos linkedTablePos = null;
 
+    @Nullable java.util.Set<Long> parts;
+
+    @Override public void onLoad(){
+        super.onLoad();
+        if(level!=null && !level.isClientSide && parts==null && getBlockState().getBlock() instanceof EclipseArenaBlock)
+            level.scheduleTick(worldPosition,getBlockState().getBlock(),1);
+    }
+
     public ArenaJumbotronBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ARENA_JUMBOTRON.get(), pos, state);
     }
@@ -39,6 +47,7 @@ public class ArenaJumbotronBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
+        if(parts!=null)tag.putLongArray("ColiseumCells",parts.stream().mapToLong(Long::longValue).toArray());
         if (linkedTablePos != null) {
             tag.putBoolean("HasLink", true);
             tag.putInt("LinkX", linkedTablePos.getX());
@@ -52,6 +61,11 @@ public class ArenaJumbotronBlockEntity extends BlockEntity {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
+        parts=null;
+        if(tag.contains("ColiseumCells")){
+            parts=new java.util.HashSet<>();
+            for(long key:tag.getLongArray("ColiseumCells"))parts.add(key);
+        }
         if (tag.getBoolean("HasLink")) {
             linkedTablePos = new BlockPos(tag.getInt("LinkX"), tag.getInt("LinkY"), tag.getInt("LinkZ"));
         } else {
@@ -63,6 +77,7 @@ public class ArenaJumbotronBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag() {
         CompoundTag tag = super.getUpdateTag();
         saveAdditional(tag);
+        tag.remove("ColiseumCells");
         return tag;
     }
 

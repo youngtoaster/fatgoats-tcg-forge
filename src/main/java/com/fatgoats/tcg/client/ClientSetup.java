@@ -43,6 +43,7 @@ public class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.STATION_MACHINE.get(), StationMachineRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_OBJECT.get(), ArcadeObjectRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SPECTACLE.get(), SpectacleBlockEntityRenderer::new);
+        event.registerEntityRenderer(ModEntities.SPECTATOR_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.CARD_MERCHANT.get(), CardMerchantRenderer::new);
     }
 

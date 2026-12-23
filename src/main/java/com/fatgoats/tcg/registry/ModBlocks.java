@@ -42,9 +42,20 @@ public final class ModBlocks {
     public static final RegistryObject<Block> DISPLAY_BINDER = BLOCKS.register("display_binder",
             () -> new CardDisplayBlock(displayProps(SoundType.WOOD), DisplayType.BINDER));
 
+    public static final RegistryObject<Block> COLISEUM_PART = BLOCKS.register("coliseum_part",
+            () -> new com.fatgoats.tcg.block.ColiseumPartBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE).strength(-1,3600000).sound(SoundType.METAL)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                    .noOcclusion().isSuffocating((state,level,pos)->false)
+                    .lightLevel(state->switch(state.getValue(com.fatgoats.tcg.block.ColiseumPartBlock.PART)){
+                        case INLAY, PILLAR -> 12;
+                        case NORTH, SOUTH, WEST, EAST -> 9;
+                        default -> 0;
+                    })));
+
     public static final RegistryObject<Block> ECLIPSE_ARENA = BLOCKS.register("eclipse_arena",
             () -> new com.fatgoats.tcg.block.EclipseArenaBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_PURPLE).strength(3.0f, 6.0f).sound(SoundType.AMETHYST)
+                    .mapColor(MapColor.COLOR_PURPLE).strength(3.0f, 6.0f).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).sound(SoundType.AMETHYST)
                     .lightLevel(state -> 14).noOcclusion()));
 
     public static final RegistryObject<Block> DUEL_ARENA = BLOCKS.register("duel_arena",

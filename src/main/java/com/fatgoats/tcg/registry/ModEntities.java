@@ -1,6 +1,7 @@
 package com.fatgoats.tcg.registry;
 
 import com.fatgoats.tcg.FatGoatsMod;
+import com.fatgoats.tcg.entity.SpectatorSeat;
 import com.fatgoats.tcg.entity.CardMerchantEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -17,6 +18,10 @@ public final class ModEntities {
                     .sized(0.6f, 1.95f)
                     .clientTrackingRange(10)
                     .build("card_merchant"));
+
+    public static final RegistryObject<EntityType<SpectatorSeat>> SPECTATOR_SEAT =
+            ENTITIES.register("spectator_seat", () -> EntityType.Builder.<SpectatorSeat>of(SpectatorSeat::new,MobCategory.MISC)
+                    .sized(.05f,.05f).noSave().noSummon().clientTrackingRange(10).build("spectator_seat"));
 
     private ModEntities() {}
 }

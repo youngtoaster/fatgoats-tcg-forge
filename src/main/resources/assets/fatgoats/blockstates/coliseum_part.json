@@ -1,0 +1,47 @@
+{
+  "variants": {
+    "part=floor": {
+      "model": "fatgoats:block/coliseum_part"
+    },
+    "part=inlay": {
+      "model": "fatgoats:block/coliseum_inlay"
+    },
+    "part=half": {
+      "model": "fatgoats:block/coliseum_step"
+    },
+    "part=tier": {
+      "model": "fatgoats:block/arena_bleacher"
+    },
+    "part=wall": {
+      "model": "fatgoats:block/arena_wall_panel"
+    },
+    "part=pillar": {
+      "model": "fatgoats:block/arena_pillar"
+    },
+    "part=screen_x": {
+      "model": "fatgoats:block/arena_jumbotron_frame"
+    },
+    "part=screen_z": {
+      "model": "fatgoats:block/arena_jumbotron_frame"
+    },
+    "part=fan": {
+      "model": "fatgoats:block/arena_bleacher"
+    },
+    "part=north": {
+      "model": "fatgoats:block/coliseum_seat",
+      "y": 0
+    },
+    "part=east": {
+      "model": "fatgoats:block/coliseum_seat",
+      "y": 90
+    },
+    "part=south": {
+      "model": "fatgoats:block/coliseum_seat",
+      "y": 180
+    },
+    "part=west": {
+      "model": "fatgoats:block/coliseum_seat",
+      "y": 270
+    }
+  }
+}

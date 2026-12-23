@@ -1,3 +1,11 @@
+## 18.2.0 · Take a seat in Eclipse Coliseum
+
+- Kept all eight moving spotlights. They now draw after both banks of screens and leave the depth buffer intact so the picture stays visible through the beams.
+- The kit builds a tiled arena floor, four entrances, eight stairways, three solid seating tiers, walls and pillars. Fans and scoreboards have collision too.
+- Right-click a red and gold chair among the crowd to sit. Sneak to stand. The 48 seats support one player each and only occupied seats use entities.
+- Existing Eclipse cores upgrade on load. The kit fills air only and records the blocks it supplies so removing the core preserves existing terrain. Clear a 31 × 31 area with 16 blocks of headroom.
+- Install 18.2.0 on clients and servers together. Original card images remain unchanged.
+
 ## 18.1.0 · Companion visibility and card throws
 
 - Looking directly at a companion keeps it visible at full size. Turning in place no longer swings it away from you.

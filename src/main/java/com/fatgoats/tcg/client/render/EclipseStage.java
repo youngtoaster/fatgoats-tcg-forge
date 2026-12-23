@@ -1,5 +1,10 @@
 package com.fatgoats.tcg.client.render;
 
+import com.fatgoats.tcg.block.ColiseumPlan;
+import com.fatgoats.tcg.block.ColiseumPartBlock;
+import com.fatgoats.tcg.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -8,7 +13,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 
-/** One batched amphitheatre. No entities, block edits, AI or packets per spectator. */
+/** Animated fixtures on top of the physical stadium. Fans share one batch. */
 final class EclipseStage {
     static final int ICE = 0x48faff, ROSE = 0xff467e, GOLD = 0xffcc67;
     private static final int NAVY = 0x11132b, SLATE = 0x282a51, LILAC = 0x9b7cff;
@@ -48,7 +53,7 @@ final class EclipseStage {
     }
 
     static void venue(PoseStack pose, MultiBufferSource buffers, float t, float distance,
-                      DuelTableWorldRenderer.DuelSnapshot duel, long now) {
+                      DuelTableWorldRenderer.DuelSnapshot duel, long now, Level level, BlockPos core) {
         var s = new EclipseStage(pose,buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE)));
         float burst = duel==null || duel.animKind()==0 ? 0 : Mth.clamp(1-(now-duel.animStartMs())/1700f,0,1);
         boolean live = duel!=null;
@@ -56,33 +61,35 @@ final class EclipseStage {
         float phase = t * 128 / 60 * Mth.TWO_PI;
         float pulse = .5f+.5f*Mth.cos(phase);
 
-        // The clockwork dial is just above ground. Four breaks in the galleries mark the aisles.
-        s.ring(4.55f,.024f,.043f,48,t*4,team,1);
-        s.ring(4.78f,.029f,.054f,48,-t*6,GOLD,2);
-        s.ring(7.65f,.03f,.052f,64,t*2,LILAC,1);
+        // The deck is two pixels thick. Keep the dial and entrance lights just above it.
+        s.ring(4.55f,.155f,.043f,48,t*4,team,1);
+        s.ring(4.78f,.159f,.054f,48,-t*6,GOLD,2);
+        s.ring(7.65f,.16f,.052f,64,t*2,LILAC,1);
+        if(distance<52)for(var cell:ColiseumPlan.CROWD){
+            var state=level.getBlockState(core.offset(cell.x(),cell.y(),cell.z()));
+            if(!state.is(ModBlocks.COLISEUM_PART.get()) ||
+                    state.getValue(ColiseumPartBlock.PART)!=ColiseumPlan.Part.FAN)continue;
+            int id=(cell.x()+16)*32+cell.z()+16;
+            float angle=(float)Math.atan2(cell.x(),cell.z());
+            float wave=Mth.sin(phase*.5f-angle*3+cell.y()*.55f);
+            float lift=Math.max(0,wave)*.24f+burst*.42f;
+            pose.pushPose();
+            pose.translate(cell.x(),cell.y(),cell.z());
+            pose.mulPose(Axis.YP.rotation(angle));
+            int side=cell.x()>0?ICE:ROSE;
+            for(int sign=-1;sign<=1;sign+=2)
+                s.fan(sign*.246f,0,0,id*2+(sign+1)/2,side,phase,lift,distance<25);
+            pose.popPose();
+        }
         for(int j=0;j<32;j++) {
             int side = j < 16 ? ICE : ROSE;
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(j*11.25f));
-            if (j%8==0) {
-                for(int k=0;k<6;k++) {
-                    s.box(0,.018f,5.4f+k*.84f,2.55f,.025f,.79f,SLATE);
-                    for(int sign=-1;sign<=1;sign+=2) s.box(sign*1.24f,.04f,5.4f+k*.84f,.065f,.03f,.79f,side);
-                }
-            } else {
-                s.box(0,.60f,10.1f,2.08f,1.18f,1.1f,NAVY);
-                s.box(0,1.23f,9.63f,1.82f,.092f,.15f,j%2==0?GOLD:side);
-                s.box(0,3.1f,14.45f,2.92f,6.22f,.64f,SLATE);
-                for (int row=0;row<3;row++) {
-                    float r = 10.45f+row*1.36f, top=1.4f+row*1.2f;
-                    s.box(0,top/2,r,r*.199f,top,1.44f,row==1?SLATE:NAVY);
-                    s.box(0,top-.07f,r-.72f,r*.19f,.092f,.066f,row==1?LILAC:side);
-                    if(distance<42) for(int seat=-1;seat<=1;seat++) {
-                        int id=j*37+row*13+seat;
-                        float wave=Mth.sin(phase*.5f-j*.45f+row*.55f);
-                        float lift= Math.max(0,wave)*.24f + burst*.42f;
-                        s.fan(seat*r*.060f,top,r,id,side,phase,lift,distance<25);
-                    }
+            if(j%8==0){
+                for(int sign=-1;sign<=1;sign+=2){
+                    s.box(sign*1.43f,.148f,10,.055f,.03f,10.8f,side);
+                    for(int step=0;step<6;step++)
+                        s.box(sign*2,.51f+step*.5f,8.54f+step,.91f,.016f,.07f,step%2==0?GOLD:side);
                 }
             }
             // Faceted buttresses, crystal finials and a broken gold cornice.
@@ -90,7 +97,7 @@ final class EclipseStage {
             s.box(0,6.36f,14.34f,2.78f,.08f,1.12f,GOLD);
             s.box(0,6.02f,13.78f,2.62f,.11f,.07f,((j+(int)(t*9))%8<2)?0xffffff:side);
             if (j%4==2) {
-                s.box(0,5.7f,14.85f,1.03f,11.4f,1.13f,NAVY);
+                s.box(0,11.17f,14.85f,1.03f,.48f,1.13f,NAVY);
                 s.box(0,8.67f,14.2f,.23f,5.74f,.17f,side);
                 for(int k=0;k<4;k++) s.box(0,10.7f+k*.31f,14.85f,1.74f-.27f*k,.2f,1.74f-.27f*k,GOLD);
                 s.gem(0,12.9f+Mth.sin(t*2+j)*.24f,14.85f,.87f,t*38+j,side);
@@ -118,7 +125,12 @@ final class EclipseStage {
             pose.popPose();
         }
 
-        var beam = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
+    }
+
+    static void beams(PoseStack pose,MultiBufferSource buffers,float t,DuelTableWorldRenderer.DuelSnapshot duel,long now){
+        float burst=duel==null || duel.animKind()==0 ? 0 : Mth.clamp(1-(now-duel.animStartMs())/1700f,0,1);
+        float pulse=.5f+.5f*Mth.cos(t*128/60*Mth.TWO_PI);
+        var beam = buffers.getBuffer(StadiumLight.BEAM);
         for(int i=0;i<8;i++) {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(22.5f+i*45));
@@ -127,7 +139,7 @@ final class EclipseStage {
             for(int k=0;k<2;k++) {
                 float w=k==0 ? 1.55f : .38f;
                 CardRenderUtil.quad(beam,pose,-.08f,12.8f,14.75f,.08f,12.8f,14.75f,
-                        end+w,.04f,reach,end-w,.04f,reach,0,0,1,1,0,1,0,c>>16&255,c>>8&255,c&255,
+                        end+w,.145f,reach,end-w,.145f,reach,0,0,1,1,0,1,0,c>>16&255,c>>8&255,c&255,
                         (int)(13+8*k+pulse*5+burst*30),CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
             }
             pose.popPose();

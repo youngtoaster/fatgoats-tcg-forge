@@ -2,7 +2,7 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> Grab the latest compiled JAR (`fatgoats-1.20.1-18.1.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> Grab the latest compiled JAR (`fatgoats-1.20.1-18.2.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
 
 ## World companions in 18.1.0
@@ -17,7 +17,7 @@ The animation above is a standalone render of the model, card and rift. Press **
 - Only the active copy shows an empty landscape. Each card has a new background inspired by its original setting. The normal face returns on recall. The back, foil, sleeve and grading stay intact.
 - Summoning from a stack separates one copy. Leave one inventory slot free for the other copies. Keep the card in your inventory while it is out. Changing your selected slot is fine.
 - Your companion disappears if the source leaves your inventory, you die or you disconnect. During a table duel the follower is hidden so you can see the match.
-- Install the same 18.1.0 JAR on clients and server. This version changes the network protocol.
+- Install the same 18.2.0 JAR on clients and server. This release adds new block and entity types.
 
 ## Duel miniatures in 17.0.0
 
@@ -35,7 +35,12 @@ Both previews render the mod’s geometry outside Minecraft. Regenerate it with 
 
 ## Eclipse Coliseum
 
-Search Creative inventory for **Duel Stadium Kit**, or run `/give @s fatgoats:duel_stadium_kit`. Place it at the center of a flat, open area. Only the center table occupies a block. The projected crowd, spires, lights and screens extend about 16 blocks outward and upward, so walls, roofs and hills can obscure them. Break the core to dismiss the show. Existing physical stadiums remain in your world.
+Search Creative inventory for **Duel Stadium Kit**, or run `/give @s fatgoats:duel_stadium_kit`. Place the center table in an open **31 × 31** area with 16 blocks of headroom. Use a clear site for a complete floor. The kit fills air and leaves existing blocks in place. Older Eclipse tables build their physical stands the first time the area loads after updating.
+
+- Enter through any of four gates. Follow the stairs beside each entrance to choose one of **48 gold-trimmed red seats** across three tiers.
+- Right-click a seat to sit. Sneak to stand back up. Other players can see you in the stands, and each seat holds one spectator.
+- Both screen banks show the duel through moving spotlights. The floor, stairs, seats, fans, walls, pillars and screens have collision. The light beams stay passable.
+- Break the center table to remove its stadium. **Move spectators off elevated builds first.** The floor goes away with the core.
 
 Right-click with at least one unlocked or carried card. Pick a solo rival or challenge a nearby player. Hold Shift in battle for the last six moves. **Relay** spends 50% Ultimate charge and your turn to replace your fighter with a different owned card once per match.
 
