@@ -116,9 +116,9 @@ public class PvPDuelScreen extends VaultScreen {
         boolean musicOn = DuelArenaAudio.musicEnabled;
         VaultTheme.drawStyledButton(g, font, mxBtn, topY + 30, 56, 13, musicOn ? "M ♪ ON" : "M ♪ OFF", musicOn, inRect(mx, my, mxBtn, topY + 30, 56, 13));
 
-        VaultTheme.drawStyledButton(g,font,mxBtn-16,50,72,13,
+        VaultTheme.drawStyledButton(g,font,mxBtn,50,72,13,
                 DuelArenaAudio.crowdEnabled ? "C Crowd ON" : "C Crowd OFF",
-                musicOn && DuelArenaAudio.crowdEnabled,inRect(mx,my,mxBtn-16,50,72,13));
+                musicOn && DuelArenaAudio.crowdEnabled,inRect(mx,my,mxBtn,50,72,13));
 
         // === OPTIONAL INLINE CARD PICKER DRAWER ===
         if (pickerOpen && (relayPicker ? !relayReady : mcDef!=null)) pickerOpen=false;
@@ -259,7 +259,7 @@ public class PvPDuelScreen extends VaultScreen {
         }
 
         int mxBtn = soundX();
-        if (inRect(mx,my,mxBtn-16,50,72,13)) {
+        if (inRect(mx,my,mxBtn,50,72,13)) {
             ArenaAudio.toggleCrowd();
             playClick();
             return true;
@@ -339,7 +339,7 @@ public class PvPDuelScreen extends VaultScreen {
 
     private void playClick() {
         if (minecraft != null) {
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, .22f));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, .22f));
         }
     }
 

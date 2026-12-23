@@ -2,7 +2,7 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> Grab the latest compiled JAR (`fatgoats-1.20.1-18.2.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> Grab the latest compiled JAR (`fatgoats-1.20.1-18.2.1.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
 
 ## World companions in 18.1.0
@@ -17,7 +17,7 @@ The animation above is a standalone render of the model, card and rift. Press **
 - Only the active copy shows an empty landscape. Each card has a new background inspired by its original setting. The normal face returns on recall. The back, foil, sleeve and grading stay intact.
 - Summoning from a stack separates one copy. Leave one inventory slot free for the other copies. Keep the card in your inventory while it is out. Changing your selected slot is fine.
 - Your companion disappears if the source leaves your inventory, you die or you disconnect. During a table duel the follower is hidden so you can see the match.
-- Install the same 18.2.0 JAR on clients and server. This release adds new block and entity types.
+- Install the same 18.2.1 JAR on clients and server.
 
 ## Duel miniatures in 17.0.0
 
@@ -44,7 +44,13 @@ Search Creative inventory for **Duel Stadium Kit**, or run `/give @s fatgoats:du
 
 Right-click with at least one unlocked or carried card. Pick a solo rival or challenge a nearby player. Hold Shift in battle for the last six moves. **Relay** spends 50% Ultimate charge and your turn to replace your fighter with a different owned card once per match.
 
-Spectators can press **V** within 20 blocks of a visible live table. Choose **1** Director, **2** Orbit, **3** Overhead, **4** Side A or **5** Side B. Scroll to zoom, press **M** to toggle arena sound or **Esc** to exit. Your player stays in the world and can still take damage. The scoreboard uses live match data and animated 3D models. The spectator camera gives you a direct view of the field.
+Spectators can press **V** within 20 blocks of a visible live table. Choose **1** Director, **2** Orbit, **3** Overhead, **4** Side A or **5** Side B. Scroll to zoom and press **Esc** to exit. Your player stays in the world and can still take damage. The scoreboard uses live match data and animated 3D models. The spectator camera gives you a direct view of the field.
+
+### Duel audio
+
+Press **C** during a table duel or spectator broadcast to mute just the audience. **M** toggles the arena music and crowd together. You can also click either control in the duel HUD. These choices last for the current game session.
+
+For finer control in Minecraft’s Music & Sounds menu, adjust **Ambient/Environment** for the crowd, **Jukebox/Note Blocks** for the score and **Players** for combat effects.
 
 ## Astral Vault
 

@@ -1,3 +1,10 @@
+## 18.2.1 · Quieter duel crowds
+
+- Replaced the harsh cheer and looping stands noise with quieter crowd recordings. Cheers have a short fade and cannot stack, even on rapid knockouts or a finishing hit.
+- Removed extra horn, firework and jingle layers. The score dips under the crowd, and standard tables now use the same score as Eclipse Coliseum.
+- Press **C** to mute only the crowd. **M** toggles the score and crowd together. Both work while playing and watching.
+- Softened the intro, attack and victory sounds in both NPC and player duels. Update clients and server together for the complete mix.
+
 ## 18.2.0 · Take a seat in Eclipse Coliseum
 
 - Kept all eight moving spotlights. They now draw after both banks of screens and leave the depth buffer intact so the picture stays visible through the beams.
