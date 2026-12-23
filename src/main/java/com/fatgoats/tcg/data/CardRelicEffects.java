@@ -188,7 +188,7 @@ public final class CardRelicEffects {
                 eff(p, MobEffects.DAMAGE_RESISTANCE, 45, 1);
                 if (sprinting) trail(p, ParticleTypes.CRIT);
             }
-            case "jewcob_the_celebrant" -> {
+            case "jacob_the_celebrant" -> {
                 eff(p, MobEffects.REGENERATION, 45, 0);
                 eff(p, MobEffects.ABSORPTION, 45, 1);
                 eff(p, MobEffects.HERO_OF_THE_VILLAGE, 45, 1);

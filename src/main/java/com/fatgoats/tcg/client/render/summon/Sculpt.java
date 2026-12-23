@@ -101,14 +101,46 @@ public class Sculpt {
     void plate(int color,double x,double y,double z,double a,double b,double d,double angle) {
         push(x,y,z);roll(angle);scale(a,b,d);surface(PLATE,color);pop();
     }
-    // A cool fill, two cel shadow bands and a warm key. Keep dark hair legible
-    // against the night sky and the video wall even under full-bright lighting.
-    private static int light(int color,double sun,double up) {
-        double shade=sun<-.38?.53:sun<.05?.71:sun<.62?.88:sun<.88?1:1.09;
-        int fill=(int)(max(0,.48-sun)*12), shine=(int)(max(0,sun-.83)*125);
-        return min(255,(int)((color>>16&255)*shade)+shine+fill/3)<<16
-              |min(255,(int)((color>>8&255)*shade)+shine+fill/3)<<8
-              |min(255,(int)((color&255)*shade)+shine+fill+(int)(max(0,up)*5));
+    // Surface flags stay local. The Minecraft vertex sink always receives 24-bit RGB.
+    static final int ALLOY=1<<24, GLOW=2<<24, SATIN=3<<24;
+    static final int SILVER=ALLOY|0xbdbec7, BRASS=ALLOY|0xfbb338;
+    private static final Mesh LIMB=Mesh.loft(12,0,.04,.04,0,0, .058,.73,.73,0,0, .25,1,.96,0,0,
+            .53,.94,.91,0,0, .85,.71,.7,0,0, .965,.59,.59,0,0,1,.02,.02,0,0);
+    private static final Mesh ARC=Mesh.loft(8,0,.05,.05,0,0, .12,.8,.75,.37,0,.32,1,1,.66,0,
+            .56,.79,.7,.78,0, .82,.42,.4,.58,0,1,.015,.015,0,0);
+    private static final Mesh SOFT=Mesh.orb(16,10,.31);
+    void shell(int color,double x,double y,double z,double w,double h,double d){
+        push(x,y,z);scale(w,h,d);surface(small?CUBE:SOFT,color);pop();
+    }
+    void muscle(int color,double x,double y,double z,double u,double v,double w,double radius){
+        shaft(small?TAPER:LIMB,color,x,y,z,u,v,w,radius);
+    }
+    void curl(int color,double x,double y,double z,double w,double h,double d,double deg){
+        push(x,y,z);roll(deg);scale(w,h,d);surface(ARC,color);pop();
+    }
+
+    // Two studio softboxes and a cool grazing reflection, in the miniature's local frame.
+    private static int light(int color,double sun,double up,double x,double z) {
+        int finish=color>>>24;
+        int rgb=color&0xffffff;
+        double spec=max(0,.9*z+.33*up-.29*x);
+        spec*=spec;spec*=spec;spec*=spec;spec*=spec;
+        double edge=1-abs(z);
+        double rim=edge*edge*max(0,x+.45*up);
+        double shade=.68+.32*sun+.085*max(0,sun);
+        double shine=spec*19+rim*39;
+        if(finish==1 || rgb==GOLD || rgb==STEEL){
+            double stripe=max(0,1-abs(x+.36*up-.44)*3.1);
+            shade=.5+.38*sun+.24*max(0,-up)+.24*edge;
+            shine=spec*178+stripe*stripe*(40+42*z)+rim*100;
+        } else if(finish==2) {
+            shade=.94+.09*sun;
+            shine=spec*48+rim*30;
+        } else if(finish==3) shine+=spec*50;
+        int fill=(int)(max(0,.55-sun)*10);
+        return min(255,(int)((rgb>>16)*shade+shine)+fill/3)<<16
+              |min(255,(int)((rgb>>8&255)*shade+shine)+fill/2)<<8
+              |min(255,(int)((rgb&255)*shade+shine)+fill);
     }
 
     private final Matrix4f[] stack=new Matrix4f[22];
@@ -141,7 +173,7 @@ public class Sculpt {
             normal.transform(dir.set(v[i+3],v[i+4],v[i+5])).normalize();
             double sun=dir.y*.73-dir.x*.39+dir.z*.55;
 
-            sink.vertex(pos.x,pos.y,pos.z,dir.x,dir.y,dir.z,light(color,sun,dir.y));
+            sink.vertex(pos.x,pos.y,pos.z,dir.x,dir.y,dir.z,light(color,sun,dir.y,dir.x,dir.z));
         }
     }
     void ball(int c,double x,double y,double z,double a,double b,double d) {

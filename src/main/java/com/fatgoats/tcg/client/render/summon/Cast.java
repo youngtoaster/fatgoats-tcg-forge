@@ -36,7 +36,7 @@ enum Cast {
     toaster_paper_bag_vigilante(0x2f3345,0xd79948,GOLD,0xdf9f70,INK,0,Move.DEAL),
     devin_colorado_kid(0x43455f,0x89daf2,0xbefaff,0xba7150,INK,CURLS|BEARD|SPECS,Move.SLAM),
     jacob_block_survivor(0x1caaad,0x394eab,0x77ffe7,0xf9b181,0x4c2620,CURLS|BEARD,Move.SWING),
-    jewcob_the_celebrant(0x26273b,WHITE,0x88bfff,0xe6a277,0x4e2920,BEARD|SPECS,Move.DECREE),
+    jacob_the_celebrant(0x26273b,WHITE,0x88bfff,0xe6a277,0x4e2920,BEARD|SPECS,Move.DECREE),
     jacob_ark_survivor(0x875134,0x54553e,0x45f1fb,0xe9a378,0x372322,CURLS|BEARD,Move.THRUST),
     mr_lean_party_king(0x321e4f,0xd8d6ff,0xff65de,0x905235,INK,BEARD|SPECS,Move.FLARE),
     lord_toaster_bedroom_vigilante(0x8c2133,WHITE,0xffbd65,0xf6b185,0x71362b,LONG|BEARD,Move.DECREE),

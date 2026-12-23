@@ -110,3 +110,15 @@ tasks.register('summonGallery', JavaExec) {
     mainClass = 'com.fatgoats.tcg.SummonGallery'
     systemProperty 'java.awt.headless', 'true'
 }
+
+// The uploaded 18.3.0 tag is missing part of its release. Keep this binary
+// dependency explicit and scoped to the model-only update, after reobfuscation.
+if (version.toString().split('-')[0] == '18.4.0') {
+    tasks.register('figureRelease', Exec) {
+        dependsOn 'check', 'reobfJar'
+        def archive = tasks.named('jar').get().archiveFile.get().asFile
+        commandLine(System.getProperty('os.name').startsWith('Windows') ? 'py' : 'python3',
+                    'tools/figure_release.py', archive.absolutePath)
+    }
+    tasks.named('build') { dependsOn 'figureRelease' }
+}

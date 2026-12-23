@@ -1,3 +1,9 @@
+## 18.4.0 · Animated card figures
+
+- Rebuilt ten figures with new full-body poses, costume details, signature attacks and animated effects for duels, spectator screens and world companions.
+- Updated material lighting across all 48 cards and refined standing proportions.
+- Preserved 18.3.0 gameplay and all original card artwork. The release build uses the checksum-verified 18.3.0 JAR because the uploaded Git tag lacks part of that release.
+
 ## 18.3.0 · Jacob The Celebrant, craftable stations, audit fixes
 
 - Completed the celebrant rename: the card is now **Jacob The Celebrant** (`card_jacob_the_celebrant`) everywhere — item, model, texture, name, summon, relic effect and quest. Existing copies in inventories and chests, plus unlocks, foils, stored counts, squads and pinned quests, migrate automatically. The card artwork itself is byte-identical.

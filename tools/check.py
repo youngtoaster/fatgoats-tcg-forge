@@ -171,13 +171,21 @@ for jar_path in sys.argv[1:]:
         jar_resources = {n for n in names
                          if not n.endswith('/') and not n.endswith('.class')
                          and n != 'META-INF/MANIFEST.MF'}
-        check(jar_resources == set(source_files),
+        if version == '18.4.0':
+            # The verified release supplies resources missing from its source tag.
+            # Check every single non-model entry against that exact binary.
+            from figure_release import verify
+            verify(jar_path)
+            for rel, digest in expected.items():
+                check(sha256(jar.read(rel)).hexdigest() == digest, f'packaged artwork changed: {rel}')
+        else:
+            check(jar_resources == set(source_files),
               f'{jar_path}: resource set != source: '
               f'extra={sorted(jar_resources - set(source_files))} '
               f'missing={sorted(set(source_files) - jar_resources)}')
-        for rel, path in source_files.items():
-            if Path(rel).suffix not in ['.toml', '.mcmeta']:
-                check(jar.read(rel) == path.read_bytes(),
+            for rel, path in source_files.items():
+                if Path(rel).suffix not in ['.toml', '.mcmeta']:
+                    check(jar.read(rel) == path.read_bytes(),
                       f'{jar_path}: {rel} differs from source')
         mods_toml = jar.read('META-INF/mods.toml')
         check(b'${' not in mods_toml, f'{jar_path}: unexpanded placeholder in mods.toml')

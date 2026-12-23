@@ -3,7 +3,7 @@ package com.fatgoats.tcg.client.render.summon;
 import static java.lang.Math.*;
 
 /** Render poses are derived exclusively from the duel snapshot. No world entities or simulation ticks. */
-public final class Summons extends Figures {
+public final class Summons extends Legends {
     private static final Cast[] TEAM={Cast.berry_host,Cast.mikey,Cast.aaron,Cast.yungdueler,Cast.stealth,Cast.toaster};
 
     private Summons(Cast cast,Sink sink,boolean small,double t,double attack,double recoil,boolean defense) {
@@ -45,7 +45,7 @@ public final class Summons extends Figures {
         // The duel scene owns yaw so the miniature emerges facing the player.
         double landing=sin(PI*entry)*vanish;
         scale(1-.22*landing,1+.5*landing,1-.22*landing);
-        if(c==Cast.yungdoor) door();
+        if(featured()) sculptFigure();
         else if(c==Cast.fatgoats_brotherhood) squad();
         else {
             boolean sitting=switch(c) {
@@ -73,7 +73,7 @@ public final class Summons extends Figures {
 
     private void actor(boolean sitting) {
         double squat=guard*5+wind*4+hit*3;
-        double hips=29-squat;
+        double hips=(sitting?29:35)-squat;
         for(int s=-1;s<=1;s+=2) {
             int pants=switch(c) {
                 case mikey_bear,aaron,jacob_block_survivor,toaster_ninja_hero -> trim;
@@ -93,7 +93,7 @@ public final class Summons extends Figures {
                 default -> 4;
             };
             double kneeZ=sitting?19:6+guard*6+s*step*.65;
-            double kneeY=sitting?26:17-.4*squat;
+            double kneeY=sitting?26:20-.4*squat;
             double ankleZ=sitting?22:step*s;
             double footY=sitting?12:5;
             if(fly) {
@@ -105,7 +105,7 @@ public final class Summons extends Figures {
             if(c==Cast.toaster_sage_toads){spread=21;footY=22;ankleZ=16;}
             double kneeX=s*(spread-2+guard*2);
             double ankleX=c==Cast.toaster_sage_toads?-s*6:s*(spread+(lead?strike*3:0));
-            taper(pants,s*8,hips,0,kneeX,kneeY,kneeZ,8.25);
+            muscle(pants,s*8,hips,0,kneeX,kneeY,kneeZ,8.25);
             bead(pants,kneeX,kneeY,kneeZ,6.4);
             boolean steel=switch(c){
                 case toaster_brave_knight,toaster_ranger,mikey,rupert,stealth,stealth_lee_clan -> true;
@@ -118,7 +118,7 @@ public final class Summons extends Figures {
                 default -> 0x30273d;
             };
             if(steel)plate(trim,kneeX,kneeY,kneeZ+5,5,5.8,2.3,-s*8);
-            taper(leather,kneeX,kneeY,kneeZ,ankleX,footY,ankleZ,6);
+            muscle(leather,kneeX,kneeY,kneeZ,ankleX,footY,ankleZ,6);
             push(ankleX,footY,ankleZ);turn(s*16);
             if(fly)tilt(lead?52:24);
             boot(leather);
@@ -157,7 +157,7 @@ public final class Summons extends Figures {
         push(0,74+.7*sway,0);
         turn(-twist*.7+5*sin(beat*.6));tilt(-lean*.52-strike*8+hit*10+2*sway);
         if(c==Cast.devin_colorado_kid||c==Cast.yungdueler_new_kid)size(1.25);
-        else if(c!=Cast.royal_dickhead && c!=Cast.toaster_paper_bag_vigilante)size(1.07);
+        else if(c!=Cast.royal_dickhead && c!=Cast.toaster_paper_bag_vigilante)size(.88);
         head();pop();
         for(int s=-1;s<=1;s+=2) arm(s);
         pop();pop();
@@ -348,7 +348,7 @@ public final class Summons extends Figures {
                 case mikey -> sword(RED,20,1.3);
                 case jacob_ark_survivor -> {tilt(52);line(WOOD,0,-9,0,0,39,0,1.6);thorn(STEEL,0,39,0,0,51,0,4);}
                 case devin_rat_king -> {box(0xffcc44,0,3,5,7,4,4);bead(WOOD,2,4,9,1.6);}
-                case jewcob_the_celebrant -> {line(GOLD,0,-5,2,0,12,2,1);ball(GOLD,0,12,2,6,5,6);}
+                case jacob_the_celebrant -> {line(GOLD,0,-5,2,0,12,2,1);ball(GOLD,0,12,2,6,5,6);}
                 default -> {}
             }
             return;
@@ -413,7 +413,7 @@ public final class Summons extends Figures {
                 bead(0x44caff,-12,0,21,4);bead(WHITE,-14,2,24,1.6);
                 box(RED,-2,4,10,2,1,1);
             }
-            case jewcob_the_celebrant -> {
+            case jacob_the_celebrant -> {
                 line(GOLD,0,0,2,0,19,2,1.7);
                 for(int i=-2;i<=2;i++){line(GOLD,0,9,2,i*5,15,2,1.1);line(GOLD,i*5,15,2,i*5,20,2,1);jewel(LIGHT,i*5,22,2,1.8);}
             }
@@ -565,7 +565,7 @@ public final class Summons extends Figures {
                     bead(GOLD,21,42,19,2.5);
                 }
             }
-            case jewcob_the_celebrant -> {
+            case jacob_the_celebrant -> {
                 push(0,67,-24);badge(GOLD,0,0,0,36);
                 for(int j=0;j<6;j++){line(LIGHT,-28,16,0,28,16,0,1.25);roll(60);}pop();
             }
@@ -802,38 +802,6 @@ public final class Summons extends Figures {
             default -> {}
         }
     }
-
-    private void door() {
-        tilt(-hit*14);
-        for(int i=-1;i<=1;i+=2){
-            line(0x755538,i*32,1,0,i*32,83,0,6);
-            disc(GOLD,i*32,6,0,8,7);disc(GOLD,i*32,81,0,8,5);
-            jewel(magic,32*i,93,0,6);
-        }
-        box(DARK,0,47,-5,29,45,4);box(GOLD,0,89,-2,34,4,6);
-        push(0,47,1);scale(1,1.45,1);badge(0x288467,0,0,0,24);
-        for(int j=0;j<4;j++){badge(j%2==0?magic:VIOLET,0,0,0,4+((t*11+6*j)%22));}
-        pop();
-        push(-28,0,4);turn(-10-6*sway-strike*92+guard*4);
-        for(int i=0;i<7;i++)box(i%2==0?0x94502a:0x76341f,4+i*8,45,0,4,42,3);
-        for(int y=12;y<=78;y+=33)box(GOLD,28,y,3,28,2,1);
-        for(int s=-1;s<=1;s+=2){
-            line(WOOD,28+25*s,38,2,28+39*s,44,6,5);
-            line(WOOD,28+39*s,44,6,28+44*s,57+sway*4,8,4.5);
-            bead(WOOD,28+44*s,57+sway*4,9,5.4);
-            taper(WOOD,28+44*s,57+sway*4,9,28+41*s,68+sway*4,9,2.8);
-            for(int j=0;j<4;j++)lock(j%2==0?GREEN:0x81b94b,28+s*27,73-j*13,5,5,10,3,37*s);
-            jewel(GOLD,28+21*s,16,5,3);
-        }
-        push(28,51,5);size(1.17);head();pop();
-        bead(GOLD,48,35,6,4);badge(GOLD,28,25,5,7);pop();
-        for(int j=0;j<6;j++)oval(GREEN,11*j-28,92+4*sin(j+beat),4,5,11,4,j*35);
-        push(0,45,-10);
-        badge(GOLD,0,0,0,22);badge(0x87ffbc,0,0,0,17);
-        for(int j=0;j<8;j++){jewel(magic,0,21,-2,2.8);roll(45);}
-        jewel(GOLD,0,0,0,9);pop();
-    }
-
 
     private void squad() {
         for(int i=0;i<TEAM.length;i++) {

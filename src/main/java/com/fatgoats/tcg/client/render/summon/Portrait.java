@@ -71,7 +71,7 @@ abstract class Portrait extends Sculpt {
         };
         int lit=tint(hair,1.43),dark=tint(hair,.73);
         ball(dark,0,5,-6,20,16,14);
-        if(c!=Cast.bdlap && c!=Cast.jewcob_the_celebrant && c!=Cast.dylan && c!=Cast.jacob_swashbuckler)
+        if(c!=Cast.bdlap && c!=Cast.jacob_the_celebrant && c!=Cast.dylan && c!=Cast.jacob_swashbuckler)
             ball(hair,0,crop?11:12,-1,20,crop?9:11,17);
         if(c.has(LONG)) {
             ball(dark,0,0,-12,22,22,15);
@@ -92,7 +92,7 @@ abstract class Portrait extends Sculpt {
         }
         boolean covered=switch(c) {
             case aaron,nkosi,berry_camo,high_on_stealth,dylan,jacob_swashbuckler,rupert,devin_colorado_kid,
-                 bdlap,jewcob_the_celebrant,stealth_lee_clan,berry_ninja,toaster_ninja_hero,toaster_sage_toads -> true;
+                 bdlap,jacob_the_celebrant,stealth_lee_clan,berry_ninja,toaster_ninja_hero,toaster_sage_toads -> true;
             default -> false;
         };
         if(covered)return;

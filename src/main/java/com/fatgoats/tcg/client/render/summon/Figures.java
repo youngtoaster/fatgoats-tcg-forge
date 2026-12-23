@@ -159,8 +159,8 @@ abstract class Figures extends Portrait {
                 thorn(trim,-7,32,-1,-21,29,-4,6);jewel(LIGHT,-21,26,-4,3);
                 jewel(SKY,0,15,17,4);
             }
-            case jewcob_the_celebrant,jacob_swashbuckler -> {
-                brim(INK,c==Cast.jewcob_the_celebrant?STEEL:RED,26,17);
+            case jacob_the_celebrant,jacob_swashbuckler -> {
+                brim(INK,c==Cast.jacob_the_celebrant?STEEL:RED,26,17);
                 if(c==Cast.jacob_swashbuckler) {
                     oval(GOLD,19,24,1,5,17,3,-34);oval(WHITE,21,28,3,3,12,2,-37);
                 }
@@ -271,7 +271,7 @@ abstract class Figures extends Portrait {
                     oval(trim,s*5,46,-12,4,7,2,-s*35);oval(SKY,s*4,38,-12,3,5,2,s*35);
                 }
             }
-            case bdlap,nkosi,berry_host,mr_lean_party_king,jewcob_the_celebrant,royal_dickhead -> {
+            case bdlap,nkosi,berry_host,mr_lean_party_king,jacob_the_celebrant,royal_dickhead -> {
                 plate(INK,0,43,-11,10,12,3,0);
                 badge(trim,0,44,-14,6);jewel(magic,0,44,-15,3);
             }
@@ -363,12 +363,12 @@ abstract class Figures extends Portrait {
                 }
                 sash(GOLD,32);ribbons(GOLD);
             }
-            case berry_host,jewcob_the_celebrant,black_mr_beast -> {
+            case berry_host,jacob_the_celebrant,black_mr_beast -> {
                 boolean show=c==Cast.berry_host;
                 plate(WHITE,0,46,11,7,12,2,0);lapels(show?0x187aff:trim);
                 plate(show?RED:coat,0,46,14,2.9,8,2,0);
                 for(int s=-1;s<=1;s+=2)for(int j=0;j<3;j++)bead(GOLD,7*s,33+4*j,11,1.25);
-                if(c==Cast.jewcob_the_celebrant)for(int i=-1;i<=1;i++)line(i==0?STEEL:WHITE,-13+i*2,54,8,-13+i*2,28,8,1);
+                if(c==Cast.jacob_the_celebrant)for(int i=-1;i<=1;i++)line(i==0?STEEL:WHITE,-13+i*2,54,8,-13+i*2,28,8,1);
                 if(c==Cast.black_mr_beast){
                     badge(GOLD,0,43,-11,10);jewel(trim,0,43,-13,7);
                     for(int s=-1;s<=1;s+=2)for(int j=0;j<3;j++)plate(GOLD,12*s,37+j*4,8,2,4,1,-s*35);

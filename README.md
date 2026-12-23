@@ -2,8 +2,12 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> Grab the latest compiled JAR (`fatgoats-1.20.1-18.3.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> Grab the latest compiled JAR (`fatgoats-1.20.1-18.4.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
+
+## 18.4.0 · New figure designs
+
+Brave Knight, Ranger, Paper Bag Vigilante, Ninja Hero, Sage of Toads, Tailed Beast, Six Paths, YungDueler, New Kid and YungDoor use new full-body poses and equipment on the field, in broadcasts and as companions. All 48 share updated lighting. Card illustrations and backs are unchanged.
 
 ## World companions in 18.1.0
 
@@ -92,6 +96,8 @@ The [update notes](CHANGELOG.md) cover the redesigned screens, item art, new rec
 - **Mouse wheel** — Browse inventory choices and duel opponents
 
 ## Building from Source
+
+The uploaded 18.3.0 Git tag omits gameplay and recipe changes present in the published mod. For 18.4.0, use **build** for distribution. The figureRelease task uses Python 3.10+ to fetch the official 18.3.0 JAR, verify its SHA-256, update the model classes and version metadata, and compare every other entry byte for byte. For an offline build, place that JAR in build/figure-base/ after cleaning. The development client and plain jar task use the incomplete source tree. Restore the missing 18.3.0 sources before making a future gameplay release.
 Requires **JDK 17** (the Gradle wrapper provides Gradle 8.9):
 ```powershell
 ./gradlew build --no-daemon
@@ -99,7 +105,7 @@ Requires **JDK 17** (the Gradle wrapper provides Gradle 8.9):
 Output JAR is written to `build/libs/fatgoats-1.20.1-<mod_version>.jar`.
 
 
-Run `python3 tools/check.py build/libs/fatgoats-1.20.1-18.3.0.jar` after a clean build (on Windows, `py` works instead of `python3`) to check resource references and preserved card artwork. Gradle runs the game rule and player data checks during the build.
+Run `python3 tools/check.py build/libs/fatgoats-1.20.1-18.4.0.jar` after a clean build (on Windows, `py` works instead of `python3`) to check resource references and preserved card artwork. Gradle runs the game rule and player data checks during the build.
 
 The Forge workflow builds on mod changes to main, runs checks, and publishes the reobfuscated JAR to GitHub Releases. Bump `mod_version` for a named release. If that version is already released, subsequent builds get a unique build suffix. Pull requests and forge development branches only build and test.
 
