@@ -247,8 +247,7 @@ public final class PvPDuelManager {
         a.setNoGravity(true);
         a.fallDistance = 0f;
         if (a.level() instanceof ServerLevel sl) {
-            sl.playSound(null, arenaPos, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 1.25f);
-            sl.playSound(null, arenaPos, SoundEvents.RAID_HORN.get(), SoundSource.PLAYERS, 0.8f, 1.2f);
+            sl.playSound(null, arenaPos, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, .40f, 1.25f);
             sl.sendParticles(ParticleTypes.ENCHANT, a.getX(), a.getY() + 1.0, a.getZ(), 28, 0.5, 0.6, 0.5, 0.3);
             Vec3 npcPad = tablePadPos(arenaPos, false);
             sl.sendParticles(ParticleTypes.PORTAL, npcPad.x, npcPad.y + 0.5, npcPad.z, 26, 0.35, 0.45, 0.35, 0.25);
@@ -274,8 +273,7 @@ public final class PvPDuelManager {
         b.fallDistance = 0f;
 
         if (a.level() instanceof ServerLevel sl) {
-            sl.playSound(null, arenaPos, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 1.25f);
-            sl.playSound(null, arenaPos, SoundEvents.RAID_HORN.get(), SoundSource.PLAYERS, 0.8f, 1.2f);
+            sl.playSound(null, arenaPos, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, .40f, 1.25f);
             sl.sendParticles(ParticleTypes.ENCHANT, a.getX(), a.getY() + 1.0, a.getZ(), 28, 0.5, 0.6, 0.5, 0.3);
             sl.sendParticles(ParticleTypes.ENCHANT, b.getX(), b.getY() + 1.0, b.getZ(), 28, 0.5, 0.6, 0.5, 0.3);
         }
@@ -500,7 +498,7 @@ public final class PvPDuelManager {
             d.animDmg = dmg;
             d.animSeq++;
             d.lastLog = d.nameB + (isUlt ? " UNLEASHED ULTIMATE" : (hypeCrit ? " HYPE CRIT" : " struck")) + " for " + dmg + (ko ? " (KO!)" : " DMG!");
-            sl.playSound(null, d.arenaPos, isUlt ? SoundEvents.TRIDENT_THUNDER : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0f, isUlt ? 1.15f : 0.95f);
+            sl.playSound(null, d.arenaPos, isUlt ? SoundEvents.TRIDENT_HIT : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, .48f, isUlt ? 1.15f : 0.95f);
             sl.sendParticles(isUlt ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.CRIT,
                     d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.15, d.arenaPos.getZ() + 0.5, isUlt ? 32 : 16, 0.4, 0.3, 0.4, 0.18);
 
@@ -656,7 +654,7 @@ public final class PvPDuelManager {
             d.lastLog = sp.getScoreboardName() + (isUlt ? " UNLEASHED ULTIMATE" : (hypeCrit ? " HYPE CRIT" : " struck")) + " for " + dmg + (ko ? " (KO!)" : " DMG!");
 
             if (sp.level() instanceof ServerLevel sl) {
-                sl.playSound(null, d.arenaPos, isUlt ? SoundEvents.TRIDENT_THUNDER : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0f, isUlt ? 1.15f : 1.0f);
+                sl.playSound(null, d.arenaPos, isUlt ? SoundEvents.TRIDENT_HIT : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, .48f, isUlt ? 1.15f : 1.0f);
                 sl.sendParticles(isUlt ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.CRIT,
                         d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.15, d.arenaPos.getZ() + 0.5, isUlt ? 34 : 18, 0.4, 0.3, 0.4, 0.18);
             }
@@ -704,7 +702,7 @@ public final class PvPDuelManager {
             CapabilityEvents.sync(winner);
             if (winner.level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.FIREWORK, winner.getX(), winner.getY() + 1.8, winner.getZ(), 50, 0.9, 0.9, 0.9, 0.28);
-                sl.playSound(null, winner.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.2f);
+                sl.playSound(null, winner.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .32f, 1.2f);
             }
         }
         if (loser != null) {
@@ -744,7 +742,7 @@ public final class PvPDuelManager {
                         a.getId(), a.getUUID().toString(), winA,
                         start.x, start.y, start.z, d.origPosA.x, d.origPosA.y, d.origPosA.z));
                 EXITING.add(new ExitingPlayer(a.getUUID(), d.dimension, start, d.origPosA, winA, sl.getGameTime()));
-                sl.playSound(null, a.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0f, winA ? 1.25f : 0.85f);
+                sl.playSound(null, a.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, .20f, winA ? 1.25f : 0.85f);
             } else {
                 a.setNoGravity(false);
                 a.fallDistance = 0f;
@@ -762,7 +760,7 @@ public final class PvPDuelManager {
                         b.getId(), b.getUUID().toString(), winB,
                         start.x, start.y, start.z, d.origPosB.x, d.origPosB.y, d.origPosB.z));
                 EXITING.add(new ExitingPlayer(b.getUUID(), d.dimension, start, d.origPosB, winB, sl.getGameTime()));
-                sl.playSound(null, b.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0f, winB ? 1.25f : 0.85f);
+                sl.playSound(null, b.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, .20f, winB ? 1.25f : 0.85f);
             } else {
                 b.setNoGravity(false);
                 b.fallDistance = 0f;

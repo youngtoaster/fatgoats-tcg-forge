@@ -130,15 +130,21 @@ public final class DuelTableWorldRenderer {
             this.turnA = t.getBoolean("TurnA");
             int nextSeq = t.getInt("AnimSeq");
             if (nextSeq != this.animSeq) {
+                if (com.fatgoats.tcg.client.DuelArenaAudio.reaction(animSeq,nextSeq,t.getInt("AnimKind"),lpA,lpB)
+                        && inCurrentLevel()) ArenaAudio.react(arenaPos,false);
                 this.animSeq = nextSeq;
                 this.animKind = t.getInt("AnimKind");
                 this.animFromA = t.getBoolean("AnimFromA");
                 this.animDmg = t.getInt("AnimDmg");
                 this.animStartMs = now;
                 if(animKind>=5) animStartMs-=50L*t.getInt(animFromA?"SummonAgeA":"SummonAgeB");
-                com.fatgoats.tcg.client.DuelArenaAudio.playCrowdCheer(this.animKind);
             }
             this.log = t.getString("Log");
+        }
+
+        boolean inCurrentLevel() {
+            var level=Minecraft.getInstance().level;
+            return level!=null && level.dimension().location().toString().equals(dimension);
         }
 
         boolean involves(UUID uuid) {
@@ -157,7 +163,7 @@ public final class DuelTableWorldRenderer {
         long now = System.currentTimeMillis();
         if (ended) {
             TableDuelClient done = DUELS.remove(duelId);
-            if (done != null && (done.lpA == 0 || done.lpB == 0)) {
+            if (done != null && done.inCurrentLevel() && (done.lpA <= 0 || done.lpB <= 0)) {
                 ArenaAudio.finale(done.arenaPos, done.log);
             }
             if (mc.player != null && done != null && done.involves(mc.player.getUUID())
@@ -228,7 +234,7 @@ public final class DuelTableWorldRenderer {
         double maxSq = maxDist * maxDist;
         for (TableDuelClient d : DUELS.values()) {
             if (d.arenaPos == null) continue;
-            if (d.arenaPos.distSqr(center) <= maxSq) {
+            if (d.inCurrentLevel() && d.arenaPos.distSqr(center) <= maxSq) {
                 out.add(new DuelSnapshot(
                         d.duelId, d.arenaPos, d.isNpc, d.npcDiff,
                         d.idA, d.idB, d.nameA, d.nameB,

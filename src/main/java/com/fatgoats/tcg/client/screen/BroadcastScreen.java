@@ -3,6 +3,7 @@ package com.fatgoats.tcg.client.screen;
 import com.fatgoats.tcg.FatGoatsMod;
 import com.fatgoats.tcg.client.ClientSetup;
 import com.fatgoats.tcg.client.DuelArenaAudio;
+import com.fatgoats.tcg.client.render.ArenaAudio;
 import com.fatgoats.tcg.client.render.DuelTableWorldRenderer;
 import com.fatgoats.tcg.client.render.DuelTableWorldRenderer.DuelSnapshot;
 import net.minecraft.client.Minecraft;
@@ -127,7 +128,8 @@ public final class BroadcastScreen extends VaultScreen {
             VaultTheme.drawStyledButton(g,font,bx,height-41,87,17,(i+1)+" "+SHOTS[i],shot==i,
                     mx>=bx && mx<bx+87 && my>=height-41 && my<height-24);
         }
-        g.drawCenteredString(font,"Scroll to zoom    /    M  Sound "+(DuelArenaAudio.musicEnabled?"on":"off")+"    /    Esc  Leave",x,height-18,0xffb8c6e9);
+        g.drawCenteredString(font,"Scroll  Zoom   /   M  Sound "+(DuelArenaAudio.musicEnabled?"on":"off")
+                +"   /   C  Crowd "+(DuelArenaAudio.crowdEnabled?"on":"off")+"   /   Esc  Leave",x,height-18,0xffb8c6e9);
     }
 
     @Override protected boolean vaultClicked(double x,double y,int button) {
@@ -144,7 +146,8 @@ public final class BroadcastScreen extends VaultScreen {
 
     @Override public boolean keyPressed(int key,int scan,int mods) {
         if (key>=GLFW.GLFW_KEY_1 && key<=GLFW.GLFW_KEY_5) shot=key-GLFW.GLFW_KEY_1;
-        else if (key==GLFW.GLFW_KEY_M) DuelArenaAudio.musicEnabled=!DuelArenaAudio.musicEnabled;
+        else if (key==GLFW.GLFW_KEY_M) ArenaAudio.toggleSound();
+        else if (key==GLFW.GLFW_KEY_C) ArenaAudio.toggleCrowd();
         else if (ClientSetup.WATCH.matches(key,scan)) onClose();
         else return super.keyPressed(key,scan,mods);
         return true;
