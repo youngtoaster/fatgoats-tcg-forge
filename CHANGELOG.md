@@ -1,3 +1,19 @@
+## 20.0.0 · Duel System Overhaul (Duel Rules 2.0)
+
+- **Complete Duel Rules Engine (`DuelRules`)** powering both **PvP** and **NPC** duels:
+  - **Summon Energy & Rarity Costs:** Start with **50 Energy** (max 100, **+25/turn**, Guard **+20E**). Costs scale by rarity (`Rare 0E`, `Ultra 15E`, `Legendary 25E`, `Mythic 40E`, `Secret 55E`) — with an anti-softlock fallback so you can never be stuck unable to play a card!
+  - **All 4 Card Stats Matter:** Real `DEF` mitigation (up to 34% damage reduction), `SPD` Quick-Dodge evasion (up to 24%), and **Speed Crits (+20% DMG)** when outspeeding by 300+!
+  - **13 Playable Elemental `SKILL`s (`30 Energy`, 2-turn cooldown):**
+    - `FIRE` Inferno Burst (`BURN` 180/t, 3t) · `WATER` Tidal Mend (`+520 HP` & cleanse) · `EARTH` Fortress Wall (`SHIELD 600` + `DEF`) · `WIND` Gale Strike (pierce Guard + `HASTE`) · `LIGHTNING` Volt Shock (`38% STUN`) · `NATURE` Bloom Restore (`+350 LP` + `REGEN`) · `DARK`/`SHADOW` Siphon (40% drain + `CURSE`) · `ARCANE` Surge (`+40% ULT`, `+25% HYPE`) · `DIVINE`/`CELESTIAL` Sacred Aegis (cleanse + `SHIELD 450` + `+300 LP`) · `CHAOS` Wild Dice (burn / steal 30E + curse / stun) · `STEEL` Iron Counter (`THORNS 40% reflect` + `SHIELD 350`).
+  - **7 Live Status Effects:** `BURN`, `REGEN`, `CURSE`, `HASTE`, `STUN`, `SHIELD`, and `THORNS` (tracked & rendered cleanly on both HUD card plates).
+  - **Dynamic Field Weather (shifts every 4 rounds):** `Clear Skies`, `Solar Flare`, `Monsoon`, `Eclipse`, and `Verdant Bloom` with real elemental buffs/debuffs, bonus energy, and regen!
+  - **Squad Tag Synergy:** Playing a card sharing your previous card's `character` tag grants **`+15% ATK` & `+15 Energy`**!
+  - **Win Rules & Overtime:** First to **3 KOs OR 0 LP** wins, with **Sudden-Death Overtime (+35% DMG)** after Round 12!
+- **Overhauled Live Duel HUD (`PvPDuelScreen`):** Energy bars, `KO 0/3`, live Weather pill, Overtime badge, status tags on both card plates, **7-button action bar** with **`SKILL`**, Energy cost badges + Skill rules in the card picker, and a toggleable **`[R]` Rules Cheat-Sheet overlay**.
+- **Smarter NPC AI:** Uses elemental `SKILL`s, switches stances, guards tactically, and plays by the exact same rules.
+- Added `DuelRules` unit assertions to `RulesCheck`.
+- Install 20.0.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 19.2.0 · Real GLB Summon Portal & Fiery Burning Card Hand
 
 - Replaced the procedural world-companion summon/recall portal & hand in `CompanionRenderer` with your **exact supplied `meshy_1798074543210.glb` 3D model** (`ExternalRiftModel`):

@@ -5,7 +5,9 @@ import com.fatgoats.tcg.block.DuelBoundary;
 import com.fatgoats.tcg.capability.CapabilityEvents;
 import com.fatgoats.tcg.capability.PlayerCardDataProvider;
 import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.data.CardElement;
 import com.fatgoats.tcg.data.DuelRoster;
+import com.fatgoats.tcg.data.DuelRules;
 import com.fatgoats.tcg.data.SummonSequence;
 import com.fatgoats.tcg.data.ModCards;
 import com.fatgoats.tcg.network.*;
@@ -79,6 +81,18 @@ public final class PvPDuelManager {
         String cardA = "", cardB = "";
         int slotHpA = 0, slotHpB = 0;
         int lpA = STARTING_LP, lpB = STARTING_LP;
+        int energyA = DuelRules.START_ENERGY, energyB = DuelRules.START_ENERGY;
+        int skillCdA = 0, skillCdB = 0;
+        int shieldA = 0, shieldB = 0;
+        int burnA = 0, burnB = 0;
+        int regenA = 0, regenB = 0;
+        int curseA = 0, curseB = 0;
+        int hasteA = 0, hasteB = 0;
+        boolean stunA = false, stunB = false;
+        boolean thornsA = false, thornsB = false;
+        String lastTagA = "", lastTagB = "";
+        boolean synA = false, synB = false;
+        DuelRules.Weather lastWeather = DuelRules.Weather.CLEAR;
         int ultA = 0, ultB = 0;
         int koA = 0, koB = 0;
         int round = 1;
@@ -444,72 +458,347 @@ public final class PvPDuelManager {
         sl.playSound(null,d.arenaPos,SoundEvents.BOOK_PAGE_TURN,SoundSource.PLAYERS,.8f,.94f);
     }
 
+    private static String statusString(Duel d, boolean a) {
+        StringBuilder sb = new StringBuilder();
+        int sh = a ? d.shieldA : d.shieldB;
+        int brn = a ? d.burnA : d.burnB;
+        int rgn = a ? d.regenA : d.regenB;
+        int crs = a ? d.curseA : d.curseB;
+        int hst = a ? d.hasteA : d.hasteB;
+        boolean stn = a ? d.stunA : d.stunB;
+        boolean thn = a ? d.thornsA : d.thornsB;
+        boolean syn = a ? d.synA : d.synB;
+        if (syn) sb.append("SYN ");
+        if (sh > 0) sb.append("SHD:").append(sh).append(' ');
+        if (brn > 0) sb.append("BRN:").append(brn).append(' ');
+        if (rgn > 0) sb.append("RGN:").append(rgn).append(' ');
+        if (hst > 0) sb.append("HST:").append(hst).append(' ');
+        if (crs > 0) sb.append("CRS:").append(crs).append(' ');
+        if (stn) sb.append("STUN ");
+        if (thn) sb.append("THN ");
+        return sb.toString().trim();
+    }
+
+    private static void clearDebuffs(Duel d, boolean a) {
+        if (a) { d.burnA = 0; d.curseA = 0; d.stunA = false; }
+        else { d.burnB = 0; d.curseB = 0; d.stunB = false; }
+    }
+
+    private static void resetStatuses(Duel d, boolean a) {
+        if (a) { d.shieldA = 0; d.burnA = 0; d.regenA = 0; d.curseA = 0; d.hasteA = 0; d.stunA = false; d.thornsA = false; d.skillCdA = 0; }
+        else { d.shieldB = 0; d.burnB = 0; d.regenB = 0; d.curseB = 0; d.hasteB = 0; d.stunB = false; d.thornsB = false; d.skillCdB = 0; }
+    }
+
+    private static int applyDamageToSide(Duel d, boolean targetA, int rawDmg, boolean directIfEmpty) {
+        int dmg = Math.max(0, rawDmg);
+        int sh = targetA ? d.shieldA : d.shieldB;
+        if (sh > 0) {
+            int absorbed = Math.min(sh, dmg);
+            if (targetA) d.shieldA -= absorbed; else d.shieldB -= absorbed;
+            dmg -= absorbed;
+        }
+        if (dmg <= 0) return 0;
+        String cardId = targetA ? d.cardA : d.cardB;
+        if (!cardId.isEmpty()) {
+            if (targetA) {
+                d.slotHpA = Math.max(0, d.slotHpA - dmg);
+                boolean ko = d.slotHpA <= 0;
+                if (ko) {
+                    CardDefinition old = ModCards.get(d.cardA);
+                    if (old != null) d.lastTagA = old.character();
+                    d.cardA = ""; d.defModeA = false; d.synA = false; resetStatuses(d, true);
+                    d.koB++; d.hype = Math.min(100, d.hype + 30);
+                }
+                d.lpA = Math.max(0, d.lpA - (ko ? dmg : Math.round(dmg * 0.60f)));
+                return ko ? -dmg : dmg;
+            } else {
+                d.slotHpB = Math.max(0, d.slotHpB - dmg);
+                boolean ko = d.slotHpB <= 0;
+                if (ko) {
+                    CardDefinition old = ModCards.get(d.cardB);
+                    if (old != null) d.lastTagB = old.character();
+                    d.cardB = ""; d.defModeB = false; d.synB = false; resetStatuses(d, false);
+                    d.koA++; d.hype = Math.min(100, d.hype + 30);
+                }
+                d.lpB = Math.max(0, d.lpB - (ko ? dmg : Math.round(dmg * 0.60f)));
+                return ko ? -dmg : dmg;
+            }
+        } else if (directIfEmpty) {
+            if (targetA) d.lpA = Math.max(0, d.lpA - dmg);
+            else d.lpB = Math.max(0, d.lpB - dmg);
+            return dmg;
+        }
+        return 0;
+    }
+
+    private static void advanceTurn(MinecraftServer server, ServerLevel sl, Duel d) {
+        d.turnA = !d.turnA;
+        DuelRules.Weather weather = DuelRules.Weather.forRound(d.round);
+        if (weather != d.lastWeather) {
+            d.lastWeather = weather;
+            d.lastLog = "Weather shifted: " + weather.label.toUpperCase() + "! " + weather.summary;
+            sl.playSound(null, d.arenaPos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.35f, 1.35f);
+        }
+        boolean activeA = d.turnA;
+        CardDefinition activeDef = ModCards.get(activeA ? d.cardA : d.cardB);
+        int bonusE = activeDef != null ? weather.bonusEnergy(activeDef.element()) : 0;
+        if (activeA) {
+            d.energyA = Math.min(DuelRules.MAX_ENERGY, d.energyA + DuelRules.ENERGY_PER_TURN + bonusE);
+            if (d.skillCdA > 0) d.skillCdA--;
+            if (d.hasteA > 0) d.hasteA--;
+            if (d.curseA > 0) d.curseA--;
+            if (d.burnA > 0) {
+                d.burnA--;
+                if (!d.cardA.isEmpty()) applyDamageToSide(d, true, 180, false);
+            }
+            if (activeDef != null && !d.cardA.isEmpty()) {
+                int heal = (d.regenA > 0 ? 220 : 0) + weather.bonusRegen(activeDef.element());
+                if (d.regenA > 0) d.regenA--;
+                if (heal > 0) d.slotHpA = Math.min(activeDef.hp(), d.slotHpA + heal);
+            }
+        } else {
+            d.energyB = Math.min(DuelRules.MAX_ENERGY, d.energyB + DuelRules.ENERGY_PER_TURN + bonusE);
+            if (d.skillCdB > 0) d.skillCdB--;
+            if (d.hasteB > 0) d.hasteB--;
+            if (d.curseB > 0) d.curseB--;
+            if (d.burnB > 0) {
+                d.burnB--;
+                if (!d.cardB.isEmpty()) applyDamageToSide(d, false, 180, false);
+            }
+            if (activeDef != null && !d.cardB.isEmpty()) {
+                int heal = (d.regenB > 0 ? 220 : 0) + weather.bonusRegen(activeDef.element());
+                if (d.regenB > 0) d.regenB--;
+                if (heal > 0) d.slotHpB = Math.min(activeDef.hp(), d.slotHpB + heal);
+            }
+        }
+        // Check burn-KO / win condition immediately.
+        if (d.lpA <= 0 || d.lpB <= 0 || d.koA >= DuelRules.MAX_KOS || d.koB >= DuelRules.MAX_KOS) {
+            boolean aWon = (d.koA >= DuelRules.MAX_KOS) || (d.lpB <= 0 && d.koB < DuelRules.MAX_KOS);
+            ServerPlayer winner = aWon ? server.getPlayerList().getPlayer(d.idA) : (d.isNpc ? null : server.getPlayerList().getPlayer(d.idB));
+            ServerPlayer loser = aWon ? (d.isNpc ? null : server.getPlayerList().getPlayer(d.idB)) : server.getPlayerList().getPlayer(d.idA);
+            finishMatch(server, d, winner, loser);
+            return;
+        }
+        if (d.isNpc && !d.turnA) {
+            d.npcNextActionTick = sl.getGameTime() + NPC_DELAY_TICKS;
+        }
+    }
+
     private static void performNpcTurn(MinecraftServer server, ServerLevel sl, Duel d, ServerPlayer player) {
         if (d.cardB.isEmpty()) {
             summonNpcCard(d, sl);
-            d.lastLog=d.nameB+" summoned "+ModCards.get(d.cardB).name()+"!";
-            d.npcNextActionTick=sl.getGameTime()+SummonSequence.READY+3;
-            broadcastTable(server,d,false);
-            syncPvPHud(server,d,false,false);
+            d.lastLog = d.nameB + " summoned " + ModCards.get(d.cardB).name() + "!";
+            d.npcNextActionTick = sl.getGameTime() + SummonSequence.READY + 3;
+            broadcastTable(server, d, false);
+            syncPvPHud(server, d, false, false);
+            return;
+        }
+        if (d.stunB) {
+            d.stunB = false;
+            d.round++;
+            d.lastLog = d.nameB + " is STUNNED and skips their attack!";
+            advanceTurn(server, sl, d);
+            broadcastTable(server, d, false);
+            syncPvPHud(server, d, false, false);
             return;
         }
         CardDefinition atkDef = ModCards.get(d.cardB);
         CardDefinition defDef = d.cardA.isEmpty() ? null : ModCards.get(d.cardA);
         if (atkDef == null) {
-            d.turnA = true;
+            advanceTurn(server, sl, d);
             broadcastTable(server, d, false);
             syncPvPHud(server, d, false, false);
             return;
         }
 
         d.round++;
-        boolean doGuard = (d.ultB < 100 && RNG.nextFloat() < 0.18f);
-        d.defModeB = doGuard || (d.slotHpB > 0 && d.slotHpB < 600 && d.ultB < 100 && RNG.nextFloat() < 0.35f);
-        if (doGuard) {
+        DuelRules.Weather weather = DuelRules.Weather.forRound(d.round);
+        boolean canSkill = d.energyB >= DuelRules.SKILL_COST && d.skillCdB == 0;
+        boolean doSkill = canSkill && RNG.nextFloat() < (d.npcDiff >= 1 ? 0.45f : 0.30f);
+        boolean doGuard = !doSkill && d.ultB < 100 && RNG.nextFloat() < 0.16f;
+        d.defModeB = doGuard || (!doSkill && d.slotHpB > 0 && d.slotHpB < 650 && RNG.nextFloat() < 0.30f);
+
+        if (doSkill) {
+            executeSkill(server, sl, d, false, d.nameB, atkDef, defDef, weather);
+            if (!ACTIVE_DUELS.contains(d)) return;
+        } else if (doGuard) {
             d.guardB = true;
             d.ultB = Math.min(100, d.ultB + 25);
+            d.energyB = Math.min(DuelRules.MAX_ENERGY, d.energyB + DuelRules.GUARD_ENERGY_BONUS);
             d.hype = Math.min(100, d.hype + 15);
-            d.animKind = 2;
-            d.animFromA = false;
-            d.animDmg = 0;
-            d.animSeq++;
-            d.lastLog = d.nameB + " raised Energy Guard!";
+            d.animKind = 2; d.animFromA = false; d.animDmg = 0; d.animSeq++;
+            d.lastLog = d.nameB + " raised Energy Guard! (+25% ULT, +20E)";
             sl.playSound(null, d.arenaPos, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9f, 1.25f);
         } else {
-            boolean isUlt = d.ultB >= 100;
-            boolean hypeCrit = d.hype >= 100;
-            float mult = (defDef != null ? atkDef.element().matchupAgainst(defDef.element()) : 1.0f) * NPC_MULT[d.npcDiff];
-            if (isUlt) { mult *= 1.65f; d.ultB = 0; }
-            else { d.ultB = Math.min(100, d.ultB + 34); }
-            if (hypeCrit) { mult *= 1.25f; d.hype = 0; }
-            else { d.hype = Math.min(100, d.hype + (isUlt ? 35 : 20)); }
-            float defReduce = d.defModeA ? 0.58f : 1.0f;
-            int dmg = Math.max(150, Math.round(atkDef.atk() * mult * (d.guardA ? 0.45f : 1.0f) * defReduce * (0.40f + RNG.nextFloat() * 0.13f)));
-
-            boolean ko = false;
-            d.guardA = false;
-            if (!d.cardA.isEmpty()) {
-                d.slotHpA = Math.max(0, d.slotHpA - dmg);
-                if (d.slotHpA <= 0) { ko = true; d.cardA = ""; d.defModeA = false; d.koB++; d.hype = Math.min(100, d.hype + 30); }
-            }
-            d.lpA = Math.max(0, d.lpA - (ko ? dmg : Math.round(dmg * 0.62f)));
-            d.animKind = ko ? 4 : (isUlt ? 3 : 1);
-            d.animFromA = false;
-            d.animDmg = dmg;
-            d.animSeq++;
-            d.lastLog = d.nameB + (isUlt ? " UNLEASHED ULTIMATE" : (hypeCrit ? " HYPE CRIT" : " struck")) + " for " + dmg + (ko ? " (KO!)" : " DMG!");
-            sl.playSound(null, d.arenaPos, isUlt ? SoundEvents.TRIDENT_HIT : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, .48f, isUlt ? 1.15f : 0.95f);
-            sl.sendParticles(isUlt ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.CRIT,
-                    d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.15, d.arenaPos.getZ() + 0.5, isUlt ? 32 : 16, 0.4, 0.3, 0.4, 0.18);
-
-            if (d.lpA <= 0) {
-                finishMatch(server, d, null, player);
-                return;
-            }
+            executeStrike(server, sl, d, false, d.nameB, atkDef, defDef, weather, d.ultB >= 100, false);
+            if (!ACTIVE_DUELS.contains(d)) return;
         }
-        d.turnA = true;
+        advanceTurn(server, sl, d);
+        if (!ACTIVE_DUELS.contains(d)) return;
         broadcastTable(server, d, false);
         syncPvPHud(server, d, false, false);
+    }
+
+    private static void executeStrike(MinecraftServer server, ServerLevel sl, Duel d, boolean isA,
+                                      String actorName, CardDefinition atkDef, CardDefinition defDef,
+                                      DuelRules.Weather weather, boolean isUlt, boolean pierceGuard) {
+        boolean hypeCrit = d.hype >= 100;
+        boolean spdCrit = DuelRules.isSpeedCrit(atkDef, defDef);
+        float dodge = isUlt ? 0f : DuelRules.dodgeChance(atkDef, defDef, isA ? d.hasteB > 0 : d.hasteA > 0);
+        boolean dodged = RNG.nextFloat() < dodge;
+
+        if (isUlt) {
+            if (isA) d.ultA = 0; else d.ultB = 0;
+        } else {
+            if (isA) d.ultA = Math.min(100, d.ultA + 35);
+            else d.ultB = Math.min(100, d.ultB + 35);
+        }
+        if (hypeCrit) d.hype = 0;
+        else d.hype = Math.min(100, d.hype + (isUlt ? 35 : 20));
+
+        int dmg = DuelRules.computeDamage(
+                atkDef, defDef, weather,
+                isA ? d.synA : d.synB,
+                isA ? d.hasteA > 0 : d.hasteB > 0,
+                isA ? d.curseA > 0 : d.curseB > 0,
+                isA ? d.guardB : d.guardA,
+                isA ? d.defModeB : d.defModeA,
+                isUlt, hypeCrit, spdCrit, pierceGuard, d.round, RNG.nextFloat());
+        if (dodged) dmg = Math.max(90, Math.round(dmg * 0.50f));
+        if (isA) d.guardB = false; else d.guardA = false;
+
+        boolean targetThorns = isA ? d.thornsB : d.thornsA;
+        if (isA) d.thornsB = false; else d.thornsA = false;
+
+        int res = applyDamageToSide(d, !isA, dmg, true);
+        boolean ko = res < 0;
+        int dealt = Math.abs(res);
+        if (targetThorns && dealt > 0) {
+            int refl = Math.round(dealt * 0.40f);
+            applyDamageToSide(d, isA, refl, false);
+        }
+
+        float eff = defDef != null ? atkDef.element().matchupAgainst(defDef.element()) : 1.0f;
+        String tag = (eff > 1.1f ? " SUPER!" : (eff < 0.9f ? " (resist)" : ""))
+                + (spdCrit ? " SPD!" : "") + (dodged ? " DODGE" : "") + (ko ? " KO!" : "")
+                + (targetThorns ? " THORNS" : "");
+        d.animKind = ko ? 4 : (isUlt ? 3 : 1);
+        d.animFromA = isA; d.animDmg = dmg; d.animSeq++;
+        d.lastLog = actorName + (isUlt ? " ULT" : (hypeCrit ? " HYPE CRIT" : " struck")) + " " + dmg + tag;
+
+        sl.playSound(null, d.arenaPos, isUlt ? SoundEvents.TRIDENT_HIT : SoundEvents.PLAYER_ATTACK_STRONG,
+                SoundSource.PLAYERS, .48f, isUlt ? 1.15f : (eff > 1.1f ? 1.25f : 1.0f));
+        sl.sendParticles(isUlt ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.CRIT,
+                d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.15, d.arenaPos.getZ() + 0.5,
+                isUlt ? 34 : 18, 0.4, 0.3, 0.4, 0.18);
+
+        if (d.lpA <= 0 || d.lpB <= 0 || d.koA >= DuelRules.MAX_KOS || d.koB >= DuelRules.MAX_KOS) {
+            boolean aWon = (d.koA >= DuelRules.MAX_KOS) || (d.lpB <= 0 && d.koB < DuelRules.MAX_KOS);
+            ServerPlayer winner = aWon ? server.getPlayerList().getPlayer(d.idA) : (d.isNpc ? null : server.getPlayerList().getPlayer(d.idB));
+            ServerPlayer loser = aWon ? (d.isNpc ? null : server.getPlayerList().getPlayer(d.idB)) : server.getPlayerList().getPlayer(d.idA);
+            finishMatch(server, d, winner, loser);
+        }
+    }
+
+    private static void executeSkill(MinecraftServer server, ServerLevel sl, Duel d, boolean isA,
+                                     String actorName, CardDefinition atkDef, CardDefinition defDef,
+                                     DuelRules.Weather weather) {
+        if (isA) { d.energyA -= DuelRules.SKILL_COST; d.skillCdA = DuelRules.SKILL_COOLDOWN; }
+        else { d.energyB -= DuelRules.SKILL_COST; d.skillCdB = DuelRules.SKILL_COOLDOWN; }
+        d.hype = Math.min(100, d.hype + 20);
+        CardElement el = atkDef.element();
+        DuelRules.SkillSpec spec = DuelRules.skillFor(el);
+
+        switch (el) {
+            case FIRE -> {
+                if (isA) d.burnB = 3; else d.burnA = 3;
+                executeStrike(server, sl, d, isA, actorName + " [" + spec.name() + "]", atkDef, defDef, weather, false, false);
+            }
+            case WATER -> {
+                clearDebuffs(d, isA);
+                if (isA) d.slotHpA = Math.min(atkDef.hp(), d.slotHpA + 520);
+                else d.slotHpB = Math.min(atkDef.hp(), d.slotHpB + 520);
+                d.animKind = 2; d.animFromA = isA; d.animDmg = 0; d.animSeq++;
+                d.lastLog = actorName + " used Tidal Mend! +520 HP & Cleansed!";
+                sl.sendParticles(ParticleTypes.SPLASH, d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.1, d.arenaPos.getZ() + 0.5, 24, 0.4, 0.3, 0.4, 0.12);
+            }
+            case EARTH -> {
+                if (isA) { d.shieldA += 600; d.defModeA = true; }
+                else { d.shieldB += 600; d.defModeB = true; }
+                d.animKind = 2; d.animFromA = isA; d.animDmg = 0; d.animSeq++;
+                d.lastLog = actorName + " raised Fortress Wall! SHIELD +600!";
+                sl.playSound(null, d.arenaPos, SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.45f, 1.3f);
+            }
+            case WIND -> {
+                if (isA) d.hasteA = 2; else d.hasteB = 2;
+                executeStrike(server, sl, d, isA, actorName + " [Gale]", atkDef, defDef, weather, false, true);
+            }
+            case LIGHTNING -> {
+                boolean stunned = RNG.nextFloat() < 0.38f;
+                if (stunned) { if (isA) d.stunB = true; else d.stunA = true; }
+                executeStrike(server, sl, d, isA, actorName + (stunned ? " [STUN!]" : " [Volt]"), atkDef, defDef, weather, false, false);
+            }
+            case NATURE -> {
+                if (isA) { d.regenA = 3; d.lpA = Math.min(STARTING_LP, d.lpA + 350); }
+                else { d.regenB = 3; d.lpB = Math.min(STARTING_LP, d.lpB + 350); }
+                d.animKind = 2; d.animFromA = isA; d.animDmg = 0; d.animSeq++;
+                d.lastLog = actorName + " cast Bloom Restore! +350 LP & REGEN (3t)!";
+                sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.1, d.arenaPos.getZ() + 0.5, 22, 0.45, 0.35, 0.45, 0.1);
+            }
+            case DARK, SHADOW -> {
+                int dmg = Math.max(220, Math.round(atkDef.atk() * 0.42f));
+                if (isA) d.curseB = 2; else d.curseA = 2;
+                int heal = Math.round(dmg * 0.40f);
+                if (isA) { d.slotHpA = Math.min(atkDef.hp(), d.slotHpA + heal); d.lpA = Math.min(STARTING_LP, d.lpA + heal); }
+                else { d.slotHpB = Math.min(atkDef.hp(), d.slotHpB + heal); d.lpB = Math.min(STARTING_LP, d.lpB + heal); }
+                int res = applyDamageToSide(d, !isA, dmg, true);
+                d.animKind = res < 0 ? 4 : 1; d.animFromA = isA; d.animDmg = dmg; d.animSeq++;
+                d.lastLog = actorName + " Shadow Siphon: " + dmg + " DMG, +" + heal + " drain & CURSE!";
+            }
+            case ARCANE -> {
+                if (isA) d.ultA = Math.min(100, d.ultA + 40);
+                else d.ultB = Math.min(100, d.ultB + 40);
+                d.hype = Math.min(100, d.hype + 25);
+                executeStrike(server, sl, d, isA, actorName + " [Arcane +40% ULT]", atkDef, defDef, weather, false, false);
+            }
+            case DIVINE, CELESTIAL -> {
+                clearDebuffs(d, isA);
+                if (isA) { d.shieldA += 450; d.lpA = Math.min(STARTING_LP, d.lpA + 300); d.hasteA = 1; }
+                else { d.shieldB += 450; d.lpB = Math.min(STARTING_LP, d.lpB + 300); d.hasteB = 1; }
+                d.animKind = 2; d.animFromA = isA; d.animDmg = 0; d.animSeq++;
+                d.lastLog = actorName + " cast " + spec.name() + "! Cleanse, SHIELD +450 & +300 LP!";
+                sl.sendParticles(ParticleTypes.END_ROD, d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.2, d.arenaPos.getZ() + 0.5, 24, 0.4, 0.35, 0.4, 0.12);
+            }
+            case CHAOS -> {
+                int roll = RNG.nextInt(3);
+                if (roll == 0) {
+                    if (isA) d.burnB = 3; else d.burnA = 3;
+                    executeStrike(server, sl, d, isA, actorName + " [CHAOS BURN!]", atkDef, defDef, weather, false, true);
+                } else if (roll == 1) {
+                    int steal = Math.min(30, isA ? d.energyB : d.energyA);
+                    if (isA) { d.energyB -= steal; d.energyA = Math.min(DuelRules.MAX_ENERGY, d.energyA + steal); d.curseB = 2; }
+                    else { d.energyA -= steal; d.energyB = Math.min(DuelRules.MAX_ENERGY, d.energyB + steal); d.curseA = 2; }
+                    d.animKind = 3; d.animFromA = isA; d.animDmg = 0; d.animSeq++;
+                    d.lastLog = actorName + " Wild Dice: stole " + steal + "E & CURSED rival!";
+                } else {
+                    if (isA) d.stunB = true; else d.stunA = true;
+                    executeStrike(server, sl, d, isA, actorName + " [CHAOS STUN!]", atkDef, defDef, weather, false, false);
+                }
+            }
+            case STEEL -> {
+                if (isA) { d.thornsA = true; d.shieldA += 350; }
+                else { d.thornsB = true; d.shieldB += 350; }
+                d.animKind = 2; d.animFromA = isA; d.animDmg = 0; d.animSeq++;
+                d.lastLog = actorName + " raised Iron Counter! THORNS + SHIELD 350!";
+                sl.playSound(null, d.arenaPos, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9f, 0.85f);
+            }
+        }
+        if (d.lpA <= 0 || d.lpB <= 0 || d.koA >= DuelRules.MAX_KOS || d.koB >= DuelRules.MAX_KOS) {
+            boolean aWon = (d.koA >= DuelRules.MAX_KOS) || (d.lpB <= 0 && d.koB < DuelRules.MAX_KOS);
+            ServerPlayer winner = aWon ? server.getPlayerList().getPlayer(d.idA) : (d.isNpc ? null : server.getPlayerList().getPlayer(d.idB));
+            ServerPlayer loser = aWon ? (d.isNpc ? null : server.getPlayerList().getPlayer(d.idB)) : server.getPlayerList().getPlayer(d.idA);
+            if (ACTIVE_DUELS.contains(d)) finishMatch(server, d, winner, loser);
+        }
     }
 
     public static boolean isShrunkOnTable(UUID uuid) {
@@ -554,23 +843,39 @@ public final class PvPDuelManager {
                 if (!DuelRoster.canRelay(isA == d.turnA, isA ? d.ultA : d.ultB,
                         isA ? d.relayA : d.relayB, current)) return;
             } else if (!current.isEmpty()) return;
-            if (!available(sp).contains(def)) {
+            List<CardDefinition> roster = available(sp);
+            if (!roster.contains(def)) {
                 sp.displayClientMessage(Component.literal("You haven't collected this card.").withStyle(ChatFormatting.RED), true);
                 return;
             }
-            if (isA) { d.cardA = def.id(); d.slotHpA = def.hp(); d.defModeA = false; }
-            else { d.cardB = def.id(); d.slotHpB = def.hp(); d.defModeB = false; }
+            int myEnergy = isA ? d.energyA : d.energyB;
+            int cost = relay ? 0 : DuelRules.effectiveSummonCost(def, roster, myEnergy);
+            if (cost > myEnergy) {
+                sp.displayClientMessage(Component.literal("Need " + cost + " Energy to summon " + def.rarity().label + "!").withStyle(ChatFormatting.YELLOW), true);
+                return;
+            }
+            String prevTag = isA ? d.lastTagA : d.lastTagB;
+            boolean synergy = DuelRules.hasSynergy(prevTag, def);
+            if (isA) {
+                d.energyA = Math.min(DuelRules.MAX_ENERGY, d.energyA - cost + (synergy ? 15 : 0));
+                d.cardA = def.id(); d.slotHpA = def.hp(); d.defModeA = false;
+                d.synA = synergy; d.lastTagA = def.character(); resetStatuses(d, true);
+            } else {
+                d.energyB = Math.min(DuelRules.MAX_ENERGY, d.energyB - cost + (synergy ? 15 : 0));
+                d.cardB = def.id(); d.slotHpB = def.hp(); d.defModeB = false;
+                d.synB = synergy; d.lastTagB = def.character(); resetStatuses(d, false);
+            }
             d.hype = Math.min(100, d.hype + 15);
             if (relay) {
                 if (isA) { d.ultA -= 50; d.relayA = true; d.guardA = false; }
                 else { d.ultB -= 50; d.relayB = true; d.guardB = false; }
                 d.round++;
-                d.turnA = !d.turnA;
-                if (d.isNpc) d.npcNextActionTick = sp.level().getGameTime() + NPC_DELAY_TICKS;
+                if (sp.level() instanceof ServerLevel sl) advanceTurn(sp.server, sl, d);
             }
-            d.play(isA,relay,sp.level().getGameTime());
-            d.lastLog = sp.getScoreboardName() + (relay ? " relayed to " : " summoned ") + def.name() + "!";
-            sp.level().playSound(null,d.arenaPos,SoundEvents.BOOK_PAGE_TURN,SoundSource.PLAYERS,.8f,1.1f);
+            d.play(isA, relay, sp.level().getGameTime());
+            d.lastLog = sp.getScoreboardName() + (relay ? " relayed " : " summoned ") + def.name()
+                    + (cost > 0 ? " (-" + cost + "E)" : "") + (synergy ? " [SYNERGY +15%!]" : "!");
+            sp.level().playSound(null, d.arenaPos, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, .8f, synergy ? 1.35f : 1.1f);
             broadcastTable(sp.server, d, false);
             syncPvPHud(sp.server, d, false, false);
             return;
@@ -589,8 +894,19 @@ public final class PvPDuelManager {
             return;
         }
 
-        if (isA != d.turnA || action < C2SPvPDuelPacket.ATTACK || action > C2SPvPDuelPacket.ULTIMATE) return;
-        if (action==C2SPvPDuelPacket.ULTIMATE && (isA ? d.ultA : d.ultB)<100) return;
+        if (isA != d.turnA) return;
+        boolean validAction = (action >= C2SPvPDuelPacket.ATTACK && action <= C2SPvPDuelPacket.ULTIMATE)
+                || action == C2SPvPDuelPacket.SKILL;
+        if (!validAction) return;
+        if (action == C2SPvPDuelPacket.ULTIMATE && (isA ? d.ultA : d.ultB) < 100) return;
+        if (action == C2SPvPDuelPacket.SKILL) {
+            int e = isA ? d.energyA : d.energyB;
+            int cd = isA ? d.skillCdA : d.skillCdB;
+            if (e < DuelRules.SKILL_COST || cd > 0) {
+                sp.displayClientMessage(Component.literal(cd > 0 ? "Skill cooling down (" + cd + "t)" : "Need 30 Energy for Skill!").withStyle(ChatFormatting.YELLOW), true);
+                return;
+            }
+        }
         String myId = isA ? d.cardA : d.cardB;
         String oppId = isA ? d.cardB : d.cardA;
         if (myId.isEmpty()) {
@@ -599,77 +915,38 @@ public final class PvPDuelManager {
         }
         CardDefinition atkDef = ModCards.get(myId);
         CardDefinition defDef = oppId.isEmpty() ? null : ModCards.get(oppId);
-        if (atkDef == null) return;
+        if (atkDef == null || !(sp.level() instanceof ServerLevel sl)) return;
+
+        // If stunned, clear stun and forfeit this action cleanly!
+        if (isA ? d.stunA : d.stunB) {
+            if (isA) d.stunA = false; else d.stunB = false;
+            d.round++;
+            d.lastLog = sp.getScoreboardName() + " is STUNNED and loses their turn!";
+            advanceTurn(sp.server, sl, d);
+            broadcastTable(sp.server, d, false);
+            syncPvPHud(sp.server, d, false, false);
+            return;
+        }
 
         d.round++;
+        DuelRules.Weather weather = DuelRules.Weather.forRound(d.round);
         if (action == C2SPvPDuelPacket.GUARD) {
-            if (isA) { d.guardA = true; d.ultA = Math.min(100, d.ultA + 25); }
-            else { d.guardB = true; d.ultB = Math.min(100, d.ultB + 25); }
+            if (isA) { d.guardA = true; d.ultA = Math.min(100, d.ultA + 25); d.energyA = Math.min(DuelRules.MAX_ENERGY, d.energyA + DuelRules.GUARD_ENERGY_BONUS); }
+            else { d.guardB = true; d.ultB = Math.min(100, d.ultB + 25); d.energyB = Math.min(DuelRules.MAX_ENERGY, d.energyB + DuelRules.GUARD_ENERGY_BONUS); }
             d.hype = Math.min(100, d.hype + 15);
-            d.animKind = 2;
-            d.animFromA = isA;
-            d.animDmg = 0;
-            d.animSeq++;
-            d.lastLog = sp.getScoreboardName() + " raised Energy Guard! (+25% Ult)";
-            sp.level().playSound(null, d.arenaPos, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9f, 1.25f);
+            d.animKind = 2; d.animFromA = isA; d.animDmg = 0; d.animSeq++;
+            d.lastLog = sp.getScoreboardName() + " raised Energy Guard! (+25% ULT, +20E)";
+            sl.playSound(null, d.arenaPos, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9f, 1.25f);
+        } else if (action == C2SPvPDuelPacket.SKILL) {
+            executeSkill(sp.server, sl, d, isA, sp.getScoreboardName(), atkDef, defDef, weather);
+            if (!ACTIVE_DUELS.contains(d)) return;
         } else {
             boolean isUlt = (action == C2SPvPDuelPacket.ULTIMATE) && (isA ? d.ultA >= 100 : d.ultB >= 100);
-            boolean hypeCrit = d.hype >= 100;
-            float mult = defDef != null ? atkDef.element().matchupAgainst(defDef.element()) : 1.0f;
-            if (isUlt) {
-                mult *= 1.85f;
-                if (isA) d.ultA = 0; else d.ultB = 0;
-            } else {
-                if (isA) d.ultA = Math.min(100, d.ultA + 35);
-                else d.ultB = Math.min(100, d.ultB + 35);
-            }
-            if (hypeCrit) { mult *= 1.25f; d.hype = 0; }
-            else { d.hype = Math.min(100, d.hype + (isUlt ? 35 : 20)); }
-            boolean guarded = isA ? d.guardB : d.guardA;
-            boolean defPos = isA ? d.defModeB : d.defModeA;
-            float stanceMult = defPos ? 0.58f : 1.0f;
-            int dmg = Math.max(180, Math.round(atkDef.atk() * mult * (guarded ? 0.45f : 1.0f) * stanceMult * (0.45f + RNG.nextFloat() * 0.14f)));
-
-            boolean ko = false;
-            if (isA) {
-                d.guardB = false;
-                if (!d.cardB.isEmpty()) {
-                    d.slotHpB = Math.max(0, d.slotHpB - dmg);
-                    if (d.slotHpB <= 0) { ko = true; d.cardB = ""; d.defModeB = false; d.koA++; d.hype = Math.min(100, d.hype + 30); }
-                }
-                d.lpB = Math.max(0, d.lpB - (ko ? dmg : Math.round(dmg * 0.65f)));
-            } else {
-                d.guardA = false;
-                if (!d.cardA.isEmpty()) {
-                    d.slotHpA = Math.max(0, d.slotHpA - dmg);
-                    if (d.slotHpA <= 0) { ko = true; d.cardA = ""; d.defModeA = false; d.koB++; d.hype = Math.min(100, d.hype + 30); }
-                }
-                d.lpA = Math.max(0, d.lpA - (ko ? dmg : Math.round(dmg * 0.65f)));
-            }
-
-            d.animKind = ko ? 4 : (isUlt ? 3 : 1);
-            d.animFromA = isA;
-            d.animDmg = dmg;
-            d.animSeq++;
-            d.lastLog = sp.getScoreboardName() + (isUlt ? " UNLEASHED ULTIMATE" : (hypeCrit ? " HYPE CRIT" : " struck")) + " for " + dmg + (ko ? " (KO!)" : " DMG!");
-
-            if (sp.level() instanceof ServerLevel sl) {
-                sl.playSound(null, d.arenaPos, isUlt ? SoundEvents.TRIDENT_HIT : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, .48f, isUlt ? 1.15f : 1.0f);
-                sl.sendParticles(isUlt ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.CRIT,
-                        d.arenaPos.getX() + 0.5, d.arenaPos.getY() + 1.15, d.arenaPos.getZ() + 0.5, isUlt ? 34 : 18, 0.4, 0.3, 0.4, 0.18);
-            }
-
-            if (d.lpA <= 0 || d.lpB <= 0) {
-                ServerPlayer winner = d.lpA > 0 ? sp.server.getPlayerList().getPlayer(d.idA) : (d.isNpc ? null : sp.server.getPlayerList().getPlayer(d.idB));
-                ServerPlayer loser = d.lpA > 0 ? (d.isNpc ? null : sp.server.getPlayerList().getPlayer(d.idB)) : sp.server.getPlayerList().getPlayer(d.idA);
-                finishMatch(sp.server, d, winner, loser);
-                return;
-            }
+            executeStrike(sp.server, sl, d, isA, sp.getScoreboardName(), atkDef, defDef, weather, isUlt, false);
+            if (!ACTIVE_DUELS.contains(d)) return;
         }
-        d.turnA = !d.turnA;
-        if (d.isNpc && !d.turnA) {
-            d.npcNextActionTick = sp.level().getGameTime() + NPC_DELAY_TICKS;
-        }
+        advanceTurn(sp.server, sl, d);
+        if (!ACTIVE_DUELS.contains(d)) return;
         broadcastTable(sp.server, d, false);
         syncPvPHud(sp.server, d, false, false);
     }
@@ -867,6 +1144,14 @@ public final class PvPDuelManager {
         t.putInt("OppKo", forA ? d.koB : d.koA);
         t.putInt("MyUlt", forA ? d.ultA : d.ultB);
         t.putInt("OppUlt", forA ? d.ultB : d.ultA);
+        t.putInt("MyEnergy", forA ? d.energyA : d.energyB);
+        t.putInt("OppEnergy", forA ? d.energyB : d.energyA);
+        t.putInt("MyCd", forA ? d.skillCdA : d.skillCdB);
+        t.putInt("OppCd", forA ? d.skillCdB : d.skillCdA);
+        t.putString("MyStatus", statusString(d, forA));
+        t.putString("OppStatus", statusString(d, !forA));
+        t.putString("Weather", DuelRules.Weather.forRound(d.round).code);
+        t.putBoolean("Overtime", d.round >= DuelRules.OVERTIME_ROUND);
         t.putInt("Turn", d.round);
         t.putBoolean("RelayUsed", forA ? d.relayA : d.relayB);
         t.putBoolean("MyGuard", forA ? d.guardA : d.guardB);

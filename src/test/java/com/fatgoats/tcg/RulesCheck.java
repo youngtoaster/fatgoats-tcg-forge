@@ -24,6 +24,19 @@ public final class RulesCheck {
         }
         assert DuelRoster.canRelay(true, 50, false, "camila");
         assert !DuelRoster.canRelay(true, 49, false, "camila");
+        // Duel Rules 2.0 checks
+        assert DuelRules.summonCost(CardRarity.RARE) == 0 && DuelRules.summonCost(CardRarity.SECRET_RARE) == 55;
+        var secretCard = ModCards.ALL.stream().filter(c -> c.rarity() == CardRarity.SECRET_RARE).findFirst().orElseThrow();
+        assert DuelRules.effectiveSummonCost(secretCard, List.of(secretCard), 0) == 0;
+        assert DuelRules.Weather.forRound(1) == DuelRules.Weather.CLEAR;
+        assert DuelRules.Weather.forRound(5) == DuelRules.Weather.SOLAR;
+        for (var el : CardElement.values()) assert DuelRules.skillFor(el).name().length() > 0;
+        var aCard = ModCards.get("toaster_brave_knight");
+        var bCard = ModCards.get("yungdueler");
+        assert DuelRules.computeDamage(aCard, bCard, DuelRules.Weather.CLEAR, false, false, false, false, false, false, false, false, false, 1, 0.5f) > 0;
+        assert DuelRules.computeDamage(aCard, bCard, DuelRules.Weather.CLEAR, true, false, false, false, false, false, false, false, false, 1, 0.5f)
+             > DuelRules.computeDamage(aCard, bCard, DuelRules.Weather.CLEAR, false, false, false, false, false, false, false, false, false, 1, 0.5f);
+        assert DuelRules.hasSynergy("Toaster", aCard) && !DuelRules.hasSynergy("Camila", aCard);
         assert !DuelRoster.canRelay(false, 100, false, "camila");
         assert !DuelRoster.canRelay(true, 100, true, "camila");
         assert !DuelRoster.canRelay(true, 100, false, "");
