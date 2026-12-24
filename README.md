@@ -2,7 +2,7 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> Grab the latest compiled JAR (`fatgoats-1.20.1-19.1.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> Grab the latest compiled JAR (`fatgoats-1.20.1-19.2.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
 
 ## World companions in 18.1.0
@@ -17,7 +17,7 @@ The animation above is a standalone render of the model, card and rift. Press **
 - Only the active copy shows an empty landscape. Each card has a new background inspired by its original setting. The normal face returns on recall. The back, foil, sleeve and grading stay intact.
 - Summoning from a stack separates one copy. Leave one inventory slot free for the other copies. Keep the card in your inventory while it is out. Changing your selected slot is fine.
 - Your companion disappears if the source leaves your inventory, you die or you disconnect. During a table duel the follower is hidden so you can see the match.
-- Install the same 19.1.0 JAR on clients and server.
+- Install the same 19.2.0 JAR on clients and server.
 
 ## Duel miniatures in 17.0.0
 

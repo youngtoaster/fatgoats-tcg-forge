@@ -187,8 +187,9 @@ public final class CompanionRenderer {
                     FULL_BRIGHT,NO_OVERLAY,seconds,FlightSequence.vacant(back,age));
             if(packet.sleeve()>0 && packet.grade()==0)
                 CardRenderUtil.renderSleeveOverlay(pose,buffers,packet.sleeve(),FULL_BRIGHT);
+            boolean glbRift=ExternalRiftModel.render(pose,seconds,back,age,launch.side());
             pose.popPose();
-            if(opening(back,age)>0){
+            if(!glbRift && opening(back,age)>0){
                 pose.scale(.01f,.01f,.01f*FlightFrame.DEPTH);
                 // Mirror the grip for left-hand casts. Reflection reverses the quad winding.
                 var mesh=buffers.getBuffer(RenderType.entityCutoutNoCull(CardRenderUtil.WHITE));

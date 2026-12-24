@@ -1,3 +1,13 @@
+## 19.2.0 · Real GLB Summon Portal & Fiery Burning Card Hand
+
+- Replaced the procedural world-companion summon/recall portal & hand in `CompanionRenderer` with your **exact supplied `meshy_1798074543210.glb` 3D model** (`ExternalRiftModel`):
+  - Decimated cleanly in Blender 5.3 from `2,115,736` triangles down to **`20,000` triangles (`821 KB` gzipped)** with `KHR_texture_transform` quantized UVs unpacked and **`1024×1024` PBR color texture** (ornate crimson-and-gold card frame, hot magenta cosmic fire, electric cyan lightning vortex, bulging vortex cone, and crimson-clawed obsidian demon hand).
+  - Auto-aligned the card frame flush to `z = 0` (`-18.02°` tilt correction) so it sits seamlessly over the flying card face.
+  - **Animated hand reach & claw grasp:** On summon the clawed hand surges forward as the fighter breaks free; on recall it extends outward toward the companion, curls its claws inward to grab them, and pulls them straight back into the pulsing vortex!
+  - **Fiery card ignition:** Blazing **magenta, crimson, electric cyan & gold flame tongues + rising embers** wrap all 4 edges of the trading card as it tears open the dimensional portal (matching the GLB portal palette).
+  - Procedural `Rift.java` remains intact as fallback for `FlightCheck` and missing-asset safety.
+- Install 19.2.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 19.1.0 · Rigged Animations & Signature Attacks for All 15 GLB 3D Models
 
 - **Smooth Articulated Auto-Rigging (`ExternalSummonRig`)**: Added continuous C1 smoothstep vertex-skinning rigs for **all 15 real GLB models** (`aaron`, `camila`, `donovan`, `high_on_stealth`, `jacob_block_survivor`, `jacob_the_celebrant`, `lord_toaster_bedroom_vigilante`, `mikey_bear`, `nickolas`, `stealth_lee_clan`, `toaster`, `toaster_brave_knight`, `toaster_paper_bag_vigilante`, `yungdueler`, and `yungdueler_new_kid`) — zero seam tearing, zero heap allocations per frame, shared cached pose VBO across the Duel Table and Jumbotron screens (~40 Hz smooth update).
