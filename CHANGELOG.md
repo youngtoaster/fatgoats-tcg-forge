@@ -1,3 +1,12 @@
+## 19.1.0 · Rigged Animations & Signature Attacks for All 15 GLB 3D Models
+
+- **Smooth Articulated Auto-Rigging (`ExternalSummonRig`)**: Added continuous C1 smoothstep vertex-skinning rigs for **all 15 real GLB models** (`aaron`, `camila`, `donovan`, `high_on_stealth`, `jacob_block_survivor`, `jacob_the_celebrant`, `lord_toaster_bedroom_vigilante`, `mikey_bear`, `nickolas`, `stealth_lee_clan`, `toaster`, `toaster_brave_knight`, `toaster_paper_bag_vigilante`, `yungdueler`, and `yungdueler_new_kid`) — zero seam tearing, zero heap allocations per frame, shared cached pose VBO across the Duel Table and Jumbotron screens (~40 Hz smooth update).
+  - **Independent articulated motion:** Breathing chest expansion & twist, head look-around & anticipation nod, right-arm wind-up & weapon swing/punch/cast, left-arm guard raise & counterbalance, traveling wave cape/cloak/ribbon flutter, grounded feet on fighters, anchored couches/beds on seated models, and sweeping **butterfly wingbeat flaps** + figure-8 flight on `camila`!
+- **Individualized Attack Choreography & 3D Elemental VFX (`ExternalSummonVfx`)**:
+  - Subtle floating **elemental idle motes** around every GLB fighter matching its card's palette.
+  - **15 tailored multi-stage attacks:** `FLAME_SLASH` (diagonal molten slash arc & embers), `MAGMA_PUNCH` (explosive shockwave rings & impact rays), `RAINBOW_DIVE` (prism wave rings & rainbow stars), `SHOTGUN_BLAST` (recoil kickback, bright muzzle flash & pellet streaks), `DUEL_BOLT` / `DUEL_BURST` (shooting glowing hologram card fan & pulse ring), `BLOCK_SLAM` (ground diamond shockwave & flying cube shards), `WIND_SPIN` (twisting spin-dash & wind-chakra rays), plus arcane rings & bursts for `FROG_SURGE`, `SMOKE_BLAST`, `MENORAH_WAVE`, `MARTINI_SPLASH`, `COUCH_PULSE`, `ROYAL_DECREE`, and `CRUMB_VORTEX`!
+- Install 19.1.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 19.0.1 · Compact Card Tooltips
 
 - Made trading card hover tooltips **compact and clean** in the Creative Inventory and regular inventory so they no longer block the screen:
