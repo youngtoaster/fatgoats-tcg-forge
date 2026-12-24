@@ -1,3 +1,10 @@
+## 19.0.1 · Compact Card Tooltips
+
+- Made trading card hover tooltips **compact and clean** in the Creative Inventory and regular inventory so they no longer block the screen:
+  - By default, shows only the card name, compact rarity + element line, any active badge (`Foil`, `Prismatic`, `PSA`, sleeve, or `Trophy Photo`), and `[Shift] details`.
+  - Holding **Shift** reveals the full wrapped stats (`HP`/`ATK` and `DEF`/`SPD` on two compact lines), squad tag, quote, Relic Staff hint, and controls.
+- Install 19.0.1 on clients and servers together (network protocol 7, unchanged).
+
 ## 19.0.0 · 8 More Exact GLB 3D Models (15 Total!)
 
 - Added **8 more exact supplied GLB 3D models** via `ExternalSummonModels` (decimated cleanly in Blender 5.3 with `KHR_texture_transform` quantized UVs unpacked pixel-for-pixel and `1024×1024` PBR color textures):

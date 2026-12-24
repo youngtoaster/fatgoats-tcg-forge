@@ -6,6 +6,7 @@ import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.network.ModNetwork;
 import com.fatgoats.tcg.quest.CompanionManager;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -21,7 +22,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.fml.DistExecutor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -80,50 +83,72 @@ public class TradingCardItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         boolean foil = CardHelper.isFoil(stack);
         int grade = CardHelper.getGrade(stack);
+        int prestige = CardHelper.getPrestige(stack);
+        int sleeve = CardHelper.getSleeve(stack);
+        boolean expanded = Boolean.TRUE.equals(
+                DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> Screen::hasShiftDown));
 
         String stars = "★".repeat(Math.min(5, cardDef.rarity().stars));
-        tooltip.add(Component.literal(stars + " " + cardDef.rarity().label.toUpperCase())
+        tooltip.add(Component.literal(stars + " " + cardDef.rarity().label)
                 .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(cardDef.rarity().rgb)).withBold(true))
-                .append(Component.literal("  •  " + cardDef.element().label.toUpperCase())
+                .append(Component.literal(" · " + cardDef.element().label)
                         .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(cardDef.element().rgb)))));
 
+        if (!expanded) {
+            if (foil) {
+                tooltip.add(Component.literal("Foil").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            if (prestige > 0) {
+                tooltip.add(Component.literal("Prismatic " + "★".repeat(prestige)).withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            if (grade > 0) {
+                tooltip.add(Component.literal(CardHelper.gradeLabel(grade))
+                        .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(CardHelper.gradeColor(grade)))));
+            } else if (sleeve > 0) {
+                tooltip.add(Component.literal(CardHelper.sleeveName(sleeve))
+                        .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(CardHelper.sleeveColor(sleeve)))));
+            }
+            if (stack.hasTag() && stack.getTag().contains("PhotoOwner")) {
+                tooltip.add(Component.literal("Trophy Photo").withStyle(ChatFormatting.AQUA));
+            }
+            tooltip.add(Component.literal("[Shift] details").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+
         tooltip.add(Component.literal("HP ").withStyle(ChatFormatting.GREEN)
-                .append(Component.literal(cardDef.hp() + " ").withStyle(ChatFormatting.WHITE))
+                .append(Component.literal(cardDef.hp() + "  ").withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("ATK ").withStyle(ChatFormatting.RED))
-                .append(Component.literal(cardDef.atk() + " ").withStyle(ChatFormatting.WHITE))
-                .append(Component.literal("DEF ").withStyle(ChatFormatting.AQUA))
-                .append(Component.literal(cardDef.def() + " ").withStyle(ChatFormatting.WHITE))
+                .append(Component.literal(String.valueOf(cardDef.atk())).withStyle(ChatFormatting.WHITE)));
+        tooltip.add(Component.literal("DEF ").withStyle(ChatFormatting.AQUA)
+                .append(Component.literal(cardDef.def() + "  ").withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("SPD ").withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal(String.valueOf(cardDef.spd())).withStyle(ChatFormatting.WHITE)));
 
-        tooltip.add(Component.literal("Squad Tag: " + cardDef.character()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Squad: " + cardDef.character()).withStyle(ChatFormatting.GRAY));
 
         if (foil) {
-            tooltip.add(Component.literal("✦ HOLOGRAPHIC FOIL EDITION").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+            tooltip.add(Component.literal("✦ Foil Edition").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
-        int prestige = CardHelper.getPrestige(stack);
         if (prestige > 0) {
-            tooltip.add(Component.literal("◆ PRISMATIC " + "★".repeat(prestige) + "  (+" + (prestige * 20) + "% Power)")
-                    .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+            tooltip.add(Component.literal("◆ Prismatic " + "★".repeat(prestige) + " (+" + (prestige * 20) + "%)")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         if (stack.hasTag() && stack.getTag().contains("PhotoOwner")) {
-            tooltip.add(Component.literal("▣ Trophy Photo • " + stack.getTag().getString("PhotoOwner")
+            tooltip.add(Component.literal("Photo: " + stack.getTag().getString("PhotoOwner")
                     + " (" + stack.getTag().getString("PhotoDate") + ")").withStyle(ChatFormatting.AQUA));
         }
         if (grade > 0) {
-            tooltip.add(Component.literal("◆ ACRYLIC SLAB • " + CardHelper.gradeLabel(grade) + " (" + CardHelper.conditionName(grade) + ")")
+            tooltip.add(Component.literal("Slab: " + CardHelper.gradeLabel(grade) + " (" + CardHelper.conditionName(grade) + ")")
                     .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(CardHelper.gradeColor(grade)))));
-        }
-        int sleeve = CardHelper.getSleeve(stack);
-        if (sleeve > 0 && grade == 0) {
-            tooltip.add(Component.literal("◆ " + CardHelper.sleeveName(sleeve).toUpperCase() + " (Min PSA 5 Protected)")
+        } else if (sleeve > 0) {
+            tooltip.add(Component.literal(CardHelper.sleeveName(sleeve) + " (Min PSA 5)")
                     .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(CardHelper.sleeveColor(sleeve)))));
         }
         if (!cardDef.quote().isEmpty()) {
             tooltip.add(Component.literal("\"" + cardDef.quote() + "\"").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
-        tooltip.add(Component.literal("Socket into Elemental Relic Staff to use its powers!").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("[R] / Click: Flip  •  Shift + Right-click: Inspect / Summon").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Use in Relic Staff for powers").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("[R] Flip · Shift+RMB Inspect").withStyle(ChatFormatting.AQUA));
     }
 
     @Override
