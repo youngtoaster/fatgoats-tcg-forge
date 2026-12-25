@@ -188,7 +188,7 @@ public record C2SAdminActionPacket(int action, String targetPlayer, String arg) 
                     boolean[] foils = {true, true, true};
                     BoosterShowManager.start(sl, sp.getX(), sp.getY() + 1.35, sp.getZ(), ax, ay, az, yaw, ids, foils);
                     ModNetwork.sendToTrackingAndSelf(sp, new S2CBoosterShowPacket(sp.getId(), "ADMIN EVENT",
-                            ax, ay, az, yaw, ids[0], true, true, ids[1], true, true, ids[2], true, true));
+                            ax, ay, az, yaw, ids[0], true, true, 0, ids[1], true, true, 0, ids[2], true, true, 0));
                 }
                 case TEST_FAIRY_GRADE -> {
                     CardDefinition def = ModCards.randomWeighted(RNG);

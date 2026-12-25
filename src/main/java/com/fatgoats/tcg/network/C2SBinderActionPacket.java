@@ -72,7 +72,7 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                             sp.level().playSound(null, sp.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.9f, 1.15f);
                             sp.displayClientMessage(Component.literal("✦ Stored " + moved + " card(s) in your Vault!").withStyle(ChatFormatting.GOLD), true);
                         } else {
-                            sp.displayClientMessage(Component.literal("Only raw, unsleeved, ungraded cards can be stored.").withStyle(ChatFormatting.GRAY), true);
+                            sp.displayClientMessage(Component.literal("Only raw, unsleeved, ungraded cards without a pack finish can be stored.").withStyle(ChatFormatting.GRAY), true);
                         }
                     }
                     case DEPOSIT_ONE -> {

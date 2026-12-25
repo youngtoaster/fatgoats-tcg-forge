@@ -3,6 +3,7 @@ package com.fatgoats.tcg.client.render;
 import com.fatgoats.tcg.FatGoatsMod;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.CardElement;
+import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.item.RelicStaffItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -87,7 +88,7 @@ public final class RelicStaffRenderer {
         pose.mulPose(Axis.ZP.rotationDegrees(side * (9f + swayR)));
         pose.scale(0.62f, 0.62f, 0.62f);
 
-        renderStaff3D(pose, buffers, def, foil, grade, staffLight, timeSec, true);
+        renderStaff3D(pose, buffers, def, foil, grade, RelicStaffItem.getSocketedFinish(stack), staffLight, timeSec, true);
         pose.popPose();
 
         // 2. Render player's actual skin hand gripping the lower leather-wrapped handle!
@@ -235,7 +236,7 @@ public final class RelicStaffRenderer {
         pose.mulPose(Axis.ZP.rotationDegrees(side * -6f));
         pose.scale(0.72f, 0.72f, 0.72f);
 
-        renderStaff3D(pose, buffers, def, foil, grade, CardRenderUtil.FULL_BRIGHT, timeSec, false);
+        renderStaff3D(pose, buffers, def, foil, grade, RelicStaffItem.getSocketedFinish(staff), CardRenderUtil.FULL_BRIGHT, timeSec, false);
         pose.popPose();
     }
 
@@ -245,7 +246,7 @@ public final class RelicStaffRenderer {
      */
     private static void renderStaff3D(
             PoseStack pose, MultiBufferSource buffers,
-            CardDefinition def, boolean foil, int grade, int light, float timeSec, boolean isFirstPerson
+            CardDefinition def, boolean foil, int grade, CardHelper.CardFinish finish, int light, float timeSec, boolean isFirstPerson
     ) {
         int L = light;
         int O = OverlayTexture.NO_OVERLAY;
@@ -267,7 +268,7 @@ public final class RelicStaffRenderer {
             pose.mulPose(Axis.YP.rotationDegrees(cardYaw));
             float cardScale = grade > 0 ? 0.56f : 0.62f;
             pose.scale(cardScale, cardScale, cardScale);
-            CardRenderUtil.renderCard3D(pose, buffers, def, false, foil, grade, L, O, timeSec);
+            CardRenderUtil.renderCard3D(pose, buffers, def, false, foil, grade, L, O, timeSec, finish);
             pose.popPose();
         }
 

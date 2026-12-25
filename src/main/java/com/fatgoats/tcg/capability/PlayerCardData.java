@@ -4,12 +4,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
 public class PlayerCardData {
     private final Set<String> unlocked = new LinkedHashSet<>();
     private final Set<String> foil = new LinkedHashSet<>();
+    private final Set<String> chaos = new LinkedHashSet<>();
+    private final Set<String> gold = new LinkedHashSet<>();
     private final Map<String, Integer> stored = new LinkedHashMap<>();
     private final Map<String, Integer> storedFoil = new LinkedHashMap<>();
     private final List<String> squad = new ArrayList<>(); // Up to 3 cards for Tag-Team Duels!
@@ -36,6 +39,24 @@ public class PlayerCardData {
     public void unlock(String id) { unlocked.add(id); }
     public boolean isFoil(String id) { return foil.contains(id); }
     public void setFoil(String id) { foil.add(id); }
+    public boolean isChaos(String id) { return chaos.contains(id); }
+    public void setChaos(String id) { chaos.add(id); }
+    public boolean isGold(String id) { return gold.contains(id); }
+    public void setGold(String id) { gold.add(id); }
+
+    public com.fatgoats.tcg.data.CardHelper.CardFinish getFinish(String id) {
+        if (gold.contains(id)) return com.fatgoats.tcg.data.CardHelper.CardFinish.GOLD;
+        if (chaos.contains(id)) return com.fatgoats.tcg.data.CardHelper.CardFinish.CHAOS;
+        return com.fatgoats.tcg.data.CardHelper.CardFinish.NONE;
+    }
+
+    public void rememberFinish(ItemStack stack) {
+        var def = com.fatgoats.tcg.data.CardHelper.getDef(stack);
+        if (def == null) return;
+        if (com.fatgoats.tcg.data.CardHelper.isFoil(stack)) setFoil(def.id());
+        if (com.fatgoats.tcg.data.CardHelper.isChaos(stack)) setChaos(def.id());
+        if (com.fatgoats.tcg.data.CardHelper.isGold(stack)) setGold(def.id());
+    }
 
     public int getStoredCount(String id) { return stored.getOrDefault(id, 0); }
     public int getStoredFoilCount(String id) { return Math.min(getStoredCount(id), storedFoil.getOrDefault(id, 0)); }
@@ -144,6 +165,8 @@ public class PlayerCardData {
     public void reset() {
         unlocked.clear();
         foil.clear();
+        chaos.clear();
+        gold.clear();
         stored.clear();
         storedFoil.clear();
         squad.clear();
@@ -169,6 +192,14 @@ public class PlayerCardData {
         ListTag fList = new ListTag();
         for (String id : foil) fList.add(StringTag.valueOf(id));
         tag.put("Foil", fList);
+
+        ListTag cList = new ListTag();
+        for (String id : chaos) cList.add(StringTag.valueOf(id));
+        tag.put("Chaos", cList);
+
+        ListTag gList = new ListTag();
+        for (String id : gold) gList.add(StringTag.valueOf(id));
+        tag.put("Gold", gList);
 
         CompoundTag sTag = new CompoundTag();
         for (var e : stored.entrySet()) {
@@ -212,6 +243,14 @@ public class PlayerCardData {
         foil.clear();
         ListTag fList = tag.getList("Foil", Tag.TAG_STRING);
         for (int i = 0; i < fList.size(); i++) foil.add(fList.getString(i));
+
+        chaos.clear();
+        ListTag cList = tag.getList("Chaos", Tag.TAG_STRING);
+        for (int i = 0; i < cList.size(); i++) chaos.add(cList.getString(i));
+
+        gold.clear();
+        ListTag gList = tag.getList("Gold", Tag.TAG_STRING);
+        for (int i = 0; i < gList.size(); i++) gold.add(gList.getString(i));
 
         stored.clear();
         storedFoil.clear();

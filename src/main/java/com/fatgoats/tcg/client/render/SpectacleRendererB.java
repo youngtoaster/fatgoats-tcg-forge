@@ -77,7 +77,7 @@ public final class SpectacleRendererB {
             pose.mulPose(Axis.YP.rotation(-ang + (float) Math.PI * 0.5f));
             float sc = isFocused ? 0.48f : 0.30f;
             pose.scale(sc, sc, sc);
-            CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(s), CardHelper.getGrade(s), fb, overlay, time);
+            CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(s), CardHelper.getGrade(s), fb, overlay, time, CardHelper.getFinish(s));
             pose.popPose();
         }
         boxGlass(buffers, pose, -0.46f, 0.50f, -0.46f, 0.46f, 1.56f, 0.46f, 215, 240, 255, 42, fb);

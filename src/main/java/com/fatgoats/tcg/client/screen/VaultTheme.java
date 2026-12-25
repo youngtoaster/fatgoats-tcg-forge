@@ -268,9 +268,20 @@ public final class VaultTheme {
             int x, int y, int w, int h,
             boolean unlocked, boolean foil, int storedCount, int grade, boolean hovered, boolean inSquad, boolean selected
     ) {
+        drawCardThumb(g, font, def, x, y, w, h, unlocked, foil, storedCount, grade, hovered, inSquad, selected, CardHelper.CardFinish.NONE);
+    }
+
+    public static void drawCardThumb(
+            GuiGraphics g, Font font, CardDefinition def,
+            int x, int y, int w, int h,
+            boolean unlocked, boolean foil, int storedCount, int grade, boolean hovered, boolean inSquad, boolean selected,
+            CardHelper.CardFinish finish
+    ) {
+        if (finish == null) finish = CardHelper.CardFinish.NONE;
         int drawY = hovered ? y - 3 + Math.round((float)Math.sin(seconds()*5)) : y;
         if (selected) g.fill(x-3,drawY-3,x+w+3,drawY+h+3,0xff31a7ab);
-        int border = selected ? 0xFFFFFFFF : (hovered ? GOLD_BRIGHT : (inSquad ? 0xFF63F3E1 : (foil && unlocked ? FOIL_PINK : (unlocked ? (0xFF000000 | def.rarity().rgb) : 0xFF282D40))));
+        int finishBorder = finish == CardHelper.CardFinish.GOLD ? 0xFFFFD24A : (finish == CardHelper.CardFinish.CHAOS ? 0xFFF04AD2 : 0);
+        int border = selected ? 0xFFFFFFFF : (hovered ? GOLD_BRIGHT : (inSquad ? 0xFF63F3E1 : (finishBorder != 0 && unlocked ? finishBorder : (foil && unlocked ? FOIL_PINK : (unlocked ? (0xFF000000 | def.rarity().rgb) : 0xFF282D40)))));
 
         if (hovered) {
             g.fill(x + 1, y + h, x + w + 1, y + h + 3, 0x55000000);
@@ -280,7 +291,10 @@ public final class VaultTheme {
         }
         g.fill(x - 1, drawY - 1, x + w + 1, drawY + h + 1, border);
         if (unlocked) {
+            if (finish == CardHelper.CardFinish.GOLD) g.setColor(1f, 0.78f, 0.28f, 1f);
+            else if (finish == CardHelper.CardFinish.CHAOS) g.setColor(0.96f, 0.86f, 0.98f, 1f);
             g.blit(def.frontTexture(), x, drawY, 0, 0, w, h, w, h);
+            g.setColor(1f, 1f, 1f, 1f);
             if (foil) {
                 RenderSystem.enableBlend();
                 float u = ((System.currentTimeMillis() % 3600L) / 3600f);
@@ -289,6 +303,7 @@ public final class VaultTheme {
                 g.setColor(1f, 1f, 1f, 1f);
                 RenderSystem.disableBlend();
             }
+            drawFinishOverlay(g, x, drawY, w, h, finish);
         } else {
             g.fill(x, drawY, x + w, drawY + h, 0xFF121521);
             RenderSystem.enableBlend();
@@ -315,6 +330,13 @@ public final class VaultTheme {
         if (foil && unlocked) {
             g.fill(x + 1, drawY + 1, x + 11, drawY + 11, 0xE02A1134);
             g.drawString(font, "✦", x + 2, drawY + 2, FOIL_PINK, false);
+        }
+        if (unlocked && finish == CardHelper.CardFinish.GOLD) {
+            g.fill(x + w - 11, drawY + 1, x + w - 1, drawY + 11, 0xE03A2A08);
+            g.drawString(font, "★", x + w - 10, drawY + 2, GOLD_BRIGHT, false);
+        } else if (unlocked && finish == CardHelper.CardFinish.CHAOS) {
+            g.fill(x + w - 11, drawY + 1, x + w - 1, drawY + 11, 0xE02A1030);
+            g.drawString(font, "✧", x + w - 10, drawY + 2, 0xFFF04AD2, false);
         }
 
         // Squad badge
@@ -368,6 +390,19 @@ public final class VaultTheme {
         if (enabled && hovered) g.fill(x, y, x + w, y + 1, 0x44FFFFFF);
         int color = !enabled ? 0xFF8A5D64 : (hovered ? 0xFFFFFFFF : TEXT_RED);
         g.drawCenteredString(font, truncate(font,label,w-3), x + w / 2, y + (h - 8) / 2, color);
+    }
+
+    public static void drawFinishOverlay(GuiGraphics g, int x, int y, int w, int h, CardHelper.CardFinish finish) {
+        if (finish == null || finish == CardHelper.CardFinish.NONE) return;
+        RenderSystem.enableBlend();
+        var overlay = finish == CardHelper.CardFinish.GOLD ? CardRenderUtil.GOLD_OVERLAY : CardRenderUtil.CHAOS_OVERLAY;
+        g.blit(overlay, x, y, 0, 0, w, h, w, h);
+        var glint = finish == CardHelper.CardFinish.GOLD ? CardRenderUtil.GOLD_SHEEN : CardRenderUtil.CHAOS_GLINT;
+        float u = ((System.currentTimeMillis() % 2800L) / 2800f);
+        g.setColor(1f, 1f, 1f, finish == CardHelper.CardFinish.GOLD ? 0.28f : 0.34f);
+        g.blit(glint, x, y, (int) (u * 64), 0, w, h, 64, 64);
+        g.setColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableBlend();
     }
 
     public static String truncate(Font font, String s, int maxW) {

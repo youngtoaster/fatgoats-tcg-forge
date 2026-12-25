@@ -329,7 +329,7 @@ public final class ArcadeShowcaseRenderers {
                 pose.translate(-0.23f, 1.08f + 0.025f * Mth.sin(time * 2.5f), -0.06f);
                 pose.mulPose(Axis.YP.rotationDegrees(16f * Mth.sin(time * 1.4f)));
                 pose.scale(0.32f, 0.32f, 0.32f);
-                CardRenderUtil.renderCard3D(pose, buffers, da, false, CardHelper.isFoil(a), CardHelper.getGrade(a), fb, overlay, time);
+                CardRenderUtil.renderCard3D(pose, buffers, da, false, CardHelper.isFoil(a), CardHelper.getGrade(a), fb, overlay, time, CardHelper.getFinish(a));
                 pose.popPose();
             }
         }
@@ -341,7 +341,7 @@ public final class ArcadeShowcaseRenderers {
                 pose.translate(0.23f, 1.08f + 0.025f * Mth.cos(time * 2.5f), -0.06f);
                 pose.mulPose(Axis.YP.rotationDegrees(-16f * Mth.sin(time * 1.4f)));
                 pose.scale(0.32f, 0.32f, 0.32f);
-                CardRenderUtil.renderCard3D(pose, buffers, db, false, CardHelper.isFoil(b), CardHelper.getGrade(b), fb, overlay, time);
+                CardRenderUtil.renderCard3D(pose, buffers, db, false, CardHelper.isFoil(b), CardHelper.getGrade(b), fb, overlay, time, CardHelper.getFinish(b));
                 pose.popPose();
             }
         }
@@ -392,7 +392,7 @@ public final class ArcadeShowcaseRenderers {
             pose.pushPose();
             pose.translate(-0.22f + col * 0.15f, 0.60f + row * 0.64f, -0.04f + openFrac * 0.22f);
             pose.scale(0.18f, 0.18f, 0.18f);
-            CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(s), CardHelper.getGrade(s), fb, overlay, time);
+            CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(s), CardHelper.getGrade(s), fb, overlay, time, CardHelper.getFinish(s));
             pose.popPose();
         }
 

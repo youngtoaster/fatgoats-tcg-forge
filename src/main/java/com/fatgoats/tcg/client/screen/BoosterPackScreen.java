@@ -30,6 +30,7 @@ public class BoosterPackScreen extends VaultScreen {
     private final String[] ids = new String[3];
     private final boolean[] foils = new boolean[3];
     private final boolean[] isNew = new boolean[3];
+    private final com.fatgoats.tcg.data.CardHelper.CardFinish[] finishes = new com.fatgoats.tcg.data.CardHelper.CardFinish[3];
     private final int shards;
     private final ResourceLocation packTex;
     private final long startMs = System.currentTimeMillis();
@@ -53,6 +54,9 @@ public class BoosterPackScreen extends VaultScreen {
             ids[i] = t.getString("Id");
             foils[i] = t.getBoolean("Foil");
             isNew[i] = t.getBoolean("IsNew");
+            finishes[i] = t.getBoolean("Gold") ? com.fatgoats.tcg.data.CardHelper.CardFinish.GOLD
+                    : (t.getBoolean("Chaos") ? com.fatgoats.tcg.data.CardHelper.CardFinish.CHAOS
+                    : com.fatgoats.tcg.data.CardHelper.CardFinish.NONE);
             CardDefinition def = ModCards.get(ids[i]);
             int stars = def == null ? 0 : def.rarity().stars;
             if (stars >= bestStars) {
@@ -61,6 +65,9 @@ public class BoosterPackScreen extends VaultScreen {
             }
         }
         rareSlot = best;
+        for (int i = 0; i < 3; i++) {
+            if (finishes[i] == null) finishes[i] = com.fatgoats.tcg.data.CardHelper.CardFinish.NONE;
+        }
     }
 
     @Override
@@ -198,12 +205,20 @@ public class BoosterPackScreen extends VaultScreen {
             float sx = Math.max(0.08f, Math.abs((float) Math.cos(Math.PI * flip)));
             pose.scale(sx, 1f, 1f);
 
-            int border = foils[i] ? VaultTheme.FOIL_PINK : (0xFF000000 | def.rarity().rgb);
+            int border = finishes[i] == com.fatgoats.tcg.data.CardHelper.CardFinish.GOLD ? 0xFFFFD24A
+                    : finishes[i] == com.fatgoats.tcg.data.CardHelper.CardFinish.CHAOS ? 0xFFF04AD2
+                    : (foils[i] ? VaultTheme.FOIL_PINK : (0xFF000000 | def.rarity().rgb));
             g.fill(-cw / 2 - 2, -ch / 2 - 2, cw / 2 + 2, ch / 2 + 2, border);
             if (flip < 0.5f) {
+                if (finishes[i] == com.fatgoats.tcg.data.CardHelper.CardFinish.GOLD) g.setColor(1f, 0.78f, 0.28f, 1f);
                 g.blit(CardDefinition.BACK_TEXTURE, -cw / 2, -ch / 2, 0, 0, cw, ch, cw, ch);
+                g.setColor(1f, 1f, 1f, 1f);
+                VaultTheme.drawFinishOverlay(g, -cw / 2, -ch / 2, cw, ch, finishes[i]);
             } else {
+                if (finishes[i] == com.fatgoats.tcg.data.CardHelper.CardFinish.GOLD) g.setColor(1f, 0.78f, 0.28f, 1f);
+                else if (finishes[i] == com.fatgoats.tcg.data.CardHelper.CardFinish.CHAOS) g.setColor(0.96f, 0.86f, 0.98f, 1f);
                 g.blit(def.frontTexture(), -cw / 2, -ch / 2, 0, 0, cw, ch, cw, ch);
+                g.setColor(1f, 1f, 1f, 1f);
                 if (foils[i] || i == rareSlot) {
                     RenderSystem.enableBlend();
                     float u = ((t + i * 180L) % 1800L) / 1800f;
@@ -212,13 +227,17 @@ public class BoosterPackScreen extends VaultScreen {
                     g.setColor(1f, 1f, 1f, 1f);
                     RenderSystem.disableBlend();
                 }
+                VaultTheme.drawFinishOverlay(g, -cw / 2, -ch / 2, cw, ch, finishes[i]);
             }
             pose.popPose();
 
             if (flip >= 1f) {
                 int labelY = packY + 36 - (int) slide + ch / 2 + 8;
+                int nameCol = finishes[i] == com.fatgoats.tcg.data.CardHelper.CardFinish.GOLD ? 0xFFFFD24A
+                        : finishes[i] == com.fatgoats.tcg.data.CardHelper.CardFinish.CHAOS ? 0xFFF04AD2
+                        : (0xFF000000 | def.rarity().rgb);
                 g.drawCenteredString(font, VaultTheme.truncate(font, def.name(), 90),
-                        width / 2 + (i - 1) * 70, labelY, 0xFF000000 | def.rarity().rgb);
+                        width / 2 + (i - 1) * 70, labelY, nameCol);
                 if (isNew[i]) {
                     VaultTheme.drawPill(g, font, width / 2 + (i - 1) * 70 - 16, labelY + 12, "NEW!", 0x7CE08A);
                 }

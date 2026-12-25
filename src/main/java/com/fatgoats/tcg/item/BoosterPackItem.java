@@ -109,9 +109,9 @@ public class BoosterPackItem extends Item {
                 ModNetwork.sendToTrackingAndSelf(sp, new S2CBoosterShowPacket(
                         sp.getId(), sp.getScoreboardName(),
                         ax, ay, az, yaw,
-                        ids[0], foils[0], isNew[0],
-                        ids[1], foils[1], isNew[1],
-                        ids[2], foils[2], isNew[2]
+                        ids[0], foils[0], isNew[0], 0,
+                        ids[1], foils[1], isNew[1], 0,
+                        ids[2], foils[2], isNew[2], 0
                 ));
             }
             sp.displayClientMessage(Component.literal("✦ Booster Pack opened! (+" + shardGain + " Shards)").withStyle(ChatFormatting.GOLD), true);

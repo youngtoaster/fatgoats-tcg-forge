@@ -61,7 +61,8 @@ public final class CompanionManager {
         }
         S2CCompanionPacket packet(ServerPlayer sp) {
             return new S2CCompanionPacket(sp.getUUID(),key,id,CardHelper.isFoil(source),
-                    CardHelper.getGrade(source),CardHelper.getSleeve(source),returning,age(sp),launch);
+                    CardHelper.getGrade(source),CardHelper.getSleeve(source),returning,age(sp),launch,
+                    CardHelper.getFinish(source).id());
         }
     }
 

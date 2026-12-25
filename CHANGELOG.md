@@ -1,3 +1,12 @@
+## 25.0.0 · Chaos Overlays & Solid Gold Editions
+
+- Chaos Pack pulls now carry an exclusive crackling void/magenta overlay with rift accents and a shimmering chaos glint.
+- God Pack pulls are Solid Gold Editions: metallic gold tinting plus an ornate gold frame and sheen, while the original character art stays readable.
+- Pack finishes render on inventory icons, tooltips, held cards, booster rip reveals, binder/menus, inspectors, and placed displays.
+- Pack-finish cards stay in the inventory instead of vault storage so the exclusive overlay cannot be stripped.
+- Card face artwork is unchanged.
+- Install 25.0.0 on clients and servers together (network protocol 8).
+
 ## 24.0.0 · Booster Rip-Open & Foil Pack Icons
 
 - Opening a booster, God Pack, or Chaos Pack now plays the five-beat rip-open: foil shimmer, tear, light burst, card fan/flip, and showcase hold.

@@ -70,6 +70,7 @@ public final class SpecialTcgItems {
                     } while ((def.rarity() == CardRarity.RARE || def.rarity() == CardRarity.ULTRA_RARE) && tries < 30);
                     ids[i] = def.id();
                     ItemStack st = CardHelper.createStack(def, true, 0);
+                    CardHelper.setGold(st, true);
                     if (!sp.getInventory().add(st)) sp.drop(st, false);
                     final int idx = i;
                     final CardDefinition pulled = def;
@@ -77,6 +78,7 @@ public final class SpecialTcgItems {
                         isNew[idx] = !d.isUnlocked(pulled.id());
                         d.unlock(pulled.id());
                         d.setFoil(pulled.id());
+                        d.setGold(pulled.id());
                     });
                 }
                 int shardGain = 50 * cfg.shardMultiplier;
@@ -93,6 +95,7 @@ public final class SpecialTcgItems {
                     card.putString("Id", ids[i]);
                     card.putBoolean("IsNew", isNew[i]);
                     card.putBoolean("Foil", true);
+                    card.putBoolean("Gold", true);
                     pulls.add(card);
                 }
                 payload.put("Pulls", pulls);
@@ -107,7 +110,7 @@ public final class SpecialTcgItems {
                     double az = sp.getZ() + Math.cos(rad) * 4.8;
                     BoosterShowManager.start(sl, sp.getX(), sp.getY() + 1.35, sp.getZ(), ax, ay, az, yaw, ids, foils);
                     ModNetwork.sendToTrackingAndSelf(sp, new S2CBoosterShowPacket(sp.getId(), "★ GOD PACK ★",
-                            ax, ay, az, yaw, ids[0], true, isNew[0], ids[1], true, isNew[1], ids[2], true, isNew[2]));
+                            ax, ay, az, yaw, ids[0], true, isNew[0], 2, ids[1], true, isNew[1], 2, ids[2], true, isNew[2], 2));
                 }
                 sp.displayClientMessage(Component.literal("✦ CELESTIAL GOD PACK! 3 ALL-FOIL LEGENDS! (+" + shardGain + " Shards)").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
             }
@@ -117,6 +120,7 @@ public final class SpecialTcgItems {
         @Override
         public void appendHoverText(ItemStack s, @Nullable Level l, List<Component> tip, TooltipFlag f) {
             tip.add(Component.literal("3 Guaranteed ALL-FOIL Legendary / Mythic / Secret!").withStyle(ChatFormatting.GOLD));
+            tip.add(Component.literal("Every pull is a Solid Gold Edition.").withStyle(ChatFormatting.YELLOW));
             tip.add(Component.literal("+50 Goat Shards  •  Huge Sky Explosion!").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
     }
@@ -142,6 +146,7 @@ public final class SpecialTcgItems {
                     foils[i] = (i == 1) || RNG.nextDouble() < 0.30;
                     int grade = (i == 2) ? rolledGrade : 0;
                     ItemStack st = CardHelper.createStack(def, foils[i], grade);
+                    CardHelper.setChaos(st, true);
                     if (!sp.getInventory().add(st)) sp.drop(st, false);
                     final int idx = i;
                     final CardDefinition pulled = def;
@@ -150,6 +155,7 @@ public final class SpecialTcgItems {
                         isNew[idx] = !d.isUnlocked(pulled.id());
                         d.unlock(pulled.id());
                         if (pf) d.setFoil(pulled.id());
+                        d.setChaos(pulled.id());
                     });
                 }
                 int shardGain = 25 * cfg.shardMultiplier;
@@ -166,6 +172,7 @@ public final class SpecialTcgItems {
                     card.putString("Id", ids[i]);
                     card.putBoolean("IsNew", isNew[i]);
                     card.putBoolean("Foil", foils[i]);
+                    card.putBoolean("Chaos", true);
                     pulls.add(card);
                 }
                 payload.put("Pulls", pulls);
@@ -180,7 +187,7 @@ public final class SpecialTcgItems {
                     double az = sp.getZ() + Math.cos(rad) * 4.8;
                     BoosterShowManager.start(sl, sp.getX(), sp.getY() + 1.35, sp.getZ(), ax, ay, az, yaw, ids, foils);
                     ModNetwork.sendToTrackingAndSelf(sp, new S2CBoosterShowPacket(sp.getId(), "CHAOS PACK",
-                            ax, ay, az, yaw, ids[0], foils[0], isNew[0], ids[1], foils[1], isNew[1], ids[2], foils[2], isNew[2]));
+                            ax, ay, az, yaw, ids[0], foils[0], isNew[0], 1, ids[1], foils[1], isNew[1], 1, ids[2], foils[2], isNew[2], 1));
                 }
                 sp.displayClientMessage(Component.literal("✦ CHAOS PACK! Includes a pre-graded PSA " + rolledGrade + " card!").withStyle(ChatFormatting.LIGHT_PURPLE), true);
             }
@@ -190,6 +197,7 @@ public final class SpecialTcgItems {
         @Override
         public void appendHoverText(ItemStack s, @Nullable Level l, List<Component> tip, TooltipFlag f) {
             tip.add(Component.literal("1 Pre-Graded (PSA 1-10) + 1 Foil + 1 Wild Card!").withStyle(ChatFormatting.LIGHT_PURPLE));
+            tip.add(Component.literal("Every pull carries the Chaos Pack overlay.").withStyle(ChatFormatting.LIGHT_PURPLE));
             tip.add(Component.literal("+25 Goat Shards  •  Right-click to launch!").withStyle(ChatFormatting.GOLD));
         }
     }

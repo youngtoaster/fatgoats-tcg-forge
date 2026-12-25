@@ -98,9 +98,9 @@ final class InventoryPicker {
             ItemStack stack = snapshot[slot];
             boolean over = hit(mx,my,left(i),top(i),46,61);
             if (over) hover = slot;
-            drawCardThumb(g,font,CardHelper.getDef(stack),left(i),top(i),46,61,true,
+            VaultTheme.drawCardThumb(g,font,CardHelper.getDef(stack),left(i),top(i),46,61,true,
                     CardHelper.isFoil(stack),stack.getCount()>1 ? stack.getCount() : 0,CardHelper.getGrade(stack),
-                    over,false,slot==first || slot==second);
+                    over,false,slot==first || slot==second, CardHelper.getFinish(stack));
         }
         if (slots.isEmpty()) g.drawCenteredString(font,"No eligible cards in your inventory",x+205,y+94,TEXT_MUTED);
         int info = hover >= 0 ? hover : first;

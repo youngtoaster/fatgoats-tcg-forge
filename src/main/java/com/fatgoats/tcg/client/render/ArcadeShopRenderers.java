@@ -43,7 +43,7 @@ public final class ArcadeShopRenderers {
                 pose.translate(0f, 1.48f + 0.05f * Mth.sin(time * 2.5f), 0f);
                 pose.mulPose(Axis.YP.rotationDegrees(time * 48f));
                 pose.scale(0.50f, 0.50f, 0.50f);
-                CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(listed), CardHelper.getGrade(listed), fb, overlay, time);
+                CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(listed), CardHelper.getGrade(listed), fb, overlay, time, CardHelper.getFinish(listed));
                 pose.popPose();
             }
         }
@@ -188,7 +188,7 @@ public final class ArcadeShopRenderers {
                 pose.translate(0.02f, 0.86f, 0.02f);
                 pose.mulPose(Axis.XP.rotationDegrees(-90f));
                 pose.scale(0.46f, 0.46f, 0.46f);
-                CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(s), CardHelper.getGrade(s), fb, overlay, time);
+                CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(s), CardHelper.getGrade(s), fb, overlay, time, CardHelper.getFinish(s));
                 pose.popPose();
             }
             boxGlass(buffers, pose, -0.20f, 0.84f, -0.20f, 0.24f, 1.18f, 0.24f, 255, 236, 150, 32, fb);

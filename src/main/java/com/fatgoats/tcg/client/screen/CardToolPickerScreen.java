@@ -136,7 +136,8 @@ public class CardToolPickerScreen extends VaultScreen {
                 boolean hov = inRect(mouseX, mouseY, x, y, thumbW, thumbH);
                 if (hov) hovStack = s;
 
-                VaultTheme.drawCardThumb(g, font, def, x, y, thumbW, thumbH, true, CardHelper.isFoil(s), 0, CardHelper.getGrade(s), hov);
+                VaultTheme.drawCardThumb(g, font, def, x, y, thumbW, thumbH, true, CardHelper.isFoil(s), 0, CardHelper.getGrade(s), hov,
+                        false, false, CardHelper.getFinish(s));
                 String label = switch (toolKind) {
                     case C2SUseCardToolPacket.RESTORER -> "PSA " + CardHelper.getGrade(s) + "→" + (CardHelper.getGrade(s) + 1);
                     case C2SUseCardToolPacket.CRACKER -> "Crack PSA " + CardHelper.getGrade(s);

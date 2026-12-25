@@ -78,6 +78,10 @@ public class CardInspectorScreen extends VaultScreen {
 
         boolean unlocked = ClientCache.DATA.isUnlocked(def.id());
         boolean foil = initialFoil || (receipt==null && ClientCache.DATA.isFoil(def.id()));
+        CardHelper.CardFinish finish = CardHelper.CardFinish.NONE;
+        var heldFinish = held();
+        if (CardHelper.getDef(heldFinish) == def) finish = CardHelper.getFinish(heldFinish);
+        else if (fromBinder) finish = ClientCache.DATA.getFinish(def.id());
         int stored = ClientCache.DATA.getStoredCount(def.id());
         boolean inSquad = ClientCache.DATA.isInSquad(def.id());
 
@@ -111,7 +115,7 @@ public class CardInspectorScreen extends VaultScreen {
         boolean valid=CardHelper.getDef(source)==def;
         boolean empty=valid && CompanionRenderer.vacant(source);
         CardRenderUtil.renderFace(pose,buf,def,!unlocked && fromBinder,foil,grade,grade>0?0:-1,
-                CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,timeSec,empty);
+                CardRenderUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,timeSec,empty, finish);
         if(valid && grade==0 && CardHelper.getSleeve(source)>0)
             CardRenderUtil.renderSleeveOverlay(pose,buf,CardHelper.getSleeve(source),CardRenderUtil.FULL_BRIGHT);
         buf.endBatch();
@@ -134,7 +138,11 @@ public class CardInspectorScreen extends VaultScreen {
         int rw = px + pw - rx - 16;
         int ry = py + 14;
 
-        g.drawString(font, (foil ? "✦ " : "") + VaultTheme.truncate(font, def.name(), rw - 52), rx, ry, 0xFF000000 | def.rarity().rgb, false);
+        int titleRgb = finish == CardHelper.CardFinish.GOLD ? 0xFFD24A
+                : finish == CardHelper.CardFinish.CHAOS ? 0xF04AD2
+                : def.rarity().rgb;
+        String titlePrefix = finish == CardHelper.CardFinish.GOLD ? "★ " : (finish == CardHelper.CardFinish.CHAOS ? "✧ " : (foil ? "✦ " : ""));
+        g.drawString(font, titlePrefix + VaultTheme.truncate(font, def.name(), rw - 52), rx, ry, 0xFF000000 | titleRgb, false);
         ry += 12;
         VaultTheme.drawPill(g, font, rx, ry, def.rarity().shortLabel, def.rarity().rgb);
         int off = font.width(def.rarity().shortLabel) + 12;

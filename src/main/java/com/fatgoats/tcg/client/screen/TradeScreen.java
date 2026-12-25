@@ -2,6 +2,7 @@ package com.fatgoats.tcg.client.screen;
 
 import com.fatgoats.tcg.client.ClientCache;
 import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.data.ModCards;
 import com.fatgoats.tcg.network.C2STradePacket;
 import com.fatgoats.tcg.network.ModNetwork;
@@ -72,7 +73,8 @@ public class TradeScreen extends VaultScreen {
                 CompoundTag c = list.getCompound(i);
                 CardDefinition def = ModCards.get(c.getString("Id"));
                 if (def != null) {
-                    VaultTheme.drawCardThumb(g, font, def, cx, cy, cw, ch, true, c.getBoolean("Foil"), 0, c.getInt("Grade"), false);
+                    VaultTheme.drawCardThumb(g, font, def, cx, cy, cw, ch, true, c.getBoolean("Foil"), 0, c.getInt("Grade"), false,
+                            false, false, CardHelper.CardFinish.fromId(c.getInt("Finish")));
                     if (mine) g.drawCenteredString(font, "x", cx + cw / 2, cy + ch + 3, VaultTheme.TEXT_RED);
                     continue;
                 }

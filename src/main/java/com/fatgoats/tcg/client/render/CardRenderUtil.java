@@ -43,6 +43,10 @@ public final class CardRenderUtil {
     public static final ResourceLocation WEAR_LIGHT = new ResourceLocation("fatgoats", "textures/card/wear/wear_light.png");
     public static final ResourceLocation WEAR_MEDIUM = new ResourceLocation("fatgoats", "textures/card/wear/wear_medium.png");
     public static final ResourceLocation WEAR_HEAVY = new ResourceLocation("fatgoats", "textures/card/wear/wear_heavy.png");
+    public static final ResourceLocation CHAOS_OVERLAY = new ResourceLocation("fatgoats", "textures/finish/chaos_overlay.png");
+    public static final ResourceLocation GOLD_OVERLAY = new ResourceLocation("fatgoats", "textures/finish/gold_overlay.png");
+    public static final ResourceLocation CHAOS_GLINT = new ResourceLocation("fatgoats", "textures/finish/chaos_glint.png");
+    public static final ResourceLocation GOLD_SHEEN = new ResourceLocation("fatgoats", "textures/finish/gold_sheen.png");
 
     public static ResourceLocation wearTextureForGrade(int grade) {
         if (grade <= 0 || grade >= 9) return null;
@@ -61,7 +65,24 @@ public final class CardRenderUtil {
             CardDefinition def, boolean flipped, boolean foil, int grade,
             int packedLight, int overlay, float timeSec
     ) {
-        renderCard3D(pose, buffers, def, flipped, foil, grade, grade > 0 ? 0.0f : -1.0f, packedLight, overlay, timeSec);
+        renderCard3D(pose, buffers, def, flipped, foil, grade, packedLight, overlay, timeSec, CardHelper.CardFinish.NONE);
+    }
+
+    public static void renderCard3D(
+            PoseStack pose, MultiBufferSource buffers,
+            CardDefinition def, boolean flipped, boolean foil, int grade,
+            int packedLight, int overlay, float timeSec, CardHelper.CardFinish finish
+    ) {
+        renderCard3D(pose, buffers, def, flipped, foil, grade, grade > 0 ? 0.0f : -1.0f, packedLight, overlay, timeSec, finish);
+    }
+
+    public static void renderStackCard3D(
+            PoseStack pose, MultiBufferSource buffers, net.minecraft.world.item.ItemStack card,
+            int packedLight, int overlay, float timeSec
+    ) {
+        if (!CardHelper.isCard(card)) return;
+        renderCard3D(pose, buffers, CardHelper.getDef(card), CardHelper.isFlipped(card), CardHelper.isFoil(card),
+                CardHelper.getGrade(card), packedLight, overlay, timeSec, CardHelper.getFinish(card));
     }
 
     /**
@@ -114,13 +135,28 @@ public final class CardRenderUtil {
             CardDefinition def, boolean flipped, boolean foil, int grade, float slabOffsetY,
             int packedLight, int overlay, float timeSec
     ) {
-        renderFace(pose,buffers,def,flipped,foil,grade,slabOffsetY,packedLight,overlay,timeSec,false);
+        renderCard3D(pose, buffers, def, flipped, foil, grade, slabOffsetY, packedLight, overlay, timeSec, CardHelper.CardFinish.NONE);
+    }
+
+    public static void renderCard3D(
+            PoseStack pose, MultiBufferSource buffers,
+            CardDefinition def, boolean flipped, boolean foil, int grade, float slabOffsetY,
+            int packedLight, int overlay, float timeSec, CardHelper.CardFinish finish
+    ) {
+        renderFace(pose,buffers,def,flipped,foil,grade,slabOffsetY,packedLight,overlay,timeSec,false, finish);
     }
 
     public static void renderFace(PoseStack pose,MultiBufferSource buffers,CardDefinition def,boolean flipped,
                                   boolean foil,int grade,float slabOffsetY,int packedLight,int overlay,
                                   float timeSec,boolean vacant) {
+        renderFace(pose, buffers, def, flipped, foil, grade, slabOffsetY, packedLight, overlay, timeSec, vacant, CardHelper.CardFinish.NONE);
+    }
+
+    public static void renderFace(PoseStack pose,MultiBufferSource buffers,CardDefinition def,boolean flipped,
+                                  boolean foil,int grade,float slabOffsetY,int packedLight,int overlay,
+                                  float timeSec,boolean vacant, CardHelper.CardFinish finish) {
         if (def == null) return;
+        if (finish == null) finish = CardHelper.CardFinish.NONE;
 
         float hw = 0.375f;  // half width (0.75 total)
         float hh = 0.50f;   // half height (1.00 total)
@@ -131,6 +167,15 @@ public final class CardRenderUtil {
         if (grade >= 1 && grade <= 2) { tr = 214; tg = 194; tb = 160; }
         else if (grade >= 3 && grade <= 4) { tr = 234; tg = 222; tb = 198; }
         else if (grade >= 5 && grade <= 6) { tr = 247; tg = 241; tb = 226; }
+        if (finish == CardHelper.CardFinish.GOLD) {
+            tr = Math.min(255, (int) (tr * 1.00f));
+            tg = Math.min(255, (int) (tg * 0.78f));
+            tb = Math.min(255, (int) (tb * 0.28f));
+        } else if (finish == CardHelper.CardFinish.CHAOS) {
+            tr = Math.min(255, (int) (tr * 0.96f + 8));
+            tg = Math.min(255, (int) (tg * 0.86f));
+            tb = Math.min(255, (int) (tb * 0.98f + 10));
+        }
 
         pose.pushPose();
         if (flipped) {
@@ -158,6 +203,8 @@ public final class CardRenderUtil {
         int er = (grade >= 1 && grade <= 4) ? 185 : (foil ? 245 : ((rRgb >> 16) & 0xFF));
         int eg = (grade >= 1 && grade <= 4) ? 168 : (foil ? 225 : ((rRgb >> 8) & 0xFF));
         int eb = (grade >= 1 && grade <= 4) ? 136 : (foil ? 140 : (rRgb & 0xFF));
+        if (finish == CardHelper.CardFinish.GOLD) { er = 255; eg = 208; eb = 64; }
+        else if (finish == CardHelper.CardFinish.CHAOS) { er = 232; eg = 42; eb = 168; }
         VertexConsumer edgeVc = buffers.getBuffer(RenderType.entitySolid(WHITE));
         quad(edgeVc, pose, -hw, hh, hd, hw, hh, hd, hw, hh, -hd, -hw, hh, -hd, 0, 1, 1, 0, 0, 1, 0, er, eg, eb, 255, packedLight, overlay);
         quad(edgeVc, pose, -hw, -hh, -hd, hw, -hh, -hd, hw, -hh, hd, -hw, -hh, hd, 0, 1, 1, 0, 0, -1, 0, er, eg, eb, 255, packedLight, overlay);
@@ -214,6 +261,8 @@ public final class CardRenderUtil {
                     uShift, 1, uShift + 0.7f, 0, 0, 0, -1, 255, 255, 255, intensity, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
 
+        renderFinishLayers(pose, buffers, hw, hh, hd, finish, timeSec, def.index());
+
         // Translucent Acrylic PSA Slab encasing + gilded/color-coded top grade banner!
         if (grade > 0 && slabOffsetY >= 0.0f) {
             pose.pushPose();
@@ -245,6 +294,34 @@ public final class CardRenderUtil {
         }
 
         pose.popPose();
+    }
+
+    private static void renderFinishLayers(PoseStack pose, MultiBufferSource buffers,
+                                           float hw, float hh, float hd,
+                                           CardHelper.CardFinish finish, float timeSec, int index) {
+        if (finish == null || finish == CardHelper.CardFinish.NONE) return;
+        boolean gold = finish == CardHelper.CardFinish.GOLD;
+        ResourceLocation frame = gold ? GOLD_OVERLAY : CHAOS_OVERLAY;
+        ResourceLocation glint = gold ? GOLD_SHEEN : CHAOS_GLINT;
+        VertexConsumer frameVc = buffers.getBuffer(RenderType.entityTranslucent(frame));
+        float fz = hd + 0.0032f;
+        quad(frameVc, pose, -hw, -hh, fz, hw, -hh, fz, hw, hh, fz, -hw, hh, fz,
+                0, 1, 1, 0, 0, 0, 1, 255, 255, 255, 255, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        float bz = -hd - 0.0032f;
+        quad(frameVc, pose, hw, -hh, bz, -hw, -hh, bz, -hw, hh, bz, hw, hh, bz,
+                0, 1, 1, 0, 0, 0, -1, 255, 255, 255, 220, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+
+        float uShift = (timeSec * (gold ? 0.18f : 0.31f) + index * 0.137f) % 1f;
+        int intensity = gold
+                ? 48 + (int) (22 * Math.sin(timeSec * 2.1 + index))
+                : 56 + (int) (28 * Math.sin(timeSec * 3.4 + index));
+        VertexConsumer glintVc = buffers.getBuffer(RenderType.entityTranslucent(glint));
+        float gz = hd + 0.0040f;
+        int gr = gold ? 255 : 255;
+        int gg = gold ? 226 : 92;
+        int gb = gold ? 120 : 214;
+        quad(glintVc, pose, -hw, -hh, gz, hw, -hh, gz, hw, hh, gz, -hw, hh, gz,
+                uShift, 1, uShift + 0.7f, 0, 0, 0, 1, gr, gg, gb, intensity, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
 
     public static void renderSleeveOverlay(PoseStack pose, MultiBufferSource buffers, int sleeve, int packedLight) {

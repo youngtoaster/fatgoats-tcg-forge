@@ -118,14 +118,14 @@ public final class TradeManager {
         for (ItemStack st : s.offerA) {
             b.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
                 var def = CardHelper.getDef(st);
-                if (def != null) { d.unlock(def.id()); if (CardHelper.isFoil(st)) d.setFoil(def.id()); }
+                if (def != null) { d.unlock(def.id()); d.rememberFinish(st); }
             });
             if (!b.getInventory().add(st)) b.drop(st, false);
         }
         for (ItemStack st : s.offerB) {
             a.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
                 var def = CardHelper.getDef(st);
-                if (def != null) { d.unlock(def.id()); if (CardHelper.isFoil(st)) d.setFoil(def.id()); }
+                if (def != null) { d.unlock(def.id()); d.rememberFinish(st); }
             });
             if (!a.getInventory().add(st)) a.drop(st, false);
         }
@@ -203,6 +203,7 @@ public final class TradeManager {
         c.putString("Id", def != null ? def.id() : "");
         c.putBoolean("Foil", CardHelper.isFoil(st));
         c.putInt("Grade", CardHelper.getGrade(st));
+        c.putInt("Finish", CardHelper.getFinish(st).id());
         return c;
     }
 

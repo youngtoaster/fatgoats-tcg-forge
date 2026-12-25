@@ -88,6 +88,7 @@ public record C2SGradeCardPacket(int invSlot, boolean golden) {
                 result.putInt("Grade",grade);
                 result.putBoolean("Foil",foil);
                 result.putBoolean("Golden",pkt.golden);
+                result.putInt("Finish", CardHelper.getFinish(graded).id());
                 ModNetwork.sendToPlayer(sp,new S2COpenScreenPacket(S2COpenScreenPacket.GRADE_RESULT,result));
                 if (!sp.getInventory().add(graded)) sp.drop(graded, false);
                 sp.displayClientMessage(Component.literal("✦ Graded PSA " + finalGrade + " — " + CardHelper.gradeLabel(finalGrade))

@@ -146,9 +146,10 @@ public record C2SUseCardToolPacket(int toolKind, int invSlot) {
                         ItemStack ret = CardHelper.createStack(prev, tag.getBoolean(RelicStaffItem.TAG_FOIL), tag.getInt(RelicStaffItem.TAG_GRADE));
                         CardHelper.setSleeve(ret,tag.getInt("SocketSleeve"));
                         CardHelper.setPrestige(ret, tag.getInt("SocketPrestige"));
+                        CardHelper.setFinish(ret, RelicStaffItem.getSocketedFinish(staff));
                         if (!sp.getInventory().add(ret)) sp.drop(ret, false);
                     }
-                    RelicStaffItem.socketCard(staff, def, CardHelper.isFoil(target), CardHelper.getGrade(target));
+                    RelicStaffItem.socketCard(staff, def, CardHelper.isFoil(target), CardHelper.getGrade(target), CardHelper.getFinish(target));
                     staff.getOrCreateTag().putInt("SocketSleeve",CardHelper.getSleeve(target));
                     staff.getOrCreateTag().putInt("SocketPrestige", CardHelper.getPrestige(target));
                     if (!sp.isCreative()) target.shrink(1);

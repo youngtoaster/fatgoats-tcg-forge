@@ -371,7 +371,7 @@ public class BinderScreen extends VaultScreen {
                 VaultTheme.drawCardThumb(g, font, def, cx, cy, thumbW, thumbH,
                         unlocked, ClientCache.DATA.isFoil(def.id()),
                         ClientCache.DATA.getStoredCount(def.id()), 0, hov,
-                        ClientCache.DATA.isInSquad(def.id()), sel);
+                        ClientCache.DATA.isInSquad(def.id()), sel, ClientCache.DATA.getFinish(def.id()));
 
                 g.drawCenteredString(font, unlocked ? VaultTheme.truncate(font, def.name(), thumbW + 4) : "Locked",
                         cx + thumbW / 2, cy + thumbH + 2, unlocked ? (hov ? VaultTheme.GOLD_BRIGHT : VaultTheme.TEXT_WHITE) : VaultTheme.TEXT_DIM);
@@ -450,7 +450,8 @@ public class BinderScreen extends VaultScreen {
             pose.mulPose(Axis.YP.rotationDegrees((float) Math.sin(timeSec * 1.7f) * 16f));
             MultiBufferSource.BufferSource buf = g.bufferSource();
             CardRenderUtil.renderCard3D(pose, buf, def, !unlocked, foil && unlocked, 0,
-                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
+                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec,
+                    unlocked ? ClientCache.DATA.getFinish(def.id()) : CardHelper.CardFinish.NONE);
             buf.endBatch();
             pose.popPose();
             CardRenderUtil.endBrightGuiCard();

@@ -13,17 +13,23 @@ public class GradingScreen extends VaultScreen {
     private final String resultCardId;
     private final int resultGrade;
     private final boolean resultFoil;
+    private final int resultFinish;
 
     private int px, py, pw, ph;
     private final boolean golden;
     private InventoryPicker picker;
 
     public GradingScreen(String resultCardId, int resultGrade, boolean resultFoil, boolean golden) {
+        this(resultCardId, resultGrade, resultFoil, golden, 0);
+    }
+
+    public GradingScreen(String resultCardId, int resultGrade, boolean resultFoil, boolean golden, int resultFinish) {
         super(Component.literal("PSA Grading Service"));
         this.resultCardId = resultCardId;
         this.resultGrade = resultGrade;
         this.resultFoil = resultFoil;
         this.golden = golden;
+        this.resultFinish = resultFinish;
     }
 
     @Override
@@ -60,7 +66,8 @@ public class GradingScreen extends VaultScreen {
                 g.fill(cx - 4, cy - 16, cx + cw + 4, cy + ch + 4, gc);
                 g.fill(cx - 2, cy - 14, cx + cw + 2, cy - 2, 0xFF10121B);
                 g.drawCenteredString(font, CardHelper.gradeLabel(resultGrade), cx + cw / 2, cy - 12, gc);
-                VaultTheme.drawCardThumb(g, font, def, cx, cy, cw, ch, true, resultFoil, 0, resultGrade, false);
+                VaultTheme.drawCardThumb(g, font, def, cx, cy, cw, ch, true, resultFoil, 0, resultGrade, false,
+                        false, false, CardHelper.CardFinish.fromId(resultFinish));
                 g.drawCenteredString(font, def.name(), cx + cw / 2, cy + ch + 8, VaultTheme.TEXT_WHITE);
             }
             VaultTheme.drawStyledButton(g, font, px + pw / 2 - 50, py + ph - 26, 100, 18, "Grade Another", false, inRect(mouseX, mouseY, px + pw / 2 - 50, py + ph - 26, 100, 18));

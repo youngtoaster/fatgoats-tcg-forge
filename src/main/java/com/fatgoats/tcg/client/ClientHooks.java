@@ -110,7 +110,8 @@ public final class ClientHooks {
             case S2COpenScreenPacket.GRADE_RESULT -> mc.setScreen(new GradingScreen(
                     payload.getString("Id"),
                     payload.getInt("Grade"),
-                    payload.getBoolean("Foil"), payload.getBoolean("Golden")
+                    payload.getBoolean("Foil"), payload.getBoolean("Golden"),
+                    payload.getInt("Finish")
             ));
             case S2COpenScreenPacket.DUEL -> mc.setScreen(new DuelArenaScreen(
                     new BlockPos(payload.getInt("X"), payload.getInt("Y"), payload.getInt("Z"))
