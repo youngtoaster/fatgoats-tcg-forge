@@ -67,6 +67,11 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           jar=fatgoats-1.20.1-$VERSION.jar
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists; verifying the packaged JAR."
+            gh release view "v$VERSION" --json assets --jq '.assets[].name' | grep -Fx "$jar"
+            exit 0
+          fi
           git log -1 --format=%B > "$RUNNER_TEMP/notes.md"
           printf '\nMinecraft Java 1.20.1 • Forge 47.3.0 • Java 17\n\nInstall the same JAR on clients and servers.\n' >> "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" "$jar" --target "$GITHUB_SHA" --title "FatGoats TCG $VERSION · Forge 1.20.1" --notes-file "$RUNNER_TEMP/notes.md" --latest
