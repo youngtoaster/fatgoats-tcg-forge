@@ -119,7 +119,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
     }
 
     private float computeBob(CardDisplayBlockEntity be, float t, float baseBob) {
-        return be.isBobbing() ? ((float) Math.sin(t * 2.8f) * 0.065f + 0.05f) : baseBob;
+        return be.isBobbing() ? ((float) Math.sin(t * 2.2f) * 0.085f + 0.06f) : baseBob + (float) Math.sin(t * 1.6f) * 0.018f;
     }
 
     private void renderStand(CardDisplayBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light, int cardLight, int overlay, boolean lit, float t) {

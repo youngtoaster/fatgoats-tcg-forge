@@ -41,16 +41,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class BoosterSkyRenderer {
     private static final ResourceLocation PACK_TEX = new ResourceLocation("fatgoats", "textures/item/booster_pack.png");
 
-    private static final long LAUNCH_END_MS = 950L;
-    private static final long EXPLODE_MS = 1850L;
-    private static final long REVEAL0_MS = 2650L;
-    private static final long REVEAL1_MS = 3550L;
-    private static final long REVEAL2_MS = 4650L;
-    private static final long FADE_START_MS = 9200L;
-    private static final long TOTAL_MS = 10400L;
+    private static final long LAUNCH_END_MS = 1100L;
+    private static final long EXPLODE_MS = 2100L;
+    private static final long REVEAL0_MS = 2900L;
+    private static final long REVEAL1_MS = 3900L;
+    private static final long REVEAL2_MS = 5100L;
+    private static final long FADE_START_MS = 9800L;
+    private static final long TOTAL_MS = 11200L;
 
-    private static final float[] SLOT_X = {-2.55f, 0.0f, 2.55f};
-    private static final float[] SLOT_Y = {0.0f, 0.42f, 0.0f};
+    private static final float[] SLOT_X = {-2.85f, 0.0f, 2.85f};
+    private static final float[] SLOT_Y = {0.12f, 0.58f, 0.12f};
     private static final long[] REVEAL_TIMES = {REVEAL0_MS, REVEAL1_MS, REVEAL2_MS};
 
     private record ShowInstance(

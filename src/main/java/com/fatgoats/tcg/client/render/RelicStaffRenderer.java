@@ -296,19 +296,17 @@ public final class RelicStaffRenderer {
                 Math.min(255, (eg * pulse) / 255 + 45),
                 Math.min(255, (eb * pulse) / 255 + 45), 255, CardRenderUtil.FULL_BRIGHT, O);
 
-        // Ornate wide crescent-claw relic head cradling the card!
-        // Lower crossbar cradle (y = 0.58..0.66)
-        CardRenderUtil.renderBox(brassVc, pose, -0.34f, 0.58f, -0.075f, 0.34f, 0.66f, 0.075f, 255, 255, 255, 255, L, O);
-        // Left & right sweeping curved prongs flanking the hovering card (never blocking the art!)
-        CardRenderUtil.renderBox(brassVc, pose, -0.39f, 0.64f, -0.062f, -0.31f, 1.12f, 0.062f, 255, 255, 255, 255, L, O);
-        CardRenderUtil.renderBox(brassVc, pose, 0.31f, 0.64f, -0.062f, 0.39f, 1.12f, 0.062f, 255, 255, 255, 255, L, O);
-        // Inward upper claw tips + top finial gems!
-        CardRenderUtil.renderBox(brassVc, pose, -0.36f, 1.12f, -0.055f, -0.24f, 1.24f, 0.055f, 255, 255, 255, 255, L, O);
-        CardRenderUtil.renderBox(brassVc, pose, 0.24f, 1.12f, -0.055f, 0.36f, 1.24f, 0.055f, 255, 255, 255, 255, L, O);
-        // Elemental gems inlaid on the left/right prongs & cradle center
-        CardRenderUtil.renderBox(solidVc, pose, -0.405f, 0.86f, -0.045f, -0.30f, 0.96f, 0.045f, er, eg, eb, 255, CardRenderUtil.FULL_BRIGHT, O);
-        CardRenderUtil.renderBox(solidVc, pose, 0.30f, 0.86f, -0.045f, 0.405f, 0.96f, 0.045f, er, eg, eb, 255, CardRenderUtil.FULL_BRIGHT, O);
-        CardRenderUtil.renderBox(solidVc, pose, -0.06f, 0.56f, -0.088f, 0.06f, 0.68f, 0.088f, er, eg, eb, 255, CardRenderUtil.FULL_BRIGHT, O);
+        // Hexagonal halo crown cradling the card, with orbiting cyan nodes.
+        CardRenderUtil.renderBox(brassVc, pose, -0.28f, 0.56f, -0.08f, 0.28f, 0.64f, 0.08f, 255, 255, 255, 255, L, O);
+        CardRenderUtil.renderBox(brassVc, pose, -0.42f, 0.70f, -0.05f, -0.32f, 1.18f, 0.05f, 255, 255, 255, 255, L, O);
+        CardRenderUtil.renderBox(brassVc, pose, 0.32f, 0.70f, -0.05f, 0.42f, 1.18f, 0.05f, 255, 255, 255, 255, L, O);
+        CardRenderUtil.renderBox(brassVc, pose, -0.30f, 1.16f, -0.05f, 0.30f, 1.26f, 0.05f, 255, 255, 255, 255, L, O);
+        CardRenderUtil.renderBox(brassVc, pose, -0.22f, 0.64f, -0.05f, -0.14f, 0.78f, 0.05f, 255, 255, 255, 255, L, O);
+        CardRenderUtil.renderBox(brassVc, pose, 0.14f, 0.64f, -0.05f, 0.22f, 0.78f, 0.05f, 255, 255, 255, 255, L, O);
+        CardRenderUtil.renderBox(solidVc, pose, -0.46f, 0.90f, -0.04f, -0.36f, 1.02f, 0.04f, er, eg, eb, 255, CardRenderUtil.FULL_BRIGHT, O);
+        CardRenderUtil.renderBox(solidVc, pose, 0.36f, 0.90f, -0.04f, 0.46f, 1.02f, 0.04f, er, eg, eb, 255, CardRenderUtil.FULL_BRIGHT, O);
+        CardRenderUtil.renderBox(solidVc, pose, -0.05f, 1.24f, -0.05f, 0.05f, 1.36f, 0.05f, er, eg, eb, 255, CardRenderUtil.FULL_BRIGHT, O);
+        CardRenderUtil.renderBox(solidVc, pose, -0.07f, 0.54f, -0.09f, 0.07f, 0.66f, 0.09f, 78, 230, 220, 255, CardRenderUtil.FULL_BRIGHT, O);
 
         // ============================================================
         // PASS 3: TRANSLUCENT POWER AURA, ORBITING RINGS & WISPS!

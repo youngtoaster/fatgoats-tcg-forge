@@ -17,15 +17,56 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public final class StadiumBlocks {
+    public static final VoxelShape CARPET = Shapes.box(0, 0, 0, 1, 0.125, 1);
+    public static final VoxelShape PILLAR = Shapes.box(0.1875, 0, 0.1875, 0.8125, 1, 0.8125);
+    public static final VoxelShape LIGHT = Shapes.box(0, 0.3125, 0, 1, 0.6875, 1);
+    public static final VoxelShape BLEACHER = Shapes.or(
+            Shapes.box(0, 0, 0.5, 1, 0.5, 1),
+            Shapes.box(0, 0.5, 0, 1, 1, 0.5));
+    public static final VoxelShape RAIL = Shapes.box(0, 0, 0.375, 1, 1, 0.625);
+
+    /** Non-cube stadium piece whose collision matches the remade silhouette. */
+    public static class ShapedArenaBlock extends Block {
+        private final VoxelShape shape;
+
+        public ShapedArenaBlock(Properties props, VoxelShape shape) {
+            super(props);
+            this.shape = shape;
+        }
+
+        @Override
+        public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return shape;
+        }
+
+        @Override
+        public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return shape;
+        }
+    }
 
     /** Crystal-clear reinforced stadium spectator balcony glass. */
     public static class ArenaGlassBlock extends AbstractGlassBlock {
         public ArenaGlassBlock(Properties props) {
             super(props);
+        }
+
+        @Override
+        public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return RAIL;
+        }
+
+        @Override
+        public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return RAIL;
         }
     }
 

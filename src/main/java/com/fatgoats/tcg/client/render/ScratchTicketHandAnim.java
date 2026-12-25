@@ -27,7 +27,7 @@ import static com.fatgoats.tcg.client.render.ArcadeRenderHelpers.*;
  */
 @Mod.EventBusSubscriber(modid = FatGoatsMod.MODID, value = Dist.CLIENT)
 public final class ScratchTicketHandAnim {
-    private static final long DURATION_MS = 780L;
+    private static final long DURATION_MS = 960L;
     private static long startMs = 0L;
     private static int activePanel = 0;
 

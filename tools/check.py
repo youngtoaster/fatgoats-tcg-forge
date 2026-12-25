@@ -118,7 +118,10 @@ for name in ('score', 'stands', 'cheer'):
         check(sound.read_bytes().startswith(b'OggS'), f'bad ogg: {sound}')
 
 staff = load_json(assets / 'models/item/relic_staff.json')
-check(staff['textures']['layer0'] == 'fatgoats:item/relic_staff', 'relic staff texture')
+staff_tex = staff.get('textures', {})
+check(staff_tex.get('layer0') == 'fatgoats:item/relic_staff'
+      or staff_tex.get('tex') == 'fatgoats:item/relic_staff',
+      'relic staff texture')
 for hand in ['lefthand', 'righthand']:
     check(staff['display']['thirdperson_' + hand]['scale'] == [0, 0, 0],
           f'relic staff thirdperson_{hand} must be hidden (custom renderer)')

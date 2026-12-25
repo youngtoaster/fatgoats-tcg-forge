@@ -73,7 +73,7 @@ public final class ArcadeRenderHelpers {
 
     public static void drawGlowFrame(MultiBufferSource buffers, PoseStack pose,
                                      float x1, float y1, float x2, float y2, float z, int rgb, float time) {
-        float pulse = 0.72f + 0.28f * Mth.sin(time * 9f);
+        float pulse = 0.58f + 0.42f * Mth.sin(time * 6.4f);
         int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255, a = (int) (245 * pulse);
         float w = 0.018f;
         VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));

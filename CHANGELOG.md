@@ -1,3 +1,13 @@
+## 22.0.0 · Item, Model & Animation Remake
+
+- Remade every item inventory icon with a new midnight-lacquer, champagne-gold and ion-cyan look.
+- Remade handheld 3D models and first/third-person display transforms for packs, slabs, books, tools and station items.
+- Remade placed arena pieces, the fusion anvil and the duel table, with matching collision for carpet, pillars, lights, bleachers and balcony glass.
+- Remade block material textures, including animated holo pads and light strips.
+- Remade held-card sway, pack tear/reveal, sky booster timing, relic staff crown, scratch-ticket timing and station/arcade interact animations.
+- Card face artwork is unchanged.
+- Install 22.0.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 21.0.0 · Collection, Stations & Duel Integrity Overhaul
 
 - Restored the missing survival crafting path: stations, arcade machines, spectacle blocks, arena pieces and tools now have recipes and recipe-book advancements. God/Chaos packs, Golden Slab, Foil Spray, Astral Crown, Admin Tome and the merchant egg stay reward-only or Creative-only.

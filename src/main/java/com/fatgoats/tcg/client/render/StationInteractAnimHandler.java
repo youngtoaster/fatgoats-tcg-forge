@@ -45,8 +45,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Mod.EventBusSubscriber(modid = FatGoatsMod.MODID, value = Dist.CLIENT)
 public final class StationInteractAnimHandler {
     private static final long INTRO_MS = StationMachineBlockEntity.COIN_INSERT_MS;
-    private static final long HAND_MS = 780L;
-    private static final long WORLD_MS = 820L;
+    private static final long HAND_MS = 920L;
+    private static final long WORLD_MS = 980L;
 
     private static final Map<BlockPos, ActiveInsert> ACTIVE = new ConcurrentHashMap<>();
 
