@@ -1,3 +1,11 @@
+## 24.0.0 · Booster Rip-Open & Foil Pack Icons
+
+- Opening a booster, God Pack, or Chaos Pack now plays the five-beat rip-open: foil shimmer, tear, light burst, card fan/flip, and showcase hold.
+- Redrew the booster, God Pack, and Chaos Pack icons as detailed 64×64 foil pouches with crimped edges, seal bands, and thematic emblems.
+- The rip-open animation uses those updated pack textures.
+- Card face artwork is unchanged.
+- Install 24.0.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 23.0.0 · Hand-Finished Item Icons
 
 - Redrew every item icon with a unique silhouette, dark outline, and deliberate shading so each object is recognizable in the inventory.

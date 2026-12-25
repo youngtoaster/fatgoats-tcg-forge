@@ -599,7 +599,8 @@ public class BinderScreen extends VaultScreen {
     private void drawHeroForgeCard(GuiGraphics g, int x, int y, int w, int h, ResourceLocation icon, String title, String desc, int cost, boolean canBuy, int mx, int my) {
         boolean hov = inRect(mx, my, x, y, w, h);
         VaultTheme.drawSubPanel(g, x, y, w, h, canBuy ? (hov ? 0xFFF7D782 : 0xD9A441) : 0x353B52);
-        g.blit(icon, x + 5, y + 4, 0, 0, 22, 22, 22, 22);
+        int tex = icon.getPath().contains("pack") ? 64 : 32;
+        g.blit(icon, x + 5, y + 4, 22, 22, 0, 0, tex, tex, tex, tex);
         g.drawString(font, title, x + 31, y + 5, canBuy ? VaultTheme.GOLD_BRIGHT : VaultTheme.TEXT_MUTED, false);
         g.drawString(font, VaultTheme.truncate(font, desc, w - 92), x + 31, y + 17, VaultTheme.TEXT_MUTED, false);
         VaultTheme.drawStyledButton(g, font, x + w - 56, y + 7, 50, 16, cost + " Sh.", canBuy, canBuy && hov);

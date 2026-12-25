@@ -105,7 +105,9 @@ for image in (assets / 'textures').rglob('*.png'):
     check(raw[:8] == b'\x89PNG\r\n\x1a\n', f'not a PNG: {image}')
     w, h = struct.unpack('>II', raw[16:24])
     if image.parent.name == 'item':
-        check(w == h == 32, f'item icon not 32x32: {image} is {w}x{h}')
+        pack = image.stem in {'booster_pack', 'god_pack', 'chaos_pack'}
+        check((w == h == 32) or (pack and w == h == 64),
+              f'item icon not 32x32 (or 64x64 pack): {image} is {w}x{h}')
     if image.parent.name == 'block' and w != h:
         check(h % w == 0 and load_json(Path(str(image) + '.mcmeta'))['animation'],
               f'animated block texture without valid mcmeta: {image}')

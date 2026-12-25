@@ -86,6 +86,19 @@ public final class SpecialTcgItems {
                 });
                 CapabilityEvents.sync(sp);
 
+                var payload = new net.minecraft.nbt.CompoundTag();
+                var pulls = new net.minecraft.nbt.ListTag();
+                for (int i = 0; i < 3; i++) {
+                    var card = new net.minecraft.nbt.CompoundTag();
+                    card.putString("Id", ids[i]);
+                    card.putBoolean("IsNew", isNew[i]);
+                    card.putBoolean("Foil", true);
+                    pulls.add(card);
+                }
+                payload.put("Pulls", pulls);
+                payload.putInt("Shards", shardGain);
+                payload.putString("PackTex", "god_pack");
+                ModNetwork.sendToPlayer(sp, com.fatgoats.tcg.network.S2COpenScreenPacket.booster(payload));
                 if (cfg.boosterSkyShow) {
                     float yaw = sp.getYRot();
                     double rad = Math.toRadians(yaw);
@@ -146,6 +159,19 @@ public final class SpecialTcgItems {
                 });
                 CapabilityEvents.sync(sp);
 
+                var payload = new net.minecraft.nbt.CompoundTag();
+                var pulls = new net.minecraft.nbt.ListTag();
+                for (int i = 0; i < 3; i++) {
+                    var card = new net.minecraft.nbt.CompoundTag();
+                    card.putString("Id", ids[i]);
+                    card.putBoolean("IsNew", isNew[i]);
+                    card.putBoolean("Foil", foils[i]);
+                    pulls.add(card);
+                }
+                payload.put("Pulls", pulls);
+                payload.putInt("Shards", shardGain);
+                payload.putString("PackTex", "chaos_pack");
+                ModNetwork.sendToPlayer(sp, com.fatgoats.tcg.network.S2COpenScreenPacket.booster(payload));
                 if (cfg.boosterSkyShow) {
                     float yaw = sp.getYRot();
                     double rad = Math.toRadians(yaw);
