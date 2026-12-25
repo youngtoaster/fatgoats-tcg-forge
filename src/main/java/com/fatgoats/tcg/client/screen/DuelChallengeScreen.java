@@ -40,9 +40,8 @@ public class DuelChallengeScreen extends VaultScreen {
         long elapsed = System.currentTimeMillis() - openMs;
         float remain = 1f - Math.min(1f, elapsed / (float) TIMEOUT_MS);
 
-        VaultTheme.drawBackdrop(g, width, height);
-        VaultTheme.drawPanel(g, px, py, pw, ph, 0xF08CE8);
-
+        VaultTheme.drawArenaBackdrop(g, width, height);
+        VaultTheme.drawArenaPanel(g, px, py, pw, ph, 0xF08CE8);
         VaultTheme.drawScreenHeader(g, font, px, py, pw, "DUEL CHALLENGE", "Accept to shrink onto the Duel Field", 0xF08CE8);
 
         g.drawCenteredString(font, challengerName, px + pw / 2, py + 44, VaultTheme.TEXT_AQUA);

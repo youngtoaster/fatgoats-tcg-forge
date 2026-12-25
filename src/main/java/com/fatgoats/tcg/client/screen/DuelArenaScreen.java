@@ -182,12 +182,12 @@ public class DuelArenaScreen extends VaultScreen {
 
     @Override
     protected void paint(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        VaultTheme.drawBackdrop(g, width, height);
+        VaultTheme.drawArenaBackdrop(g, width, height);
         int shake = (System.currentTimeMillis() - shakeStartMs < 180) ? (int) (Math.sin(System.currentTimeMillis() * 0.12) * 3) : 0;
-        VaultTheme.drawPanel(g, px + shake, py, pw, ph, 0xD9A441);
+        VaultTheme.drawArenaPanel(g, px + shake, py, pw, ph, 0xD9A441);
 
         if (playerSquad.isEmpty()) {
-            g.drawCenteredString(font, "⚔ FATGOATS TCG DUEL ARENA ⚔", px + pw / 2, py + 10, VaultTheme.GOLD_BRIGHT);
+            VaultTheme.drawPhaseBanner(g, font, px + pw / 2, py + 8, "MATCH SETUP", 0xFFD385);
             // Difficulty pills
             int dx = px + (pw - 268) / 2;
             for (int i = 0; i < 3; i++) {
@@ -205,7 +205,8 @@ public class DuelArenaScreen extends VaultScreen {
                     int x = sx + (i % cols) * (tw + gap);
                     int y = sy + (i / cols) * (th + gap + 4);
                     boolean hov = inRect(mouseX, mouseY, x, y, tw, th);
-                    VaultTheme.drawCardThumb(g, font, d, x, y, tw, th, true, ClientCache.DATA.isFoil(d.id()), 0, 0, hov, ClientCache.DATA.isInSquad(d.id()));
+                    int drawY = y - (hov ? 5 : 0);
+                    VaultTheme.drawCardThumb(g, font, d, x, drawY, tw, th, true, ClientCache.DATA.isFoil(d.id()), 0, 0, hov, ClientCache.DATA.isInSquad(d.id()));
                     if (hov) g.renderTooltip(font, Component.literal(d.name() + " • " + d.element().label + " • ATK " + d.atk()), mouseX, mouseY);
                 }
             }
@@ -219,7 +220,8 @@ public class DuelArenaScreen extends VaultScreen {
         CardDefinition rCard = rivalSquad.get(rIdx);
         float eff = pCard.element().matchupAgainst(rCard.element());
 
-        g.drawCenteredString(font, "⚔ " + DIFFS[difficulty].toUpperCase() + " DUEL • TURN " + turn + " • " + (pIdx + 1) + "/" + playerSquad.size() + " vs " + (rIdx + 1) + "/" + rivalSquad.size() + " ⚔", px + pw / 2, py + 8, VaultTheme.GOLD_BRIGHT);
+        String phase = finished ? (playerWon ? "VICTORY" : "DEFEAT") : (System.currentTimeMillis() - shakeStartMs < 420 ? "CLASH" : "YOUR TURN");
+        VaultTheme.drawPhaseBanner(g, font, px + pw / 2, py + 6, phase + "  ·  T" + turn, finished ? (playerWon ? 0x7CE08A : 0xF06A6A) : 0x62E6F5);
         if (!synergyLabel.isEmpty()) g.drawCenteredString(font, synergyLabel, px + pw / 2, py + 20, VaultTheme.TEXT_AQUA);
 
         int cw = 92, ch = 122;
@@ -228,11 +230,11 @@ public class DuelArenaScreen extends VaultScreen {
         VaultTheme.drawCardThumb(g, font, rCard, rx, cy, cw, ch, true, false, 0, 0, false);
 
         g.drawCenteredString(font, VaultTheme.truncate(font, pCard.name(), cw + 20), lx + cw / 2, cy + ch + 4, VaultTheme.TEXT_GREEN);
-        VaultTheme.drawProgressBar(g, lx, cy + ch + 15, cw, 8, playerHP / (float) playerMaxHP, 0x7CE08A);
+        VaultTheme.drawGhostHpBar(g, lx, cy + ch + 15, cw, 8, Math.min(1f, (playerHP + 80) / (float) playerMaxHP), playerHP / (float) playerMaxHP, playerHP < playerMaxHP * 0.28f ? 0xFF6B6B : 0x7CE08A);
         g.drawCenteredString(font, playerHP + " / " + playerMaxHP, lx + cw / 2, cy + ch + 26, VaultTheme.TEXT_WHITE);
 
         g.drawCenteredString(font, VaultTheme.truncate(font, rCard.name(), cw + 20), rx + cw / 2, cy + ch + 4, VaultTheme.TEXT_RED);
-        VaultTheme.drawProgressBar(g, rx, cy + ch + 15, cw, 8, rivalHP / (float) rivalMaxHP, 0xF06A6A);
+        VaultTheme.drawGhostHpBar(g, rx, cy + ch + 15, cw, 8, Math.min(1f, (rivalHP + 80) / (float) rivalMaxHP), rivalHP / (float) rivalMaxHP, 0xF06A6A);
         g.drawCenteredString(font, rivalHP + " / " + rivalMaxHP, rx + cw / 2, cy + ch + 26, VaultTheme.TEXT_WHITE);
 
         // Center VS + Affinity + Momentum Meter
@@ -253,6 +255,11 @@ public class DuelArenaScreen extends VaultScreen {
         }
 
         g.drawCenteredString(font, VaultTheme.truncate(font, lastLog, pw - 28), px + pw / 2, py + ph - 50, finished ? (playerWon ? VaultTheme.TEXT_GREEN : VaultTheme.TEXT_RED) : VaultTheme.GOLD_BRIGHT);
+        if (finished) {
+            g.fill(px + 40, py + 70, px + pw - 40, py + 118, playerWon ? 0xCC0A2818 : 0xCC280A12);
+            VaultTheme.drawPhaseBanner(g, font, px + pw / 2, py + 82, playerWon ? "VICTORY" : "DEFEAT", playerWon ? 0x7CE08A : 0xF06A6A);
+            g.drawCenteredString(font, playerWon ? "The colosseum erupts." : "Regroup and pick a new lead.", px + pw / 2, py + 102, VaultTheme.TEXT_WHITE);
+        }
 
         int by = py + ph - 27;
         if (finished) {

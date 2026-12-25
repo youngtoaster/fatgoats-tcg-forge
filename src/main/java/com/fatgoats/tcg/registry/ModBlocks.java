@@ -95,7 +95,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> ARENA_WALL_PANEL = BLOCKS.register("arena_wall_panel",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.0f, 8.0f).sound(SoundType.METAL)));
     public static final RegistryObject<Block> ARENA_PILLAR = BLOCKS.register("arena_pillar",
-            () -> new StadiumBlocks.ShapedArenaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3.0f, 8.0f).sound(SoundType.POLISHED_DEEPSLATE).noOcclusion(), StadiumBlocks.PILLAR));
+            () -> new StadiumBlocks.ShapedArenaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3.0f, 8.0f).sound(SoundType.POLISHED_DEEPSLATE).lightLevel(s -> 8).noOcclusion(), StadiumBlocks.PILLAR));
     public static final RegistryObject<Block> ARENA_LIGHT_STRIP = BLOCKS.register("arena_light_strip",
             () -> new StadiumBlocks.ShapedArenaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5f, 3.0f).sound(SoundType.GLASS).lightLevel(s -> 15).noOcclusion(), StadiumBlocks.LIGHT));
     public static final RegistryObject<Block> ARENA_BLEACHER = BLOCKS.register("arena_bleacher",

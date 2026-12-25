@@ -1,3 +1,13 @@
+## 27.0.0 · Arena & Dueling Menu Overhaul
+
+- Eclipse Colosseum blocks now use obsidian-slate stone, titanium frames, burnished gold trim, and cyan/amber/magenta energy conduits.
+- Arena floor, carpet, and duel felt animate holographic circuits and a pulsing center emblem.
+- Pillars, floodlights, bleachers, and glass rails gained layered capitals, lamp housings, gold nosing, and neon-trimmed glass.
+- Live duel tables gained a deeper pedestal, side vents, rotating holo-rings, light shafts, ambient motes, clash bursts, low-LP tension, and a victory celebration.
+- Duel lobby, challenge, practice, and live battle screens use obsidian-glass panels, ghost HP drain bars, energy pips, phase banners, and a hover-lift hand fan.
+- Card face artwork is unchanged.
+- Install 27.0.0 on clients and servers together (network protocol 8, unchanged).
+
 ## 26.0.0 · Placeable Station Overhaul
 
 - Vending Machine, Gacha, Fusion Anvil, arcade machines, spectacle stations, displays, racks, tables, and fixtures now face the player, check headroom for tall models, and play a placement chime with particles.

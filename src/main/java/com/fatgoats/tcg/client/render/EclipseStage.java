@@ -173,10 +173,16 @@ final class EclipseStage {
 
     static void table(PoseStack pose,MultiBufferSource buffers,float t,boolean turnA,int lpA,int lpB,int ultA,int ultB) {
         var s=new EclipseStage(pose,buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE)));
+        s.box(0,-.78f,0,5.05f,.16f,5.72f,SLATE);
+        s.box(0,-.62f,0,4.72f,.12f,5.38f,GOLD);
         s.box(0,-.44f,0,3.9f,.71f,4.64f,NAVY);
         s.box(0,-.69f,0,4.62f,.19f,5.26f,SLATE);
         s.box(0,-.565f,0,4.44f,.045f,5.1f,GOLD);
         s.box(0,-.145f,0,5.22f,.27f,6.02f,NAVY);
+        for (int edge=-1; edge<=1; edge+=2) {
+            s.box(edge*2.42f,-.28f,0,.08f,.22f,4.6f,edge<0?ICE:ROSE);
+            s.box(edge*2.28f,-.22f,0,.05f,.08f,3.8f,GOLD);
+        }
         for(int sign=-1;sign<=1;sign+=2) {
             boolean a=sign<0;
             int color=a?ICE:ROSE;

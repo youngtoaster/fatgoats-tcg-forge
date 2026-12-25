@@ -26,12 +26,17 @@ import org.jetbrains.annotations.Nullable;
 
 public final class StadiumBlocks {
     public static final VoxelShape CARPET = Shapes.box(0, 0, 0, 1, 0.125, 1);
-    public static final VoxelShape PILLAR = Shapes.box(0.1875, 0, 0.1875, 0.8125, 1, 0.8125);
-    public static final VoxelShape LIGHT = Shapes.box(0, 0.3125, 0, 1, 0.6875, 1);
+    public static final VoxelShape PILLAR = Shapes.or(
+            Shapes.box(0.0625, 0, 0.0625, 0.9375, 0.1875, 0.9375),
+            Shapes.box(0.1875, 0.1875, 0.1875, 0.8125, 0.8125, 0.8125),
+            Shapes.box(0.125, 0.8125, 0.125, 0.875, 1, 0.875));
+    public static final VoxelShape LIGHT = Shapes.or(
+            Shapes.box(0.0625, 0.5, 0.0625, 0.9375, 0.9375, 0.9375),
+            Shapes.box(0.3125, 0.25, 0.3125, 0.6875, 0.5, 0.6875));
     public static final VoxelShape BLEACHER = Shapes.or(
             Shapes.box(0, 0, 0.5, 1, 0.5, 1),
-            Shapes.box(0, 0.5, 0, 1, 1, 0.5));
-    public static final VoxelShape RAIL = Shapes.box(0, 0, 0.375, 1, 1, 0.625);
+            Shapes.box(0, 0.5, 0, 1, 0.95, 0.5));
+    public static final VoxelShape RAIL = Shapes.box(0, 0, 0.40625, 1, 1, 0.59375);
 
     /** Non-cube stadium piece whose collision matches the remade silhouette. */
     public static class ShapedArenaBlock extends Block {

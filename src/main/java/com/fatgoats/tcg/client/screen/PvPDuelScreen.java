@@ -94,23 +94,27 @@ public class PvPDuelScreen extends VaultScreen {
             if (history.size()>6) history.removeLast();
         }
         int topX=width/2-220, topY=6;
-        g.fill(topX,topY,topX+440,topY+35,0xea080c20);
+        g.fill(topX-2,topY-2,topX+442,topY+37,0xFF3A2A14);
+        g.fill(topX,topY,topX+440,topY+35,0xF2080C18);
         g.fill(topX,topY,topX+148,topY+2,0xff51f1fd);
         g.fill(topX+292,topY,topX+440,topY+2,0xffff507e);
+        if (myTurn) g.fill(topX, topY, topX + 3, topY + 35, 0xFF62E6F5);
+        else g.fill(topX + 437, topY, topX + 440, topY + 35, 0xFFFF507E);
         g.drawString(font,"YOU "+myLp+" LP · "+myKo+"/"+DuelRules.MAX_KOS+" KO",topX+6,topY+4,0xff95f9ff);
         String rival=VaultTheme.truncate(font,opp,58)+" "+oppLp+" LP · "+oppKo+"/"+DuelRules.MAX_KOS+" KO";
         g.drawString(font,rival,topX+434-font.width(rival),topY+4,0xffffa3be);
-        VaultTheme.drawProgressBar(g,topX+6,topY+14,142,5,shownLife/4000f,0x54ecff);
-        VaultTheme.drawProgressBar(g,topX+292,topY+14,142,5,shownEnemy/4000f,0xff507e);
+        VaultTheme.drawGhostHpBar(g,topX+6,topY+14,142,5,shownLife/4000f,myLp/4000f, myLp < 1200 ? 0xFF6B6B : 0x54ecff);
+        VaultTheme.drawGhostHpBar(g,topX+292,topY+14,142,5,shownEnemy/4000f,oppLp/4000f,0xff507e);
         VaultTheme.drawProgressBar(g,topX+6,topY+21,142,3,ult/100f,0xffc76a);
         VaultTheme.drawProgressBar(g,topX+292,topY+21,142,3,t.getInt("OppUlt")/100f,0xffc76a);
-        VaultTheme.drawProgressBar(g,topX+6,topY+26,112,4,myEnergy/(float)DuelRules.MAX_ENERGY,0x46e6ff);
+        VaultTheme.drawEnergyPips(g,topX+6,topY+26,myEnergy,DuelRules.MAX_ENERGY,0x46e6ff);
         g.drawString(font,myEnergy+"E",topX+122,topY+24,0xff8cf2ff);
-        VaultTheme.drawProgressBar(g,topX+322,topY+26,112,4,oppEnergy/(float)DuelRules.MAX_ENERGY,0x46e6ff);
+        VaultTheme.drawEnergyPips(g,topX+322,topY+26,oppEnergy,DuelRules.MAX_ENERGY,0x46e6ff);
         g.drawString(font,oppEnergy+"E",topX+294,topY+24,0xff8cf2ff);
-        g.drawCenteredString(font,(overtime?"OT +35%":"R"+t.getInt("Turn"))+" · "+(myTurn?"YOUR TURN":"RIVAL"),width/2,topY+4,
-                overtime?0xffff6e6e:(myTurn?VaultTheme.TEXT_AQUA:0xffffa3be));
-        g.drawCenteredString(font,weather.label.toUpperCase(),width/2,topY+14,0xff000000|weather.rgb);
+        VaultTheme.drawPhaseBanner(g, font, width/2, topY+2,
+                overtime ? "OVERTIME" : (myTurn ? "YOUR TURN" : "RIVAL TURN"),
+                overtime ? 0xFF6E6E : (myTurn ? 0x62E6F5 : 0xFFA3BE));
+        g.drawCenteredString(font,weather.label.toUpperCase(),width/2,topY+17,0xff000000|weather.rgb);
         g.drawCenteredString(font,hype==100?"MAX HYPE +25%":"HYPE "+hype+"%",width/2,topY+24,VaultTheme.GOLD_BRIGHT);
         VaultTheme.drawProgressBar(g,width/2-60,topY+32,120,2,hype/100f,0xe893ff);
         boolean expanded=net.minecraft.client.gui.screens.Screen.hasShiftDown() && !pickerOpen;
@@ -183,10 +187,12 @@ public class PvPDuelScreen extends VaultScreen {
             cardPlate(g,barX,barY-28,mcDef,mySlotHp,t.getBoolean("MyGuard"),myDefMode,myStatus,0x54ecff);
             cardPlate(g,barX+barW-232,barY-28,ocDef,oppSlotHp,t.getBoolean("OppGuard"),t.getBoolean("OppDefMode"),
                     (oppCd > 0 ? "CD:" + oppCd + " " : "") + oppStatus,0xff507e);
+            renderHandFan(g, mx, my, barY);
         }
 
-        g.fill(barX - 1, barY - 1, barX + barW + 1, barY + 29, 0xFF5D4822);
-        g.fill(barX, barY, barX + barW, barY + 28, 0xDE0A0D16);
+        g.fill(barX - 2, barY - 2, barX + barW + 2, barY + 30, 0xFFD5AE61);
+        g.fill(barX, barY, barX + barW, barY + 28, 0xF2080C18);
+        g.fill(barX, barY, barX + barW, barY + 1, 0xFF62E6F5);
 
         VaultTheme.drawStyledButton(g, font, bx, by, bw, 18, pickerOpen ? "HIDE" : mcDef == null ? "SUMMON" : t.getBoolean("RelayUsed") ? "PLAYED" : "RELAY", relayReady || pickerOpen || mcDef == null, inRect(mx, my, bx, by, bw, 18));
         VaultTheme.drawStyledButton(g, font, bx + (bw + gap), by, bw, 18, "STRIKE", canAct, canAct && inRect(mx, my, bx + (bw + gap), by, bw, 18));
@@ -215,8 +221,9 @@ public class PvPDuelScreen extends VaultScreen {
     }
 
     private void cardPlate(GuiGraphics g, int x, int y, CardDefinition card, int hp, boolean guarded, boolean defense, String statuses, int rgb) {
-        g.fill(x,y,x+232,y+26,0xe3080b1b);
-        g.fill(x,y,x+2,y+26,0xff000000|rgb);
+        g.fill(x-1,y-1,x+233,y+27,0xFF3A2A14);
+        g.fill(x,y,x+232,y+26,0xF2080C18);
+        g.fill(x,y,x+3,y+26,0xff000000|rgb);
         if (card==null) {
             g.drawCenteredString(font,"Awaiting summon",x+116,y+9,VaultTheme.TEXT_MUTED);
             return;
@@ -229,6 +236,28 @@ public class PvPDuelScreen extends VaultScreen {
         g.drawString(font,hp+" HP",x+158,y+11,0xffeaf3ff);
         if (statuses != null && !statuses.isBlank()) {
             g.drawString(font,VaultTheme.truncate(font,statuses,202),x+24,y+18,0xffffd46b);
+        }
+    }
+
+    private void renderHandFan(GuiGraphics g, int mx, int my, int barY) {
+        if (pickerCards.isEmpty()) rebuildPickerCards();
+        int n = Math.min(7, pickerCards.size());
+        if (n == 0) return;
+        int tw = 34, th = 46;
+        int span = Math.min(width - 40, n * 28 + tw);
+        int startX = (width - span) / 2;
+        int baseY = barY - 86;
+        for (int i = 0; i < n; i++) {
+            CardDefinition def = pickerCards.get(i);
+            float mid = (n - 1) / 2f;
+            int x = startX + i * Math.max(22, (span - tw) / Math.max(1, n - 1));
+            int y = baseY + (int) (Math.abs(i - mid) * 3);
+            boolean hov = inRect(mx, my, x, y - 10, tw, th + 10);
+            int drawY = y - (hov ? 10 : 0);
+            int myE = ClientCache.PVP_STATE.contains("MyEnergy") ? ClientCache.PVP_STATE.getInt("MyEnergy") : DuelRules.START_ENERGY;
+            boolean afford = myE >= DuelRules.effectiveSummonCost(def, pickerCards, myE);
+            if (afford) g.fill(x - 1, drawY - 1, x + tw + 1, drawY + th + 1, hov ? 0xAA62E6F5 : 0x5562E6F5);
+            VaultTheme.drawCardThumb(g, font, def, x, drawY, tw, th, afford, ClientCache.DATA.isFoil(def.id()), 0, 0, hov);
         }
     }
 
@@ -263,6 +292,7 @@ public class PvPDuelScreen extends VaultScreen {
             CardDefinition def = pickerCards.get(idx);
             int cx = gx + i * (tw + gap);
             boolean hov = inRect(mx, my, cx, gy, tw, th);
+            int drawY = gy - (hov ? 6 : 0);
             int myE = ClientCache.PVP_STATE.contains("MyEnergy") ? ClientCache.PVP_STATE.getInt("MyEnergy") : DuelRules.START_ENERGY;
             int cost = relayPicker ? 0 : DuelRules.effectiveSummonCost(def, pickerCards, myE);
             boolean afford = myE >= cost;
@@ -273,11 +303,12 @@ public class PvPDuelScreen extends VaultScreen {
                 String stats = def.element().code+" HP"+def.hp()+" ATK"+def.atk()+" DEF"+def.def()+" SPD"+def.spd()+bonus+" | "+sk.name();
                 g.drawString(font,VaultTheme.truncate(font,stats,dw-140),dx+dw-Math.min(dw-140,font.width(stats))-10,dy+7,VaultTheme.TEXT_AQUA,false);
             }
-            VaultTheme.drawCardThumb(g, font, def, cx, gy, tw, th, afford, ClientCache.DATA.isFoil(def.id()), 0, 0, hov);
+            if (afford) g.fill(cx - 2, drawY - 2, cx + tw + 2, drawY + th + 2, hov ? 0x8862E6F5 : 0x4462E6F5);
+            VaultTheme.drawCardThumb(g, font, def, cx, drawY, tw, th, afford, ClientCache.DATA.isFoil(def.id()), 0, 0, hov);
             String badge = cost == 0 ? "FREE" : cost + "E";
-            g.fill(cx + 1, gy + 1, cx + 26, gy + 10, afford ? 0xCC0A1224 : 0xDD4A1218);
-            g.drawString(font, badge, cx + 3, gy + 2, afford ? 0xFF8CF2FF : 0xFFFF8888, false);
-            g.drawCenteredString(font, VaultTheme.truncate(font, def.name(), tw + 6), cx + tw / 2, gy + th + 4, 0xFF000000 | def.rarity().rgb);
+            g.fill(cx + 1, drawY + 1, cx + 26, drawY + 10, afford ? 0xCC0A1224 : 0xDD4A1218);
+            g.drawString(font, badge, cx + 3, drawY + 2, afford ? 0xFF8CF2FF : 0xFFFF8888, false);
+            g.drawCenteredString(font, VaultTheme.truncate(font, def.name(), tw + 6), cx + tw / 2, drawY + th + 4, 0xFF000000 | def.rarity().rgb);
         }
 
         String pg = "Page " + (pickerPage + 1) + "/" + pages;
@@ -340,6 +371,33 @@ public class PvPDuelScreen extends VaultScreen {
         int gap = 4;
         int bw = (barW - 14 - gap * 6) / 7;
         int bx = barX + 7;
+        if (!pickerOpen && pickerCards.isEmpty()) rebuildPickerCards();
+        if (!pickerOpen) {
+            int n = Math.min(7, pickerCards.size());
+            int tw = 34, th = 46;
+            int span = Math.min(width - 40, n * 28 + tw);
+            int startX = (width - span) / 2;
+            int baseY = barY - 86;
+            for (int i = 0; i < n; i++) {
+                float mid = (n - 1) / 2f;
+                int x = startX + i * Math.max(22, (span - tw) / Math.max(1, n - 1));
+                int y = baseY + (int) (Math.abs(i - mid) * 3);
+                if (inRect(mx, my, x, y - 10, tw, th + 10)) {
+                    var state = ClientCache.PVP_STATE;
+                    boolean canSummon = state.getString("MyCard").isEmpty() && state.getBoolean("MyTurn")
+                            && !DuelTableWorldRenderer.localPlay(false).active();
+                    if (canSummon) {
+                        playClick();
+                        ModNetwork.sendToServer(new C2SPvPDuelPacket(C2SPvPDuelPacket.PLACE_CARD, pickerCards.get(i).id()));
+                    } else {
+                        pickerOpen = true;
+                        rebuildPickerCards();
+                        playClick();
+                    }
+                    return true;
+                }
+            }
+        }
         if (inRect(mx, my, bx, by, bw, 18)) {
             var state=ClientCache.PVP_STATE;
             relayPicker=!state.getString("MyCard").isEmpty();

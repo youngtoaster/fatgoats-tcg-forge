@@ -108,6 +108,68 @@ public final class VaultTheme {
         return font.width(label) + 8;
     }
 
+    public static void drawArenaBackdrop(GuiGraphics g, int width, int height) {
+        g.fillGradient(0, 0, width, height, 0xF4060812, 0xF6121024);
+        g.fillGradient(0, 0, width, 36, 0x88000000, 0x00000000);
+        g.fillGradient(0, height - 40, width, height, 0x00000000, 0xAA000000);
+        float t = seconds();
+        for (int i = 0; i < 48; i++) {
+            int x = (int) ((i * 83.1 + t * (2 + i % 4)) % width);
+            int y = (int) ((i * 47.3 + t * (6 + i % 5)) % height);
+            int col = i % 3 == 0 ? 0xAA62E6F5 : (i % 3 == 1 ? 0xAAFFD385 : 0xAAE856C4);
+            g.fill(x, y, x + 1, y + 1, col);
+        }
+        g.fill(0, 0, width, 2, 0xCCF5AD54);
+        g.fill(0, height - 2, width, height, 0xCC62E6F5);
+    }
+
+    public static void drawArenaPanel(GuiGraphics g, int x, int y, int w, int h, int accentRgb) {
+        int accent = accentRgb & 0xFFFFFF;
+        g.fill(x - 4, y + 5, x + w + 5, y + h + 7, 0x99000000);
+        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF05070E);
+        g.fillGradient(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF000000 | accent, 0xFF3A4A68);
+        g.fillGradient(x, y, x + w, y + h, 0xF2141C30, 0xF2080C18);
+        g.fill(x, y, x + w, y + 2, 0xFF000000 | accent);
+        g.fill(x, y + h - 2, x + w, y + h, 0x8862E6F5);
+        for (int cx : new int[]{x, x + w}) for (int cy : new int[]{y, y + h}) {
+            int dx = cx == x ? 1 : -1, dy = cy == y ? 1 : -1;
+            g.fill(cx, cy, cx + dx * 16, cy - dy * 2, GOLD_BRIGHT);
+            g.fill(cx, cy, cx - dx * 2, cy + dy * 12, GOLD);
+        }
+    }
+
+    public static void drawGhostHpBar(GuiGraphics g, int x, int y, int w, int h, float shown, float actual, int color) {
+        shown = Math.max(0f, Math.min(1f, shown));
+        actual = Math.max(0f, Math.min(1f, actual));
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF3A2A14);
+        g.fill(x, y, x + w, y + h, 0xFF080A11);
+        int ghost = Math.round(w * Math.max(shown, actual));
+        int fill = Math.round(w * actual);
+        if (ghost > 0) g.fill(x, y, x + ghost, y + h, 0xAAFFE08A);
+        if (fill > 0) {
+            g.fill(x, y, x + fill, y + h, 0xFF000000 | (color & 0xFFFFFF));
+            g.fill(x, y, x + fill, y + Math.max(1, h / 3), 0x55FFFFFF);
+        }
+    }
+
+    public static void drawPhaseBanner(GuiGraphics g, Font font, int cx, int y, String text, int rgb) {
+        int tw = font.width(text) + 22;
+        int x = cx - tw / 2;
+        g.fill(x, y, x + tw, y + 14, 0xEE080C18);
+        g.fill(x, y, x + tw, y + 1, 0xFF000000 | (rgb & 0xFFFFFF));
+        g.fill(x, y + 13, x + tw, y + 14, 0xFF000000 | (rgb & 0xFFFFFF));
+        g.drawCenteredString(font, text, cx, y + 3, 0xFF000000 | (rgb & 0xFFFFFF));
+    }
+
+    public static void drawEnergyPips(GuiGraphics g, int x, int y, int energy, int max, int rgb) {
+        int pips = Math.max(1, Math.min(10, max / 10));
+        int lit = Math.round(pips * Math.max(0f, Math.min(1f, energy / (float) Math.max(1, max))));
+        for (int i = 0; i < pips; i++) {
+            int px = x + i * 7;
+            g.fill(px, y, px + 5, y + 6, i < lit ? (0xFF000000 | (rgb & 0xFFFFFF)) : 0xFF1A2030);
+        }
+    }
+
     public static void drawProgressBar(GuiGraphics g, int x, int y, int w, int h, float ratio, int color) {
         ratio = Math.max(0f, Math.min(1f, ratio));
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, GOLD_DIM);
