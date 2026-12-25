@@ -40,7 +40,7 @@ for line in Path('tools/card-art.sha256').read_text().splitlines():
         continue
     digest, path = line.split()
     expected[path] = digest
-check(len(expected) == 53, f'card-art manifest has {len(expected)} entries, expected 53')
+check(len(expected) == 56, f'card-art manifest has {len(expected)} entries, expected 56')
 on_disk = {p.relative_to(root).as_posix()
            for p in (assets / 'textures/card').rglob('*.png')}
 check(on_disk == set(expected),
@@ -163,7 +163,7 @@ for jar_path in sys.argv[1:]:
             check(cls not in names, f'{jar_path}: test/retired class shipped: {cls}')
         check(not any('astral_goat' in n or 'AstralGoat' in n for n in names),
               f'{jar_path}: retired astral_goat content shipped')
-        for index in range(3):
+        for index in range(4):
             path = f'assets/fatgoats/textures/flight/lands_{index}.png'
             image = jar.read(path)
             w, h = struct.unpack('>II', image[16:24])

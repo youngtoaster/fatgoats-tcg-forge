@@ -380,7 +380,8 @@ public final class CardRenderUtil {
     private static final ResourceLocation[] LANDS={
         new ResourceLocation("fatgoats","textures/flight/lands_0.png"),
         new ResourceLocation("fatgoats","textures/flight/lands_1.png"),
-        new ResourceLocation("fatgoats","textures/flight/lands_2.png")
+        new ResourceLocation("fatgoats","textures/flight/lands_2.png"),
+        new ResourceLocation("fatgoats","textures/flight/lands_3.png")
     };
 
     /** Retain the printed title, stats and the entire reverse. The illustration is

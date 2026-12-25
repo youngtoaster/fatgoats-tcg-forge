@@ -104,7 +104,8 @@ abstract class Portrait extends Sculpt {
         boolean covered=switch(c) {
             case aaron,nkosi,berry_camo,high_on_stealth,dylan,jacob_swashbuckler,rupert,devin_colorado_kid,
                  bdlap,jewcob_the_celebrant,stealth_lee_clan,berry_ninja,toaster_ninja_hero,toaster_sage_toads,
-                 toaster_six_paths,toaster_tailed_beast -> true;
+                 toaster_six_paths,toaster_tailed_beast,darren_holiday_cheerlord,darren_dapper_tycoon,
+                 darren_culinary_master -> true;
             default -> false;
         };
         if(covered)return;

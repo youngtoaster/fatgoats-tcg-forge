@@ -92,7 +92,7 @@ public final class ModCreativeTabs {
 
                         output.accept(ModItems.CARD_MERCHANT_SPAWN_EGG.get());
 
-                        // All 48 cards
+                        // All registered cards
                         for (RegistryObject<Item> cardRo : ModItems.CARDS.values()) {
                             output.accept(cardRo.get());
                         }

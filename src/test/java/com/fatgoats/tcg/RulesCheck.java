@@ -7,7 +7,7 @@ import java.util.List;
 
 public final class RulesCheck {
     public static void main(String[] args) {
-        assert ModCards.ALL.size() == 48 && ModCards.BY_ID.size() == 48;
+        assert ModCards.ALL.size() == 51 && ModCards.BY_ID.size() == 51;
         SequenceCheck.run();
         FlightCheck.main(args);
         ArenaAudioCheck.main(args);

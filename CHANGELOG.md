@@ -1,3 +1,10 @@
+## 28.0.0 · Three Legendary Darren Cards
+
+- Added Darren The Holiday Cheerlord, Darren The Dapper Tycoon, and Darren The Culinary Master as Legendary cards with the same pack, binder, duel, tooltip, foil, Chaos Pack, and Gold Pack pipeline as the existing roster.
+- Each new card has its own quest, relic effects, 3D summon, and flight landscape.
+- The original 53 card-face hashes are unchanged. The card-art manifest now includes the 3 new faces.
+- Install 28.0.0 on clients and servers together (network protocol 8, unchanged).
+
 ## 27.0.0 · Arena & Dueling Menu Overhaul
 
 - Eclipse Colosseum blocks now use obsidian-slate stone, titanium frames, burnished gold trim, and cyan/amber/magenta energy conduits.
