@@ -163,7 +163,16 @@ public class BoosterPackScreen extends VaultScreen {
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.3f));
             return true;
         }
-        if (inRect(mx, my, px + pw / 2 + 10, by, 100, 18)) { onClose(); return true; }
+        if (inRect(mx, my, px + pw / 2 + 10, by, 100, 18)) {
+            boolean allRev = revealed[0] && revealed[1] && revealed[2];
+            if (!allRev) {
+                long now = System.currentTimeMillis();
+                for (int i = 0; i < 3; i++) if (!revealed[i]) { revealed[i] = true; revealMs[i] = now + 170L * i; }
+                return true;
+            }
+            onClose();
+            return true;
+        }
         return super.vaultClicked(mx, my, button);
     }
 

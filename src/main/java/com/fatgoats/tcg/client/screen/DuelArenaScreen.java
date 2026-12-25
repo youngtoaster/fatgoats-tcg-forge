@@ -238,7 +238,8 @@ public class DuelArenaScreen extends VaultScreen {
         // Center VS + Affinity + Momentum Meter
         g.drawCenteredString(font, "VS", px + pw / 2, cy + 36, VaultTheme.GOLD_BRIGHT);
         if (eff != 1.0f) {
-            VaultTheme.drawPill(g, font, px + pw / 2 - font.width(eff > 1f ? "1.35x!" : "0.78x") / 2 - 4, cy + 52, eff > 1f ? "1.35x!" : "0.78x", eff > 1f ? 0x7CE08A : 0xF06A6A);
+            String matchup = Math.round(eff * 100) + "%";
+            VaultTheme.drawPill(g, font, px + pw / 2 - font.width(matchup) / 2 - 4, cy + 52, matchup, eff > 1f ? 0x7CE08A : 0xF06A6A);
         }
         g.drawCenteredString(font, "ULT " + momentum + "%", px + pw / 2, cy + 78, momentum >= 100 ? VaultTheme.FOIL_PINK : VaultTheme.TEXT_AQUA);
         VaultTheme.drawProgressBar(g, px + pw / 2 - 38, cy + 90, 76, 7, momentum / 100f, momentum >= 100 ? 0xF08CE8 : 0x62D6F5);
@@ -300,7 +301,10 @@ public class DuelArenaScreen extends VaultScreen {
         if (inRect(mx, my, sx, by, bw, 18)) { takeMove(0); return true; }
         if (inRect(mx, my, sx + bw + 6, by, bw, 18)) { takeMove(1); return true; }
         if (inRect(mx, my, sx + (bw + 6) * 2, by, bw, 18)) { takeMove(2); return true; }
-        if (inRect(mx, my, sx + (bw + 6) * 3, by, bw, 18)) { takeMove(3); return true; }
+        if (inRect(mx, my, sx + (bw + 6) * 3, by, bw, 18)) {
+            if (momentum >= 100) takeMove(3);
+            return true;
+        }
         return super.vaultClicked(mx, my, button);
     }
 

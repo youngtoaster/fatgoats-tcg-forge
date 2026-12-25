@@ -113,6 +113,10 @@ public final class SpecialTcgBlocks {
                 int zone = resolveVendingZone(pos, facing, hit.getLocation(), held);
 
                 sp.swing(hand, true);
+                if (sp.isShiftKeyDown()) {
+                    ModNetwork.sendToPlayer(sp, S2COpenScreenPacket.gachaOrSpecial(S2COpenScreenPacket.VENDING, pos));
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                }
                 switch (zone) {
                     case ZONE_SELL -> {
                         if (CardHelper.isCard(held)) {
@@ -171,7 +175,11 @@ public final class SpecialTcgBlocks {
                 if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
                 if (!sp.isAlive() || sp.isSpectator()) return InteractionResult.PASS;
                 sp.swing(hand, true);
-                C2SStationActionPacket.handleGacha(sp, sl, pos);
+                if (sp.isShiftKeyDown()) {
+                    ModNetwork.sendToPlayer(sp, S2COpenScreenPacket.gachaOrSpecial(S2COpenScreenPacket.GACHA, pos));
+                } else {
+                    C2SStationActionPacket.handleGacha(sp, sl, pos);
+                }
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

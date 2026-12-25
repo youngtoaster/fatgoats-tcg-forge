@@ -19,6 +19,7 @@
 - Lightning skill text now matches the 38% stun chance.
 - Expired duel challenges notify both players.
 - Menus share a tighter vault header, footer hints and safer inventory pickers. Station block items now explain what they do.
+- Follow-up GUI and station fixes: Admin item buttons no longer fire off-panel, practice ULT requires full charge, challenge timeout no longer runs on the render path, booster Close reveals first, unlock toasts use screen height, duel HUD shows rival skill cooldown, Shift-right-click opens Vending/Gacha screens, arena sounds are registered, merchants spawn on safe ground and despawn when far, collection reset requires a Binder, and table/jumbotron sync now includes energy, statuses and weather.
 - Card face artwork is unchanged.
 - Install 21.0.0 on clients and servers together (network protocol 7, unchanged).
 

@@ -122,5 +122,6 @@
   "item.fatgoats.scratch_ticket": "Lucky Scratch-Off Ticket",
   "item.fatgoats.meteor_beacon": "Cosmic Card Meteor Beacon",
   "item.fatgoats.card_drone": "Orbiting Card Holo-Drone",
-  "block.fatgoats.coliseum_part": "Eclipse Coliseum Structure"
+  "block.fatgoats.coliseum_part": "Eclipse Coliseum Structure",
+  "entity.fatgoats.spectator_seat": "Coliseum Seat"
 }

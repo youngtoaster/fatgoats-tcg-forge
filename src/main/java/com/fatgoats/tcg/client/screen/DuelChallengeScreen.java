@@ -38,11 +38,7 @@ public class DuelChallengeScreen extends VaultScreen {
     @Override
     protected void paint(GuiGraphics g, int mx, int my, float partialTick) {
         long elapsed = System.currentTimeMillis() - openMs;
-        if (elapsed >= TIMEOUT_MS && !answered) {
-            answer(false);
-            return;
-        }
-        float remain = 1f - (elapsed / (float) TIMEOUT_MS);
+        float remain = 1f - Math.min(1f, elapsed / (float) TIMEOUT_MS);
 
         VaultTheme.drawBackdrop(g, width, height);
         VaultTheme.drawPanel(g, px, py, pw, ph, 0xF08CE8);
@@ -86,6 +82,11 @@ public class DuelChallengeScreen extends VaultScreen {
         ModNetwork.sendToServer(new C2SDuelLobbyPacket(
                 accept ? C2SDuelLobbyPacket.ACCEPT : C2SDuelLobbyPacket.FLEE, arenaPos, challengerName));
         if (minecraft != null) minecraft.setScreen(null);
+    }
+
+    @Override
+    public void tick() {
+        if (!answered && System.currentTimeMillis() - openMs >= TIMEOUT_MS) answer(false);
     }
 
     @Override

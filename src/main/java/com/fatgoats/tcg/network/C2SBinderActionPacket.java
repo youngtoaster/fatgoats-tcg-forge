@@ -270,6 +270,21 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                         else data.setPinnedQuestId(pkt.cardId);
                     }
                     case RESET_COLLECTION -> {
+                        boolean holdingBinder = sp.getMainHandItem().is(ModItems.TRADING_CARD_BOOK.get())
+                                || sp.getOffhandItem().is(ModItems.TRADING_CARD_BOOK.get());
+                        boolean hasBinder = holdingBinder;
+                        if (!hasBinder) {
+                            for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
+                                if (sp.getInventory().getItem(i).is(ModItems.TRADING_CARD_BOOK.get())) {
+                                    hasBinder = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (!hasBinder && !sp.isCreative()) {
+                            sp.displayClientMessage(Component.literal("Keep your Collector's Vault Binder to reset a collection.").withStyle(ChatFormatting.RED), true);
+                            return;
+                        }
                         int removedCards = 0;
                         int removedCrowns = 0;
                         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {

@@ -274,7 +274,9 @@ public final class SpecialTcgItems {
                 double mz = sp.getZ() + Math.cos(Math.toRadians(yaw)) * 2.5;
                 CardMerchantEntity m = ModEntities.CARD_MERCHANT.get().create(sl);
                 if (m != null) {
-                    m.moveTo(mx, sp.getY(), mz, yaw + 180f, 0);
+                    var ground = sl.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                            net.minecraft.core.BlockPos.containing(mx, sp.getY(), mz));
+                    m.moveTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, yaw + 180f, 0);
                     sl.addFreshEntity(m);
                 }
                 sl.playSound(null, sp.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.0f, 1.2f);

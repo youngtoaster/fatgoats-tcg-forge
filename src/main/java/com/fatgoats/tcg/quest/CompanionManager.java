@@ -67,6 +67,9 @@ public final class CompanionManager {
 
     public static S2COpenScreenPacket inspect(ServerPlayer sp,InteractionHand hand) {
         ItemStack stack=sp.getItemInHand(hand);
+        if(!CardHelper.isCard(stack) || CardHelper.getDef(stack)==null) {
+            return S2COpenScreenPacket.binder();
+        }
         var open=S2COpenScreenPacket.inspector(CardHelper.getDef(stack).id(),CardHelper.isFoil(stack),CardHelper.getGrade(stack),false);
         UUID receipt=UUID.randomUUID();
         choices.put(sp.getUUID(),new Choice(receipt,hand,stack,sp.level().getGameTime()+1200));

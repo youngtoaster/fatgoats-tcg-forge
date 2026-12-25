@@ -970,7 +970,9 @@ public final class PvPDuelManager {
     }
 
     private static void finishMatch(MinecraftServer server, Duel d, ServerPlayer winner, ServerPlayer loser) {
-        d.lastLog = (d.lpA > 0 ? d.nameA : d.nameB) + " wins!";
+        boolean aWon = d.koA >= DuelRules.MAX_KOS || (d.lpB <= 0 && d.koB < DuelRules.MAX_KOS);
+        if (winner != null) aWon = winner.getUUID().equals(d.idA);
+        d.lastLog = (aWon ? d.nameA : d.nameB) + " wins!";
         broadcastTable(server, d, false);
         cleanupAndRestore(server, d, winner != null ? winner.getUUID() : null);
         if (winner != null) {
@@ -1136,6 +1138,11 @@ public final class PvPDuelManager {
         t.putBoolean("DefModeA", d.defModeA);
         t.putBoolean("DefModeB", d.defModeB);
         t.putInt("Hype", d.hype);
+        t.putInt("EnergyA", d.energyA);
+        t.putInt("EnergyB", d.energyB);
+        t.putString("StatusA", statusString(d, true));
+        t.putString("StatusB", statusString(d, false));
+        t.putString("Weather", DuelRules.Weather.forRound(d.round).code);
         t.putInt("SummonAgeA",SummonSequence.elapsed(d.placedA,now));
         t.putInt("SummonAgeB",SummonSequence.elapsed(d.placedB,now));
         t.putInt("SummonSeqA", d.summonSeqA);

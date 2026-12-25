@@ -80,7 +80,7 @@ public class UnlockToastOverlay implements IGuiOverlay {
         int w = 244;
         int h = 72;
         int x = screenWidth - (int) ((w + 14) * slide);
-        int y = screenWidth < 512 && pinnedId!=null && !pinnedId.isEmpty() ? 58 : 14;
+        int y = screenHeight < 280 && pinnedId!=null && !pinnedId.isEmpty() ? 58 : 14;
 
         VaultTheme.drawPanel(g, x, y, w, h, def.rarity().rgb);
         g.fill(x + 5, y + 4, x + 51, y + 66, 0xFF000000 | def.rarity().rgb);

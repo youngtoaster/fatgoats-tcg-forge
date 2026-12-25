@@ -78,6 +78,7 @@ public class PvPDuelScreen extends VaultScreen {
         int myEnergy = t.contains("MyEnergy") ? t.getInt("MyEnergy") : DuelRules.START_ENERGY;
         int oppEnergy = t.contains("OppEnergy") ? t.getInt("OppEnergy") : DuelRules.START_ENERGY;
         int myCd = t.getInt("MyCd");
+        int oppCd = t.getInt("OppCd");
         String myStatus = t.getString("MyStatus");
         String oppStatus = t.getString("OppStatus");
         DuelRules.Weather weather = DuelRules.Weather.byCode(t.getString("Weather"));
@@ -130,7 +131,7 @@ public class PvPDuelScreen extends VaultScreen {
         VaultTheme.drawStyledButton(g, font, mxBtn, topY + 37, 56, 13, musicOn ? "M ♪ ON" : "M ♪ OFF", musicOn, inRect(mx, my, mxBtn, topY + 37, 56, 13));
         VaultTheme.drawStyledButton(g, font, mxBtn, topY + 51, 72, 13,
                 DuelArenaAudio.crowdEnabled ? "C Crowd ON" : "C Crowd OFF",
-                musicOn && DuelArenaAudio.crowdEnabled, inRect(mx, my, mxBtn, topY + 51, 72, 13));
+                DuelArenaAudio.crowdEnabled, inRect(mx, my, mxBtn, topY + 51, 72, 13));
         VaultTheme.drawStyledButton(g, font, mxBtn, topY + 65, 56, 13, rulesOpen ? "R Hide" : "R Rules", rulesOpen, inRect(mx, my, mxBtn, topY + 65, 56, 13));
 
         if (rulesOpen) {
@@ -180,7 +181,8 @@ public class PvPDuelScreen extends VaultScreen {
 
         if (!pickerOpen) {
             cardPlate(g,barX,barY-28,mcDef,mySlotHp,t.getBoolean("MyGuard"),myDefMode,myStatus,0x54ecff);
-            cardPlate(g,barX+barW-232,barY-28,ocDef,oppSlotHp,t.getBoolean("OppGuard"),t.getBoolean("OppDefMode"),oppStatus,0xff507e);
+            cardPlate(g,barX+barW-232,barY-28,ocDef,oppSlotHp,t.getBoolean("OppGuard"),t.getBoolean("OppDefMode"),
+                    (oppCd > 0 ? "CD:" + oppCd + " " : "") + oppStatus,0xff507e);
         }
 
         g.fill(barX - 1, barY - 1, barX + barW + 1, barY + 29, 0xFF5D4822);
