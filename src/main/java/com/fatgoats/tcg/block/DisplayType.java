@@ -31,7 +31,7 @@ public enum DisplayType {
         return switch (this) {
             case STAND, SLAB_STAND -> Shapes.box(0.125, 0.0, 0.125, 0.875, 0.92, 0.875);
             case GLASS_CASE -> Shapes.box(0.125, 0.0, 0.125, 0.875, 1.0, 0.875);
-            case HOLOGRAM -> Shapes.box(0.125, 0.0, 0.125, 0.875, 0.95, 0.875);
+            case HOLOGRAM -> Shapes.box(0.125, 0.0, 0.125, 0.875, 1.12, 0.875);
             case WALL -> switch (facing) {
                 case NORTH -> Shapes.box(0.1, 0.08, 0.78, 0.9, 0.98, 1.0);
                 case SOUTH -> Shapes.box(0.1, 0.08, 0.0, 0.9, 0.98, 0.22);
@@ -41,7 +41,7 @@ public enum DisplayType {
             };
             case MULTI_CASE -> Shapes.box(0.04, 0.0, 0.04, 0.96, 1.0, 0.96);
             case BINDER -> Shapes.box(0.06, 0.0, 0.06, 0.94, 0.65, 0.94);
-            case HALL_OF_FAME -> Shapes.box(0.06, 0.0, 0.06, 0.94, 1.0, 0.94);
+            case HALL_OF_FAME -> Shapes.box(0.06, 0.0, 0.06, 0.94, 1.52, 0.94);
         };
     }
 }

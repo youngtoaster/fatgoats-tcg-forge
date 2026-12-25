@@ -53,6 +53,9 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             case BINDER -> renderOpenBinder(be, pose, buffers, packedLight, cardLight, packedOverlay, lit, timeSec);
             case HALL_OF_FAME -> renderHallOfFame(be, pose, buffers, packedLight, cardLight, packedOverlay, lit, timeSec);
         }
+        boolean aimed = Minecraft.getInstance().hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                && hit.getBlockPos().equals(be.getBlockPos());
+        ArcadeObjectRenderer.drawIdleBaseGlow(buffers, pose, timeSec, aimed, lit);
 
         // Custom glowing aura ring at base when configured in Display Studio!
         int aura = be.getAuraColor();

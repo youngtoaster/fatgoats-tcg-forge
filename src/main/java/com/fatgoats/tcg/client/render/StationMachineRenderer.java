@@ -76,6 +76,8 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         Direction facing = Direction.NORTH;
         if (state.hasProperty(SpecialTcgBlocks.GachaMachineBlock.FACING)) {
             facing = state.getValue(SpecialTcgBlocks.GachaMachineBlock.FACING);
+        } else if (state.hasProperty(SpecialTcgBlocks.FusionAnvilBlock.FACING)) {
+            facing = state.getValue(SpecialTcgBlocks.FusionAnvilBlock.FACING);
         }
 
         // Check if the local player is aiming directly at this machine!
@@ -97,12 +99,15 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
 
         if (state.getBlock() instanceof SpecialTcgBlocks.GachaMachineBlock) {
             renderGachaMachine(be, pose, buffers, packedLight, overlay, time, anim, elapsed, aimed, myShards);
+        } else if (state.getBlock() instanceof SpecialTcgBlocks.FusionAnvilBlock) {
+            renderFusionAnvil(be, pose, buffers, packedLight, overlay, time, anim, elapsed, aimed);
         } else {
             int hoverZone = (aimed && bhr != null)
                     ? SpecialTcgBlocks.resolveVendingZone(be.getBlockPos(), facing, bhr.getLocation(), held)
                     : SpecialTcgBlocks.ZONE_NONE;
             renderVendingMachine(be, pose, buffers, packedLight, overlay, time, anim, elapsed, hoverZone, held, myShards);
         }
+        ArcadeObjectRenderer.drawIdleBaseGlow(buffers, pose, time, aimed, anim != StationMachineBlockEntity.ANIM_IDLE);
 
         pose.popPose();
     }
@@ -180,7 +185,7 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         float crankDeg;
         if (spinning && t < 1.45f) {
             float p = t / 1.45f;
-            crankDeg = (1f - (1f - p) * (1f - p)) * 1080f;
+            crankDeg = com.fatgoats.tcg.block.PlaceableSupport.ease(p) * 1080f;
         } else {
             crankDeg = 12f * Mth.sin(time * 1.4f);
         }
@@ -370,6 +375,11 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         // ── Heavy Stepped Base & Sleek Obsidian Cabinet Shell ──
         CardRenderUtil.renderBox(obs, pose, -0.47f, 0.0f, -0.45f, 0.47f, 0.08f, 0.45f, 255, 255, 255, 255, light, overlay);
         CardRenderUtil.renderBox(brass, pose, -0.45f, 0.08f, -0.43f, 0.45f, 0.11f, 0.43f, 255, 224, 148, 255, light, overlay);
+        for (float fx : new float[]{-0.46f, 0.38f}) {
+            for (float fz : new float[]{-0.44f, 0.34f}) {
+                CardRenderUtil.renderBox(brass, pose, fx, 0.0f, fz, fx + 0.08f, 0.06f, fz + 0.08f, 255, 214, 120, 255, light, overlay);
+            }
+        }
         CardRenderUtil.renderBox(solid, pose, -0.44f, 0.11f, -0.42f, 0.44f, 1.94f, -0.18f, 18, 22, 36, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.44f, 0.11f, -0.18f, -0.38f, 1.94f, 0.36f, 24, 30, 48, 255, light, overlay);
         CardRenderUtil.renderBox(solid, pose, 0.20f, 0.11f, -0.18f, 0.44f, 1.94f, 0.38f, 24, 30, 48, 255, light, overlay);
@@ -458,15 +468,15 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
             float targetX = buyingGod ? colX[0] : colX[1];
             float targetY = buyingGod ? (shelfY[0] + 0.12f) : (shelfY[1] + 0.12f);
             if (t < 0.55f) {
-                float p = t / 0.55f;
+                float p = com.fatgoats.tcg.block.PlaceableSupport.ease(t / 0.55f);
                 armX = Mth.lerp(p, -0.26f, targetX);
                 armY = Mth.lerp(p, 1.54f, targetY);
             } else if (t < 1.25f) {
-                float p = (t - 0.55f) / 0.70f;
+                float p = com.fatgoats.tcg.block.PlaceableSupport.ease((t - 0.55f) / 0.70f);
                 armX = targetX;
-                armY = Mth.lerp(p * p, targetY, 0.34f);
+                armY = Mth.lerp(p, targetY, 0.34f);
             } else {
-                float p = Math.min(1f, (t - 1.25f) / 0.70f);
+                float p = com.fatgoats.tcg.block.PlaceableSupport.ease(Math.min(1f, (t - 1.25f) / 0.70f));
                 armX = Mth.lerp(p, targetX, -0.26f);
                 armY = Mth.lerp(p, 0.34f, 1.54f);
             }
@@ -534,6 +544,23 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
         CardRenderUtil.renderBox(solid, pose, -0.43f, 1.67f, 0.36f, 0.43f, 1.91f, 0.415f, 12, 16, 28, 255, fb, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.42f, 1.885f, 0.41f, 0.42f, 1.91f, 0.425f, ledR, ledG, ledB, 255, fb, overlay);
         CardRenderUtil.renderBox(solid, pose, -0.42f, 1.67f, 0.41f, 0.42f, 1.695f, 0.425f, ledR, ledG, ledB, 255, fb, overlay);
+        for (int i = 0; i < 8; i++) {
+            float bx = -0.35f + i * 0.10f;
+            boolean lit = Mth.sin((anyActive ? time * 12f : time * 3.2f) - i * 0.65f) > 0.05f;
+            int bulb = lit ? (buyGodActive ? 0xFFD966 : 0x63F3E1) : 0x3A4158;
+            CardRenderUtil.renderBox(solid, pose, bx - 0.016f, 1.905f, 0.418f, bx + 0.016f, 1.938f, 0.448f,
+                    (bulb >> 16) & 255, (bulb >> 8) & 255, bulb & 255, 255, fb, overlay);
+        }
+        pose.pushPose();
+        pose.translate(-0.38f, 2.08f + 0.012f * Mth.sin(time * 2.4f), 0.0f);
+        pose.mulPose(Axis.ZP.rotationDegrees(-18f));
+        CardRenderUtil.renderBox(brass, pose, -0.03f, 0.0f, -0.03f, 0.03f, 0.16f, 0.03f, 255, 220, 130, 255, fb, overlay);
+        pose.popPose();
+        pose.pushPose();
+        pose.translate(0.38f, 2.08f + 0.012f * Mth.sin(time * 2.4f + 1.2f), 0.0f);
+        pose.mulPose(Axis.ZP.rotationDegrees(18f));
+        CardRenderUtil.renderBox(brass, pose, -0.03f, 0.0f, -0.03f, 0.03f, 0.16f, 0.03f, 255, 220, 130, 255, fb, overlay);
+        pose.popPose();
         drawPlaqueText(pose, buffers, "FATGOATS TCG", 0.0f, 1.79f, 0.428f, 0.0086f,
                 buyGodActive ? 0xFFFFE57F : 0xFF63F3E1, 0xFF0A1020);
 
@@ -574,11 +601,12 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
             ResourceLocation packTex = buyingGod ? GOD_TEX : BOOSTER_TEX;
             int burstCol = buyingGod ? 0xFFD966 : 0x62D6F5;
             if (t >= 0.45f && t < 1.25f) {
-                float p = (t - 0.45f) / 0.80f;
+                float p = com.fatgoats.tcg.block.PlaceableSupport.ease((t - 0.45f) / 0.80f);
                 float startX = buyingGod ? colX[0] : colX[1];
                 float startY = buyingGod ? (shelfY[0] + 0.12f) : (shelfY[1] + 0.12f);
-                drawMiniPack3D(buffers, pose, packTex, Mth.lerp(p, startX, -0.10f), Mth.lerp(p * p, startY, 0.30f),
-                        0.14f, 0.18f, 0.28f, p * 45f, fb, overlay);
+                float slideZ = Mth.lerp(p, 0.04f, 0.18f);
+                drawMiniPack3D(buffers, pose, packTex, Mth.lerp(p, startX, -0.10f), Mth.lerp(p, startY, 0.30f),
+                        slideZ, 0.18f, 0.28f, p * 28f, fb, overlay);
             } else if (t >= 1.25f) {
                 float rp = (t - 1.25f) / 1.55f;
                 float fade = rp > 0.78f ? (1f - (rp - 0.78f) / 0.22f) : 1f;
@@ -609,6 +637,8 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
             }
         }
 
+        // Fusion renderer is dispatched separately.
+
         // ── ACTIVE SELL_CARD: Scanner Flash + 16 Shard Burst! (Card flew from hand during intro!) ──
         if (selling) {
             if (t < 0.75f) {
@@ -630,6 +660,70 @@ public class StationMachineRenderer implements BlockEntityRenderer<StationMachin
                 }
             }
         }
+    }
+
+    private void renderFusionAnvil(StationMachineBlockEntity be, PoseStack pose, MultiBufferSource buffers,
+                                   int light, int overlay, float time, int anim, long rawElapsed, boolean aimed) {
+        boolean forging = anim == StationMachineBlockEntity.ANIM_FUSION && rawElapsed < 2800L;
+        float t = forging ? rawElapsed / 1000f : 0f;
+        int fb = CardRenderUtil.FULL_BRIGHT;
+        VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.WHITE));
+        VertexConsumer brass = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.BRASS));
+        VertexConsumer obs = buffers.getBuffer(RenderType.entitySolid(CardRenderUtil.OBSIDIAN_GOLD));
+
+        CardRenderUtil.renderBox(obs, pose, -0.42f, 0.0f, -0.38f, 0.42f, 0.16f, 0.38f, 255, 255, 255, 255, light, overlay);
+        CardRenderUtil.renderBox(brass, pose, -0.36f, 0.16f, -0.32f, 0.36f, 0.24f, 0.32f, 255, 214, 120, 255, light, overlay);
+        CardRenderUtil.renderBox(solid, pose, -0.28f, 0.24f, -0.24f, 0.28f, 0.58f, 0.24f, 42, 28, 62, 255, light, overlay);
+        CardRenderUtil.renderBox(obs, pose, -0.38f, 0.58f, -0.30f, 0.38f, 0.78f, 0.30f, 255, 255, 255, 255, light, overlay);
+        CardRenderUtil.renderBox(brass, pose, -0.40f, 0.76f, -0.18f, 0.40f, 0.84f, 0.18f, 255, 220, 130, 255, light, overlay);
+        CardRenderUtil.renderBox(solid, pose, -0.22f, 0.78f, -0.16f, 0.22f, 0.82f, 0.16f, 18, 16, 28, 255, fb, overlay);
+
+        float hammerY = 1.18f + 0.03f * Mth.sin(time * 2.2f);
+        float hammerRot = 0f;
+        if (forging) {
+            if (t < 0.7f) hammerY = 1.18f + com.fatgoats.tcg.block.PlaceableSupport.ease(t / 0.7f) * 0.28f;
+            else if (t < 1.15f) {
+                float p = com.fatgoats.tcg.block.PlaceableSupport.ease((t - 0.7f) / 0.45f);
+                hammerY = 1.46f - p * 0.52f;
+                hammerRot = p * 18f;
+            } else {
+                hammerY = 0.94f + 0.04f * Mth.sin(t * 18f) * Math.max(0f, 1f - (t - 1.15f));
+            }
+        }
+        pose.pushPose();
+        pose.translate(0.0f, hammerY, 0.0f);
+        pose.mulPose(Axis.ZP.rotationDegrees(hammerRot));
+        CardRenderUtil.renderBox(brass, pose, -0.04f, -0.28f, -0.04f, 0.04f, 0.10f, 0.04f, 210, 170, 90, 255, light, overlay);
+        CardRenderUtil.renderBox(solid, pose, -0.16f, 0.08f, -0.08f, 0.16f, 0.20f, 0.08f, 210, 214, 226, 255, fb, overlay);
+        pose.popPose();
+
+        if (forging) {
+            int col = be.getPrizeColor();
+            float glow = t < 1.15f ? t / 1.15f : Math.max(0f, 1f - (t - 1.15f) / 1.4f);
+            CardRenderUtil.renderBox(buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE)),
+                    pose, -0.20f, 0.82f, -0.14f, 0.20f, 0.90f, 0.14f,
+                    (col >> 16) & 255, (col >> 8) & 255, col & 255, (int) (160 * glow), fb, OverlayTexture.NO_OVERLAY);
+            if (t > 1.05f) {
+                float rp = (t - 1.05f) / 1.5f;
+                drawShockwaveRing(buffers, pose, 0f, 0.92f, 0.22f, 0.12f + rp * 0.7f, col, (int) (220 * (1f - rp)));
+                drawBurstShards(solid, pose, 0f, 1.05f, 0.18f, rp, 16, col, 0xFFD966, fb, overlay);
+                if (!be.getPrizeCardId().isEmpty()) {
+                    CardDefinition def = ModCards.get(be.getPrizeCardId());
+                    if (def != null) {
+                        pose.pushPose();
+                        pose.translate(0f, 1.18f + 0.08f * Mth.sin(t * 6f), 0.28f);
+                        pose.mulPose(Axis.YP.rotationDegrees(t * 80f));
+                        pose.scale(0.42f, 0.42f, 0.42f);
+                        CardRenderUtil.renderCard3D(pose, buffers, def, false, be.isPrizeFoil(), 0, fb, overlay, time);
+                        pose.popPose();
+                    }
+                }
+            }
+        } else if (aimed) {
+            drawGlowFrame(buffers, pose, -0.30f, 0.76f, 0.30f, 0.90f, 0.32f, 0xFFFFD966, time);
+            drawPlaqueText(pose, buffers, "RMB · FUSE CARDS", 0f, 1.08f, 0.42f, 0.0064f, 0xFFFFD966, 0xEE0A0E1C);
+        }
+        drawPlaqueText(pose, buffers, "FUSION ANVIL", 0f, 0.40f, 0.28f, 0.0054f, 0xFFF5D07A, 0xEE0B1021);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════

@@ -55,6 +55,7 @@ public class SpectacleBlockEntityRenderer implements BlockEntityRenderer<Spectac
             case STREAK_KIOSK -> SpectacleRendererB.renderStreakKiosk(font, be, pose, buffers, light, overlay, time, aimed);
             case PHOTO_BOOTH -> SpectacleRendererB.renderPhotoBooth(font, be, pose, buffers, light, overlay, time, aimed);
         }
+        ArcadeObjectRenderer.drawIdleBaseGlow(buffers, pose, time, aimed, be.getAnimKind() != 0);
 
         pose.popPose();
     }

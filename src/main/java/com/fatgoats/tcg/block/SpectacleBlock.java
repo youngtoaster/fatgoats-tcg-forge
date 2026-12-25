@@ -44,7 +44,10 @@ public class SpectacleBlock extends Block implements EntityBlock {
     public SpectacleBlockType getType() { return type; }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
-    @Nullable @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) { return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()); }
+    @Nullable @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        if (!PlaceableSupport.hasHeadroom(ctx.getLevel(), ctx.getClickedPos(), type.height)) return null;
+        return defaultBlockState().setValue(FACING, PlaceableSupport.facingPlayer(ctx));
+    }
     @Override public BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACING, r.rotate(s.getValue(FACING))); }
     @Override public BlockState mirror(BlockState s, Mirror m) { return s.rotate(m.getRotation(s.getValue(FACING))); }
     @Override public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return shape; }

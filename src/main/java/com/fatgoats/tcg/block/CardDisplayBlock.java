@@ -55,10 +55,12 @@ public class CardDisplayBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        Direction dir = ctx.getHorizontalDirection().getOpposite();
+        Direction dir = PlaceableSupport.facingPlayer(ctx);
         if (displayType == DisplayType.WALL && ctx.getClickedFace().getAxis().isHorizontal()) {
             dir = ctx.getClickedFace();
         }
+        double height = displayType == DisplayType.HALL_OF_FAME ? 1.55 : (displayType == DisplayType.HOLOGRAM ? 1.15 : 1.0);
+        if (!PlaceableSupport.hasHeadroom(ctx.getLevel(), ctx.getClickedPos(), height)) return null;
         return defaultBlockState().setValue(FACING, dir).setValue(LIT, displayType == DisplayType.HOLOGRAM);
     }
 

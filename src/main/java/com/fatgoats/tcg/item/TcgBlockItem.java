@@ -2,11 +2,14 @@ package com.fatgoats.tcg.item;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import com.fatgoats.tcg.block.PlaceableSupport;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -62,6 +65,13 @@ public class TcgBlockItem extends BlockItem {
 
     public TcgBlockItem(Block block, Properties props) {
         super(block, props);
+    }
+
+    @Override
+    protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
+        boolean placed = super.placeBlock(context, state);
+        if (placed) PlaceableSupport.playPlaceFx(context.getLevel(), context.getClickedPos());
+        return placed;
     }
 
     @Override

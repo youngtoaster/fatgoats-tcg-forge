@@ -8,7 +8,10 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,7 +61,21 @@ public class ArcadeObjectRenderer implements BlockEntityRenderer<ArcadeObjectBlo
             case APPRAISAL_DESK -> ArcadeShopRenderers.renderAppraisalDesk(font, be, pose, buffers, light, overlay, time, aimed);
             case PACK_RIPPER -> ArcadeShopRenderers.renderPackRipper(font, be, pose, buffers, light, overlay, time, aimed);
         }
+        drawIdleBaseGlow(buffers, pose, time, aimed, be.getAnimKind() != 0);
 
         pose.popPose();
+    }
+
+    static void drawIdleBaseGlow(MultiBufferSource buffers, PoseStack pose, float time, boolean aimed, boolean active) {
+        float pulse = 0.55f + 0.45f * Mth.sin(time * (active ? 8f : 2.4f));
+        int a = (int) ((aimed || active ? 150 : 70) * pulse);
+        int r = active ? 255 : 99;
+        int g = active ? 214 : 230;
+        int b = active ? 110 : 245;
+        var vc = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
+        CardRenderUtil.renderBox(vc, pose, -0.48f, 0.0f, -0.48f, 0.48f, 0.018f, -0.44f, r, g, b, a, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        CardRenderUtil.renderBox(vc, pose, -0.48f, 0.0f, 0.44f, 0.48f, 0.018f, 0.48f, r, g, b, a, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        CardRenderUtil.renderBox(vc, pose, -0.48f, 0.0f, -0.44f, -0.44f, 0.018f, 0.44f, r, g, b, a, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        CardRenderUtil.renderBox(vc, pose, 0.44f, 0.0f, -0.44f, 0.48f, 0.018f, 0.44f, r, g, b, a, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
 }

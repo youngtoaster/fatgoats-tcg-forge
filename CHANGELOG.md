@@ -1,3 +1,12 @@
+## 26.0.0 · Placeable Station Overhaul
+
+- Vending Machine, Gacha, Fusion Anvil, arcade machines, spectacle stations, displays, racks, tables, and fixtures now face the player, check headroom for tall models, and play a placement chime with particles.
+- Fusion Anvil is a facing animated forge with a hammer strike, energy burst, and card reveal.
+- Vending Machine gained brass feet, goat-horn finials, chasing marquee bulbs, and smoother coil/gantry/chute timing.
+- Every arcade, spectacle, and display station now has an idle/use base glow so interactions read clearly in-world.
+- Card face artwork is unchanged.
+- Install 26.0.0 on clients and servers together (network protocol 8, unchanged).
+
 ## 25.0.0 · Chaos Overlays & Solid Gold Editions
 
 - Chaos Pack pulls now carry an exclusive crackling void/magenta overlay with rift accents and a shimmering chaos glint.

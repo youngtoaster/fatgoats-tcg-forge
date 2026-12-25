@@ -95,7 +95,10 @@ public final class SpecialTcgBlocks {
         }
 
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
-        @Nullable @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) { return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()); }
+        @Nullable @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            if (!PlaceableSupport.hasHeadroom(ctx.getLevel(), ctx.getClickedPos(), 2.04)) return null;
+            return defaultBlockState().setValue(FACING, PlaceableSupport.facingPlayer(ctx));
+        }
         @Override public BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACING, r.rotate(s.getValue(FACING))); }
         @Override public BlockState mirror(BlockState s, Mirror m) { return s.rotate(m.getRotation(s.getValue(FACING))); }
         @Override public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return VENDING_SHAPE; }
@@ -135,11 +138,29 @@ public final class SpecialTcgBlocks {
     }
 
     /** #9 Card Fusion Anvil — Fuse 2 same-rarity cards into a higher-rarity or Foil card! */
-    public static class FusionAnvilBlock extends Block {
-        public FusionAnvilBlock(Properties p) { super(p); }
+    public static class FusionAnvilBlock extends Block implements EntityBlock {
+        public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+        private static final VoxelShape ANVIL_SHAPE = Shapes.or(
+                Shapes.box(0.08, 0.0, 0.12, 0.92, 0.28, 0.88),
+                Shapes.box(0.18, 0.28, 0.22, 0.82, 0.62, 0.78),
+                Shapes.box(0.12, 0.62, 0.18, 0.88, 0.92, 0.82)
+        );
 
-        @Override
-        public RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
+        public FusionAnvilBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
+        @Nullable @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            return defaultBlockState().setValue(FACING, PlaceableSupport.facingPlayer(ctx));
+        }
+        @Override public BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACING, r.rotate(s.getValue(FACING))); }
+        @Override public BlockState mirror(BlockState s, Mirror m) { return s.rotate(m.getRotation(s.getValue(FACING))); }
+        @Override public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return ANVIL_SHAPE; }
+        @Override public VoxelShape getCollisionShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return ANVIL_SHAPE; }
+        @Override public RenderShape getRenderShape(BlockState s) { return RenderShape.ENTITYBLOCK_ANIMATED; }
+        @Nullable @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new StationMachineBlockEntity(pos, state); }
 
         @Override
         public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
@@ -161,7 +182,10 @@ public final class SpecialTcgBlocks {
         }
 
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
-        @Nullable @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) { return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()); }
+        @Nullable @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            if (!PlaceableSupport.hasHeadroom(ctx.getLevel(), ctx.getClickedPos(), 1.92)) return null;
+            return defaultBlockState().setValue(FACING, PlaceableSupport.facingPlayer(ctx));
+        }
         @Override public BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACING, r.rotate(s.getValue(FACING))); }
         @Override public BlockState mirror(BlockState s, Mirror m) { return s.rotate(m.getRotation(s.getValue(FACING))); }
         @Override public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return GACHA_SHAPE; }

@@ -38,7 +38,8 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("station_machine", () -> BlockEntityType.Builder.of(
                     StationMachineBlockEntity::new,
                     ModBlocks.GACHA_MACHINE.get(),
-                    ModBlocks.VENDING_STAND.get()
+                    ModBlocks.VENDING_STAND.get(),
+                    ModBlocks.FUSION_ANVIL.get()
             ).build(null));
 
     public static final RegistryObject<BlockEntityType<ArcadeObjectBlockEntity>> ARCADE_OBJECT =
