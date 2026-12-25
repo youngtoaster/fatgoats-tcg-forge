@@ -47,7 +47,7 @@ public final class SpectacleRendererA {
                     pose.translate(rx, ry + 0.12f, rz);
                     pose.mulPose(Axis.YP.rotationDegrees(time * 75f + i * 120f));
                     pose.scale(0.28f, 0.28f, 0.28f);
-                    CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(s), CardHelper.getGrade(s), fb, overlay, time);
+                    CardRenderUtil.renderCard3D(pose, buffers, def, false, CardHelper.isFoil(s), CardHelper.getGrade(s), fb, overlay, time, CardHelper.getFinish(s));
                     pose.popPose();
                 }
             }

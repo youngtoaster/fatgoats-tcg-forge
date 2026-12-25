@@ -19,6 +19,20 @@ public final class CardHelper {
     public static final String TAG_GRADE = "Grade"; // 0 = ungraded, 1..10 = graded slab
     public static final String TAG_SLEEVE = "Sleeve"; // 0 = none, 1=Clear, 2=Gold, 3=Crimson, 4=Galaxy
     public static final String TAG_PRESTIGE = "Prestige"; // 0 = normal, 1..3 = Prismatic ★1..★3
+    public static final String TAG_CHAOS = "Chaos";
+    public static final String TAG_GOLD = "Gold";
+
+    public enum CardFinish {
+        NONE, CHAOS, GOLD;
+
+        public int id() {
+            return this == CHAOS ? 1 : this == GOLD ? 2 : 0;
+        }
+
+        public static CardFinish fromId(int id) {
+            return id == 1 ? CHAOS : id == 2 ? GOLD : NONE;
+        }
+    }
 
     public static int getPrestige(ItemStack stack) {
         CompoundTag tag = stack.getTag();
@@ -112,6 +126,40 @@ public final class CardHelper {
         return !stack.isEmpty() && stack.getItem() instanceof TradingCardItem;
     }
 
+    public static boolean isTrophyPhoto(ItemStack stack) {
+        return isCard(stack) && stack.hasTag() && stack.getTag().contains("PhotoOwner");
+    }
+
+    /** Raw playable copies: not photos, graded slabs, sleeves, or prismatic cards. */
+    public static boolean isRawCollectible(ItemStack stack) {
+        return isCard(stack) && !isTrophyPhoto(stack)
+                && getGrade(stack) == 0 && getSleeve(stack) == 0 && getPrestige(stack) == 0;
+    }
+
+    public static boolean canDeposit(ItemStack stack) {
+        return isRawCollectible(stack) && getFinish(stack) == CardFinish.NONE;
+    }
+
+    public static boolean canConsumeAsMaterial(ItemStack stack) {
+        return isRawCollectible(stack);
+    }
+
+    /** Split exactly one copy off a stack, leaving the rest in place. */
+    public static ItemStack takeOne(ItemStack stack) {
+        if (stack.isEmpty()) return ItemStack.EMPTY;
+        ItemStack one = stack.copy();
+        one.setCount(1);
+        stack.shrink(1);
+        return one;
+    }
+
+    public static ItemStack copyPreserving(ItemStack source) {
+        if (source.isEmpty()) return ItemStack.EMPTY;
+        ItemStack copy = source.copy();
+        copy.setCount(1);
+        return copy;
+    }
+
     public static CardDefinition getDef(ItemStack stack) {
         if (stack.getItem() instanceof TradingCardItem cardItem) {
             return cardItem.getCardDef();
@@ -152,6 +200,58 @@ public final class CardHelper {
         } else if (stack.hasTag()) {
             stack.getTag().remove(TAG_GRADE);
         }
+    }
+
+    public static boolean isChaos(ItemStack stack) {
+        return isCard(stack) && stack.hasTag() && stack.getTag().getBoolean(TAG_CHAOS);
+    }
+
+    public static boolean isGold(ItemStack stack) {
+        return isCard(stack) && stack.hasTag() && stack.getTag().getBoolean(TAG_GOLD);
+    }
+
+    public static CardFinish getFinish(ItemStack stack) {
+        if (isGold(stack)) return CardFinish.GOLD;
+        if (isChaos(stack)) return CardFinish.CHAOS;
+        return CardFinish.NONE;
+    }
+
+    public static void setChaos(ItemStack stack, boolean chaos) {
+        if (!isCard(stack)) return;
+        if (chaos) {
+            stack.getOrCreateTag().putBoolean(TAG_CHAOS, true);
+            stack.getTag().remove(TAG_GOLD);
+        } else if (stack.hasTag()) {
+            stack.getTag().remove(TAG_CHAOS);
+        }
+    }
+
+    public static void setGold(ItemStack stack, boolean gold) {
+        if (!isCard(stack)) return;
+        if (gold) {
+            stack.getOrCreateTag().putBoolean(TAG_GOLD, true);
+            stack.getTag().remove(TAG_CHAOS);
+        } else if (stack.hasTag()) {
+            stack.getTag().remove(TAG_GOLD);
+        }
+    }
+
+    public static void setFinish(ItemStack stack, CardFinish finish) {
+        if (finish == CardFinish.GOLD) setGold(stack, true);
+        else if (finish == CardFinish.CHAOS) setChaos(stack, true);
+        else {
+            setGold(stack, false);
+            setChaos(stack, false);
+        }
+    }
+
+    public static void copyFinish(ItemStack source, ItemStack dest) {
+        setFinish(dest, getFinish(source));
+    }
+
+    public static ItemStack applyFinish(ItemStack stack, CardFinish finish) {
+        setFinish(stack, finish);
+        return stack;
     }
 
     public static ItemStack createStack(String cardId, int count, boolean foil, int grade) {

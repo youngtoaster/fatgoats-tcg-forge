@@ -151,7 +151,7 @@ public final class PvPDuelManager {
             this.origPosA = a.position();
             this.origPosB = tablePadPos(pos, false);
             this.startTick = startTick;
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 8; i++) {
                 CardDefinition c = this.npcDiff >= 1 ? ModCards.randomWeighted(RNG) : ModCards.random(RNG);
                 npcDeck.add(c.id());
             }
@@ -301,7 +301,14 @@ public final class PvPDuelManager {
         MinecraftServer server = event.getServer();
         long now = server.overworld().getGameTime();
 
-        CHALLENGES_BY_TARGET.entrySet().removeIf(e -> now > e.getValue().expireTick());
+        CHALLENGES_BY_TARGET.entrySet().removeIf(e -> {
+            if (now <= e.getValue().expireTick()) return false;
+            ServerPlayer target = server.getPlayerList().getPlayer(e.getKey());
+            ServerPlayer challenger = server.getPlayerList().getPlayer(e.getValue().challengerId());
+            if (target != null) target.displayClientMessage(Component.literal("Duel challenge expired.").withStyle(ChatFormatting.GRAY), true);
+            if (challenger != null) challenger.displayClientMessage(Component.literal("Your duel challenge expired.").withStyle(ChatFormatting.GRAY), true);
+            return true;
+        });
 
         // Animate ejected duelists shooting out of the Duel Field in a parabolic arc!
         if (!EXITING.isEmpty()) {
@@ -447,9 +454,20 @@ public final class PvPDuelManager {
     }
 
     private static void summonNpcCard(Duel d, ServerLevel sl) {
-        String id = d.npcDeck.isEmpty() ? ModCards.randomWeighted(RNG).id() : d.npcDeck.remove(0);
-        CardDefinition def = ModCards.get(id);
-        if (def == null) def = ModCards.random(RNG);
+        List<CardDefinition> npcRoster = new ArrayList<>();
+        for (String deckId : d.npcDeck) {
+            CardDefinition c = ModCards.get(deckId);
+            if (c != null) npcRoster.add(c);
+        }
+        if (npcRoster.isEmpty()) npcRoster.add(ModCards.randomWeighted(RNG));
+        CardDefinition def = npcRoster.get(0);
+        int cost = DuelRules.effectiveSummonCost(def, npcRoster, d.energyB);
+        if (cost > d.energyB) {
+            def = npcRoster.stream().min(java.util.Comparator.comparingInt(c -> DuelRules.summonCost(c.rarity()))).orElse(def);
+            cost = DuelRules.effectiveSummonCost(def, npcRoster, d.energyB);
+        }
+        d.npcDeck.remove(def.id());
+        d.energyB = Math.max(0, d.energyB - cost);
         d.cardB = def.id();
         d.slotHpB = Math.max(400, Math.round(def.hp() * NPC_MULT[d.npcDiff]));
         d.defModeB = false;
@@ -952,7 +970,9 @@ public final class PvPDuelManager {
     }
 
     private static void finishMatch(MinecraftServer server, Duel d, ServerPlayer winner, ServerPlayer loser) {
-        d.lastLog = (d.lpA > 0 ? d.nameA : d.nameB) + " wins!";
+        boolean aWon = d.koA >= DuelRules.MAX_KOS || (d.lpB <= 0 && d.koB < DuelRules.MAX_KOS);
+        if (winner != null) aWon = winner.getUUID().equals(d.idA);
+        d.lastLog = (aWon ? d.nameA : d.nameB) + " wins!";
         broadcastTable(server, d, false);
         cleanupAndRestore(server, d, winner != null ? winner.getUUID() : null);
         if (winner != null) {
@@ -1118,6 +1138,11 @@ public final class PvPDuelManager {
         t.putBoolean("DefModeA", d.defModeA);
         t.putBoolean("DefModeB", d.defModeB);
         t.putInt("Hype", d.hype);
+        t.putInt("EnergyA", d.energyA);
+        t.putInt("EnergyB", d.energyB);
+        t.putString("StatusA", statusString(d, true));
+        t.putString("StatusB", statusString(d, false));
+        t.putString("Weather", DuelRules.Weather.forRound(d.round).code);
         t.putInt("SummonAgeA",SummonSequence.elapsed(d.placedA,now));
         t.putInt("SummonAgeB",SummonSequence.elapsed(d.placedB,now));
         t.putInt("SummonSeqA", d.summonSeqA);

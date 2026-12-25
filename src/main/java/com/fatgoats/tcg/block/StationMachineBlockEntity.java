@@ -24,9 +24,10 @@ public class StationMachineBlockEntity extends BlockEntity {
     public static final int ANIM_BUY_PACK = 2;
     public static final int ANIM_BUY_GOD = 3;
     public static final int ANIM_SELL_CARD = 4;
+    public static final int ANIM_FUSION = 5;
 
     /** Duration (ms) of the player coin-insert / card-slide intro before the machine activates. */
-    public static final long COIN_INSERT_MS = 650L;
+    public static final long COIN_INSERT_MS = 780L;
 
     private int animKind = ANIM_IDLE;
     private int animSeq = 0;

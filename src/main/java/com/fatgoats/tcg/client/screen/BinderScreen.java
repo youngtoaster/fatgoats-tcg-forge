@@ -371,7 +371,7 @@ public class BinderScreen extends VaultScreen {
                 VaultTheme.drawCardThumb(g, font, def, cx, cy, thumbW, thumbH,
                         unlocked, ClientCache.DATA.isFoil(def.id()),
                         ClientCache.DATA.getStoredCount(def.id()), 0, hov,
-                        ClientCache.DATA.isInSquad(def.id()), sel);
+                        ClientCache.DATA.isInSquad(def.id()), sel, ClientCache.DATA.getFinish(def.id()));
 
                 g.drawCenteredString(font, unlocked ? VaultTheme.truncate(font, def.name(), thumbW + 4) : "Locked",
                         cx + thumbW / 2, cy + thumbH + 2, unlocked ? (hov ? VaultTheme.GOLD_BRIGHT : VaultTheme.TEXT_WHITE) : VaultTheme.TEXT_DIM);
@@ -404,6 +404,7 @@ public class BinderScreen extends VaultScreen {
         boolean foil = ClientCache.DATA.isFoil(def.id());
         boolean inSquad = ClientCache.DATA.isInSquad(def.id());
         int stored = ClientCache.DATA.getStoredCount(def.id());
+        int storedFoil = ClientCache.DATA.getStoredFoilCount(def.id());
         int accent = unlocked ? def.rarity().rgb : 0x454B63;
 
         VaultTheme.drawSubPanel(g, railX, railY, railW, railH, accent);
@@ -449,7 +450,8 @@ public class BinderScreen extends VaultScreen {
             pose.mulPose(Axis.YP.rotationDegrees((float) Math.sin(timeSec * 1.7f) * 16f));
             MultiBufferSource.BufferSource buf = g.bufferSource();
             CardRenderUtil.renderCard3D(pose, buf, def, !unlocked, foil && unlocked, 0,
-                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
+                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec,
+                    unlocked ? ClientCache.DATA.getFinish(def.id()) : CardHelper.CardFinish.NONE);
             buf.endBatch();
             pose.popPose();
             CardRenderUtil.endBrightGuiCard();
@@ -488,7 +490,8 @@ public class BinderScreen extends VaultScreen {
                 g.drawString(font, lines.get(i), railX + 6, statTop + 2 + i * 9, VaultTheme.GOLD_BRIGHT, false);
             }
             if (stored > 0) {
-                g.drawString(font, "x" + stored + " stored", railX + 6, statTop + 20, VaultTheme.TEXT_AQUA, false);
+                String storedLabel = storedFoil > 0 ? ("x" + stored + " stored · " + storedFoil + " foil") : ("x" + stored + " stored");
+                g.drawString(font, VaultTheme.truncate(font, storedLabel, railW - 12), railX + 6, statTop + 20, VaultTheme.TEXT_AQUA, false);
             }
         }
 
@@ -597,7 +600,8 @@ public class BinderScreen extends VaultScreen {
     private void drawHeroForgeCard(GuiGraphics g, int x, int y, int w, int h, ResourceLocation icon, String title, String desc, int cost, boolean canBuy, int mx, int my) {
         boolean hov = inRect(mx, my, x, y, w, h);
         VaultTheme.drawSubPanel(g, x, y, w, h, canBuy ? (hov ? 0xFFF7D782 : 0xD9A441) : 0x353B52);
-        g.blit(icon, x + 5, y + 4, 0, 0, 22, 22, 22, 22);
+        int tex = icon.getPath().contains("pack") ? 64 : 32;
+        g.blit(icon, x + 5, y + 4, 22, 22, 0, 0, tex, tex, tex, tex);
         g.drawString(font, title, x + 31, y + 5, canBuy ? VaultTheme.GOLD_BRIGHT : VaultTheme.TEXT_MUTED, false);
         g.drawString(font, VaultTheme.truncate(font, desc, w - 92), x + 31, y + 17, VaultTheme.TEXT_MUTED, false);
         VaultTheme.drawStyledButton(g, font, x + w - 56, y + 7, 50, 16, cost + " Sh.", canBuy, canBuy && hov);

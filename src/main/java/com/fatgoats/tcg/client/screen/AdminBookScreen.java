@@ -241,6 +241,7 @@ public class AdminBookScreen extends VaultScreen {
                 int r = i / cols, c = i % cols;
                 int x = px + 14 + c * (bw + gap);
                 int y = sy + r * (bh + gap);
+                if (y + bh > py + ph - 26) break;
                 if (inRect(mx, my, x, y, bw, bh)) {
                     send(C2SAdminActionPacket.GIVE_ITEM, tgt, ITEM_BUTTONS[i][1]);
                     return true;

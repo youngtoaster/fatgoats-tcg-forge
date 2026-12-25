@@ -158,7 +158,7 @@ public class CardUnlockScreen extends VaultScreen {
         MultiBufferSource.BufferSource buf = g.bufferSource();
         float timeSec = com.fatgoats.tcg.client.screen.VaultTheme.seconds();
         CardRenderUtil.renderCard3D(pose, buf, def, false, foil, 0,
-                CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
+                CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec, ClientCache.DATA.getFinish(def.id()));
         buf.endBatch();
         pose.popPose();
         CardRenderUtil.endBrightGuiCard();

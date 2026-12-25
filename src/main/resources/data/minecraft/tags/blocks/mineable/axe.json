@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "fatgoats:card_display_stand",
+    "fatgoats:card_wall_display",
+    "fatgoats:card_glass_case",
+    "fatgoats:card_slab_display",
+    "fatgoats:card_multi_case",
+    "fatgoats:display_binder",
+    "fatgoats:trade_table",
+    "fatgoats:auction_podium",
+    "fatgoats:booster_rack",
+    "fatgoats:appraisal_desk",
+    "fatgoats:bounty_board",
+    "fatgoats:arena_bleacher"
+  ]
+}

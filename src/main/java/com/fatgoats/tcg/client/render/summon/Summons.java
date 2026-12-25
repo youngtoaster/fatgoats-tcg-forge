@@ -383,8 +383,12 @@ public final class Summons extends Figures {
                 case mikey -> sword(RED,20,1.3);
                 case jacob_ark_survivor -> {tilt(52);line(WOOD,0,-9,0,0,39,0,1.6);thorn(STEEL,0,39,0,0,51,0,4);}
                 case devin_rat_king -> {box(0xffcc44,0,3,5,7,4,4);bead(WOOD,2,4,9,1.6);}
-                case jewcob_the_celebrant -> {line(GOLD,0,-5,2,0,12,2,1);ball(GOLD,0,12,2,6,5,6);}
-                default -> {}
+            case jewcob_the_celebrant -> {line(GOLD,0,-5,2,0,12,2,1);ball(GOLD,0,12,2,6,5,6);}
+            case darren_dapper_tycoon -> {
+                line(0x6a4324,0,-8,2,0,28,2,1.8);
+                jewel(GOLD,0,28,2,3.2);
+            }
+            default -> {}
             }
             return;
         }
@@ -507,6 +511,19 @@ public final class Summons extends Figures {
             case devin_colorado_kid -> {box(INK,-9,3,5,12,5,4);bead(RED,-3,4,9,2);box(WHITE,-15,4,9,3,1,1);box(WHITE,-15,4,9,1,3,1);}
             case toaster_paper_bag_vigilante,mikey_bear,devin_over_indulged,toaster_sage_toads,
                  yungdoor,fatgoats_brotherhood -> {} // Two-handed and scenic poses.
+            case darren_holiday_cheerlord -> {
+                box(0xd8a03a,0,4,4,6,14,5);
+                disc(0xf0d48a,0,12,4,4,2);
+                bead(0xffe7a0,0,8,7,2.2);
+            }
+            case darren_culinary_master -> {
+                line(WOOD,0,-6,2,0,22,2,1.7);
+                oval(WOOD,0,24,2,5,7,2,0);
+            }
+            case darren_dapper_tycoon -> {
+                disc(GOLD,0,2,4,4,1.4);
+                line(GOLD,0,2,4,0,8,4,0.8);
+            }
         }
     }
 

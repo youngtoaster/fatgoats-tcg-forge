@@ -151,6 +151,8 @@ public final class CrackerShowManager {
                     owner.level().playSound(null, owner.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.95f, 1.2f);
                     owner.displayClientMessage(Component.literal("✦ SHATTERED PSA " + c.oldGrade() + " slab! "
                             + c.cardName() + " is raw & ready to re-grade!").withStyle(ChatFormatting.YELLOW), true);
+                } else {
+                    PendingDelivery.give(server, c.ownerId(), c.rawReward());
                 }
                 SHOWS.remove(c);
             }

@@ -56,7 +56,7 @@ public record C2SUseCardToolPacket(int toolKind, int invSlot) {
             if (sp == null || !(sp.level() instanceof ServerLevel sl)) return;
             if (pkt.invSlot < 0 || pkt.invSlot >= sp.getInventory().getContainerSize()) return;
             ItemStack target = sp.getInventory().getItem(pkt.invSlot);
-            if (!CardHelper.isCard(target)) return;
+            if (!CardHelper.isCard(target) || CardHelper.isTrophyPhoto(target)) return;
             CardDefinition def = CardHelper.getDef(target);
             if (def == null) return;
 
@@ -66,7 +66,9 @@ public record C2SUseCardToolPacket(int toolKind, int invSlot) {
                     if (oldG < 1 || oldG >= 10) return;
                     if (!sp.isCreative() && !consume(sp, ModItems.CARD_RESTORER.get())) return;
                     int newG = oldG + 1;
-                    CardHelper.setGrade(target, newG);
+                    ItemStack one = target.getCount() > 1 ? CardHelper.takeOne(target) : target;
+                    CardHelper.setGrade(one, newG);
+                    if (one != target && !sp.getInventory().add(one)) sp.drop(one, false);
                     sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, sp.getX(), sp.getY() + 1.2, sp.getZ(), 24, 0.4, 0.4, 0.4, 0.1);
                     sl.playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.35f);
                     sp.displayClientMessage(Component.literal("✦ Restored " + def.name() + ": PSA " + oldG + " → PSA " + newG + "!").withStyle(ChatFormatting.GREEN), true);
@@ -74,7 +76,10 @@ public record C2SUseCardToolPacket(int toolKind, int invSlot) {
                 case FOIL_SPRAY -> {
                     if (CardHelper.isFoil(target)) return;
                     if (!sp.isCreative() && !consume(sp, ModItems.FOIL_SPRAY.get())) return;
-                    CardHelper.setFoil(target, true);
+                    ItemStack one = target.getCount() > 1 ? CardHelper.takeOne(target) : target;
+                    CardHelper.setFoil(one, true);
+                    if (one != target && !sp.getInventory().add(one)) sp.drop(one, false);
+                    target = one;
                     sp.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> d.setFoil(def.id()));
                     CapabilityEvents.sync(sp);
                     sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, sp.getX(), sp.getY() + 1.2, sp.getZ(), 28, 0.45, 0.45, 0.45, 0.14);
@@ -140,10 +145,13 @@ public record C2SUseCardToolPacket(int toolKind, int invSlot) {
                         var tag = staff.getOrCreateTag();
                         ItemStack ret = CardHelper.createStack(prev, tag.getBoolean(RelicStaffItem.TAG_FOIL), tag.getInt(RelicStaffItem.TAG_GRADE));
                         CardHelper.setSleeve(ret,tag.getInt("SocketSleeve"));
+                        CardHelper.setPrestige(ret, tag.getInt("SocketPrestige"));
+                        CardHelper.setFinish(ret, RelicStaffItem.getSocketedFinish(staff));
                         if (!sp.getInventory().add(ret)) sp.drop(ret, false);
                     }
-                    RelicStaffItem.socketCard(staff, def, CardHelper.isFoil(target), CardHelper.getGrade(target));
+                    RelicStaffItem.socketCard(staff, def, CardHelper.isFoil(target), CardHelper.getGrade(target), CardHelper.getFinish(target));
                     staff.getOrCreateTag().putInt("SocketSleeve",CardHelper.getSleeve(target));
+                    staff.getOrCreateTag().putInt("SocketPrestige", CardHelper.getPrestige(target));
                     if (!sp.isCreative()) target.shrink(1);
                     sl.sendParticles(ParticleTypes.ENCHANT, sp.getX(), sp.getY() + 1.3, sp.getZ(), 32, 0.4, 0.5, 0.4, 0.25);
                     sl.playSound(null, sp.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.9f, 1.35f);

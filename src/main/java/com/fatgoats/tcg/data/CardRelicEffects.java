@@ -277,6 +277,24 @@ public final class CardRelicEffects {
                 eff(p, MobEffects.DAMAGE_BOOST, 45, 0);
                 if (sprinting) trail(p, ParticleTypes.CRIT);
             }
+            case "darren_holiday_cheerlord" -> {
+                eff(p, MobEffects.REGENERATION, 45, 0);
+                eff(p, MobEffects.FIRE_RESISTANCE, 45, 0);
+                eff(p, MobEffects.LUCK, 45, 0);
+                if (sprinting) trail(p, ParticleTypes.HAPPY_VILLAGER);
+            }
+            case "darren_dapper_tycoon" -> {
+                eff(p, MobEffects.DAMAGE_RESISTANCE, 45, 0);
+                eff(p, MobEffects.LUCK, 45, 1);
+                eff(p, MobEffects.HERO_OF_THE_VILLAGE, 45, 0);
+                if (sprinting) trail(p, ParticleTypes.WAX_ON);
+            }
+            case "darren_culinary_master" -> {
+                eff(p, MobEffects.FIRE_RESISTANCE, 45, 0);
+                eff(p, MobEffects.SATURATION, 45, 0);
+                eff(p, MobEffects.DIG_SPEED, 45, 0);
+                if (sprinting) trail(p, ParticleTypes.FLAME);
+            }
             default -> {}
         }
     }

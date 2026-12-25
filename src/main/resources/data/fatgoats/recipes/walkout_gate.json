@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "gXg",
+    "IBI",
+    "III"
+  ],
+  "key": {
+    "g": {
+      "item": "minecraft:gold_ingot"
+    },
+    "X": {
+      "item": "minecraft:firework_rocket"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "fatgoats:booster_pack"
+    }
+  },
+  "result": {
+    "item": "fatgoats:walkout_gate"
+  }
+}

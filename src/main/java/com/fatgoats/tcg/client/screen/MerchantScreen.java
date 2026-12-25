@@ -18,8 +18,8 @@ public class MerchantScreen extends VaultScreen {
 
     @Override
     protected void layout() {
-        pw = 348;
-        ph = 176;
+        pw = 372;
+        ph = 198;
         px = (width - pw) / 2;
         py = (height - ph) / 2;
     }
@@ -29,28 +29,28 @@ public class MerchantScreen extends VaultScreen {
         if (picker!=null) { picker.paint(g,width,height,mouseX,mouseY); return; }
         VaultTheme.drawBackdrop(g, width, height);
         VaultTheme.drawPanel(g, px, py, pw, ph, 0xD9A441);
-
-        g.drawCenteredString(font, "✦ WANDERING CARD MERCHANT ✦", px + pw / 2, py + 12, VaultTheme.GOLD_BRIGHT);
-        g.drawCenteredString(font, "Choose a card to sell or pay with emeralds", px + pw / 2, py + 26, VaultTheme.TEXT_MUTED);
+        VaultTheme.drawScreenHeader(g, font, px, py, pw, "WANDERING CARD MERCHANT",
+                "Emeralds for packs, raw cards and mystery slabs", 0xD9A441);
 
         String[] labels = {
                 "Buy Booster Pack   —   8 Emeralds",
-                "Sell Ungraded Card   —   +3 Emeralds",
+                "Sell a raw card   —   +3 Emeralds",
                 "PSA 8-10 Mystery Slab   —   24 Emeralds"
         };
         for (int i = 0; i < 3; i++) {
-            int by = py + 50 + i * 32;
-            VaultTheme.drawStyledButton(g, font, px + 22, by, pw - 44, 24, labels[i], i == 2,
-                    inRect(mouseX, mouseY, px + 22, by, pw - 44, 24));
+            int by = py + 52 + i * 34;
+            VaultTheme.drawStyledButton(g, font, px + 22, by, pw - 44, 26, labels[i], i == 2,
+                    inRect(mouseX, mouseY, px + 22, by, pw - 44, 26));
             g.renderItem(new net.minecraft.world.item.ItemStack(switch(i) {
                 case 0 -> com.fatgoats.tcg.registry.ModItems.BOOSTER_PACK.get();
                 case 1 -> net.minecraft.world.item.Items.EMERALD;
-                default -> com.fatgoats.tcg.registry.ModItems.GOLDEN_SLAB.get();
-            }),px+29,by+4);
+                default -> com.fatgoats.tcg.registry.ModItems.CARD_SLAB.get();
+            }),px+29,by+5);
         }
 
-        VaultTheme.drawStyledButton(g, font, px + pw / 2 - 40, py + ph - 26, 80, 17, "Close", false,
-                inRect(mouseX, mouseY, px + pw / 2 - 40, py + ph - 26, 80, 17));
+        VaultTheme.drawFooterHint(g, font, px, py + ph - 42, pw, "Photos, slabs and sleeves cannot be sold.");
+        VaultTheme.drawStyledButton(g, font, px + pw / 2 - 40, py + ph - 28, 80, 18, "Close", false,
+                inRect(mouseX, mouseY, px + pw / 2 - 40, py + ph - 28, 80, 18));
     }
 
     @Override
@@ -67,14 +67,14 @@ public class MerchantScreen extends VaultScreen {
             return true;
         }
         for (int i = 0; i < 3; i++) {
-            int by = py + 50 + i * 32;
-            if (inRect(mx, my, px + 22, by, pw - 44, 24)) {
+            int by = py + 52 + i * 34;
+            if (inRect(mx, my, px + 22, by, pw - 44, 26)) {
                 if (i==1) picker=new InventoryPicker(InventoryPicker.Mode.MERCHANT);
                 else ModNetwork.sendToServer(new C2SMerchantActionPacket(i,entityId,-1));
                 return true;
             }
         }
-        if (inRect(mx, my, px + pw / 2 - 40, py + ph - 26, 80, 17)) {
+        if (inRect(mx, my, px + pw / 2 - 40, py + ph - 28, 80, 18)) {
             onClose();
             return true;
         }

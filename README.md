@@ -2,7 +2,7 @@
 
 The complete overhauled **FatGoats Trading Card Game** mod for **Minecraft Java `1.20.1` (Forge `47.3.0`)**.
 
-> Grab the latest compiled JAR (`fatgoats-1.20.1-20.0.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
+> Grab the latest compiled JAR (`fatgoats-1.20.1-28.0.0.jar`) or any past build from [Releases](https://github.com/youngtoaster/fatgoats-tcg-forge/releases).
 > See [CHANGELOG.md](CHANGELOG.md) for full version-by-version history.
 
 ## World companions in 18.1.0
@@ -17,11 +17,11 @@ The animation above is a standalone render of the model, card and rift. Press **
 - Only the active copy shows an empty landscape. Each card has a new background inspired by its original setting. The normal face returns on recall. The back, foil, sleeve and grading stay intact.
 - Summoning from a stack separates one copy. Leave one inventory slot free for the other copies. Keep the card in your inventory while it is out. Changing your selected slot is fine.
 - Your companion disappears if the source leaves your inventory, you die or you disconnect. During a table duel the follower is hidden so you can see the match.
-- Install the same 20.0.0 JAR on clients and server.
+- Install the same 28.0.0 JAR on clients and server.
 
 ## Duel miniatures in 17.0.0
 
-All 48 fighters have redesigned faces, silhouettes, equipment and poses. Watch Camila bank with her winged companions, see the tiny frog on Donovan's staff and look for the Brave Knight's crest when he turns.
+All 51 fighters have redesigned faces, silhouettes, equipment and poses. Watch Camila bank with her winged companions, see the tiny frog on Donovan's staff and look for the Brave Knight's crest when he turns.
 
 [![Rotating 3D models of Donovan, Camila and the Brave Knight](docs/summon-turntable.gif)](docs/summon-turntable.gif)
 
@@ -29,7 +29,7 @@ Choose **Summon** in a duel and pick a card you own. The card appears upright, g
 
 ### Full roster
 
-[![All 48 FatGoats summons in card order](docs/summons.png)](docs/summons.png)
+[![All 51 FatGoats summons in card order](docs/summons.png)](docs/summons.png)
 
 Both previews render the mod’s geometry outside Minecraft. Regenerate the roster image (`docs/summons.png`) with `gradle summonGallery`; the GIFs are standalone renders. Run `gradle rulesCheck` to check each fighter's motion and geometry in both table and broadcast views.
 
@@ -56,7 +56,7 @@ For finer control in Minecraft’s Music & Sounds menu, adjust **Ambient/Environ
 
 ![FatGoats item icons](docs/inventory.png)
 
-Install the same build on the server and clients. The mod uses network protocol 7, so clients and server must run the same version. Remove the previous JAR before starting Minecraft. Card IDs and the player save format are unchanged, except the celebrant card was renamed to **Jacob The Celebrant** in 18.3.0 — existing copies, unlocks, foils, stored counts, squads and pinned quests migrate automatically. Back up your world before upgrading, as always.
+Install the same build on the server and clients. The mod uses network protocol 8, so clients and server must run the same version. Remove the previous JAR before starting Minecraft. Card IDs and the player save format are unchanged, except the celebrant card was renamed to **Jacob The Celebrant** in 18.3.0 — existing copies, unlocks, foils, stored counts, squads and pinned quests migrate automatically. Back up your world before upgrading, as always.
 
 Every station, arcade and arena block and most tools now have survival crafting recipes (station blocks use gold, iron, a booster pack and a themed core item). God/Chaos packs, the Golden Slab, Foil Spray and the Astral Crown stay reward-only.
 
@@ -71,7 +71,7 @@ The [update notes](CHANGELOG.md) cover the redesigned screens, item art, new rec
 - The Astral Crown now creates a halo. The pet and its spawn egg are removed from older worlds on upgrade. Back up your world before upgrading.
 
 ## Highlights
-- **48 Unique Cards** with custom 3D beveled rendering, double-sided duel display, animated holographic foil sheen, and authentic PSA `1–10` wear/creases/folded corners.
+- **51 Unique Cards** with custom 3D beveled rendering, double-sided duel display, animated holographic foil sheen, and authentic PSA `1–10` wear/creases/folded corners.
 - **Eclipse Coliseum** builds three physical tiers of fans, twin triple-screen displays and an original score around one playable table.
 - **Live Shrunk-Down Tabletop Duels (PvP & NPC):** Challenge nearby players (within 10 blocks, `FIGHT` / `FLEE` popup) or solo **Rookie / Champion / Mythic** NPCs. Players float in magic vortex rings, shrink to `0.18x` tiny size with matching `0.30m` 1st-person eye height, duel with flat cards and 3D summoned fighters & huge VFX, then shoot out in a parabolic grow-back arc with **15-second `WINNER` gold / `LOSER` red auras & overhead signs**.
 - **Elemental Relic Staff:** Sculpted 3D staff showing the **live equipped 3D card** inside its crescent-claw crown with full-body elemental power aura & active magic blast (the sole way to wield card powers).
@@ -99,9 +99,9 @@ Requires **JDK 17** (the Gradle wrapper provides Gradle 8.9):
 Output JAR is written to `build/libs/fatgoats-1.20.1-<mod_version>.jar`.
 
 
-Run `python3 tools/check.py build/libs/fatgoats-1.20.1-18.3.0.jar` after a clean build (on Windows, `py` works instead of `python3`) to check resource references and preserved card artwork. Gradle runs the game rule and player data checks during the build.
+Run `python3 tools/check.py build/libs/fatgoats-1.20.1-28.0.0.jar` after a clean build (on Windows, `py` works instead of `python3`) to check resource references and preserved card artwork. Gradle runs the game rule and player data checks during the build.
 
-The Forge workflow builds on mod changes to main, runs checks, and publishes the reobfuscated JAR to GitHub Releases. Bump `mod_version` for a named release. If that version is already released, subsequent builds get a unique build suffix. Pull requests and forge development branches only build and test.
+The Forge workflow builds on mod changes, runs checks, and publishes the reobfuscated JAR to GitHub Releases under `v<mod_version>`. Bump `mod_version` for every new release. If that version is already on the Releases tab, the workflow builds and tests without republishing it. Pull requests only build and test.
 
 ### Forge integration tests
 

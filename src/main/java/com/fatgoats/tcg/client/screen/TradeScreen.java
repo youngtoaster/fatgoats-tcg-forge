@@ -2,6 +2,7 @@ package com.fatgoats.tcg.client.screen;
 
 import com.fatgoats.tcg.client.ClientCache;
 import com.fatgoats.tcg.data.CardDefinition;
+import com.fatgoats.tcg.data.CardHelper;
 import com.fatgoats.tcg.data.ModCards;
 import com.fatgoats.tcg.network.C2STradePacket;
 import com.fatgoats.tcg.network.ModNetwork;
@@ -37,7 +38,8 @@ public class TradeScreen extends VaultScreen {
         VaultTheme.drawPanel(g, px, py, pw, ph, (myReady && theirReady) ? 0x7CE08A : 0xD9A441);
 
         String other = t.getString("OtherName");
-        g.drawCenteredString(font, "LIVE TCG TRADE  •  YOU vs " + other.toUpperCase(), px + pw / 2, py + 9, VaultTheme.GOLD_BRIGHT);
+        VaultTheme.drawScreenHeader(g, font, px, py, pw, "LIVE TCG TRADE",
+                "You  vs  " + other, (myReady && theirReady) ? 0x7CE08A : 0xD9A441);
 
         int colW = (pw - 36) / 2;
         // Left: YOUR OFFER
@@ -71,7 +73,8 @@ public class TradeScreen extends VaultScreen {
                 CompoundTag c = list.getCompound(i);
                 CardDefinition def = ModCards.get(c.getString("Id"));
                 if (def != null) {
-                    VaultTheme.drawCardThumb(g, font, def, cx, cy, cw, ch, true, c.getBoolean("Foil"), 0, c.getInt("Grade"), false);
+                    VaultTheme.drawCardThumb(g, font, def, cx, cy, cw, ch, true, c.getBoolean("Foil"), 0, c.getInt("Grade"), false,
+                            false, false, CardHelper.CardFinish.fromId(c.getInt("Finish")));
                     if (mine) g.drawCenteredString(font, "x", cx + cw / 2, cy + ch + 3, VaultTheme.TEXT_RED);
                     continue;
                 }

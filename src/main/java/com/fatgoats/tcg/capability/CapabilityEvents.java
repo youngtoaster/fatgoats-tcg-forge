@@ -62,6 +62,7 @@ public class CapabilityEvents {
                 }
                 ModNetwork.sendToPlayer(sp, new S2CSyncPlayerDataPacket(data.saveNBT()));
             });
+            com.fatgoats.tcg.quest.PendingDelivery.flush(sp);
         }
     }
 

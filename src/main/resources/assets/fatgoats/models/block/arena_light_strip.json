@@ -1,6 +1,71 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "fatgoats:block/arena_light_strip"
-  }
+    "particle": "fatgoats:block/arena_light_strip",
+    "all": "fatgoats:block/arena_light_strip",
+    "gold": "fatgoats:block/arena_trim_gold",
+    "titan": "fatgoats:block/arena_wall_panel"
+  },
+  "elements": [
+    {
+      "from": [1, 10, 1],
+      "to": [15, 14, 15],
+      "faces": {
+        "north": {"texture": "#titan"},
+        "south": {"texture": "#titan"},
+        "east": {"texture": "#titan"},
+        "west": {"texture": "#titan"},
+        "up": {"texture": "#gold"},
+        "down": {"texture": "#all"}
+      }
+    },
+    {
+      "from": [3, 8, 3],
+      "to": [13, 10, 13],
+      "faces": {
+        "north": {"texture": "#all"},
+        "south": {"texture": "#all"},
+        "east": {"texture": "#all"},
+        "west": {"texture": "#all"},
+        "up": {"texture": "#all"},
+        "down": {"texture": "#all"}
+      }
+    },
+    {
+      "from": [0, 12, 6],
+      "to": [2, 15, 10],
+      "faces": {
+        "north": {"texture": "#gold"},
+        "south": {"texture": "#gold"},
+        "east": {"texture": "#gold"},
+        "west": {"texture": "#gold"},
+        "up": {"texture": "#gold"},
+        "down": {"texture": "#gold"}
+      }
+    },
+    {
+      "from": [14, 12, 6],
+      "to": [16, 15, 10],
+      "faces": {
+        "north": {"texture": "#gold"},
+        "south": {"texture": "#gold"},
+        "east": {"texture": "#gold"},
+        "west": {"texture": "#gold"},
+        "up": {"texture": "#gold"},
+        "down": {"texture": "#gold"}
+      }
+    },
+    {
+      "from": [5, 4, 5],
+      "to": [11, 8, 11],
+      "faces": {
+        "north": {"texture": "#all"},
+        "south": {"texture": "#all"},
+        "east": {"texture": "#all"},
+        "west": {"texture": "#all"},
+        "up": {"texture": "#all"},
+        "down": {"texture": "#all"}
+      }
+    }
+  ]
 }

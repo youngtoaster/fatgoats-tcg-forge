@@ -1,6 +1,84 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "fatgoats:block/arena_pillar"
-  }
+    "particle": "fatgoats:block/arena_pillar",
+    "all": "fatgoats:block/arena_pillar",
+    "gold": "fatgoats:block/arena_trim_gold",
+    "light": "fatgoats:block/arena_light_strip",
+    "wall": "fatgoats:block/arena_wall_panel"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 2, 15],
+      "faces": {
+        "north": {"texture": "#gold"},
+        "south": {"texture": "#gold"},
+        "east": {"texture": "#gold"},
+        "west": {"texture": "#gold"},
+        "up": {"texture": "#gold"},
+        "down": {"texture": "#wall"}
+      }
+    },
+    {
+      "from": [3, 2, 3],
+      "to": [13, 13, 13],
+      "faces": {
+        "north": {"texture": "#all"},
+        "south": {"texture": "#all"},
+        "east": {"texture": "#all"},
+        "west": {"texture": "#all"},
+        "up": {"texture": "#all"},
+        "down": {"texture": "#all"}
+      }
+    },
+    {
+      "from": [2.4, 4, 7.2],
+      "to": [3.2, 12, 8.8],
+      "faces": {
+        "north": {"texture": "#light"},
+        "south": {"texture": "#light"},
+        "east": {"texture": "#light"},
+        "west": {"texture": "#light"},
+        "up": {"texture": "#light"},
+        "down": {"texture": "#light"}
+      }
+    },
+    {
+      "from": [12.8, 4, 7.2],
+      "to": [13.6, 12, 8.8],
+      "faces": {
+        "north": {"texture": "#light"},
+        "south": {"texture": "#light"},
+        "east": {"texture": "#light"},
+        "west": {"texture": "#light"},
+        "up": {"texture": "#light"},
+        "down": {"texture": "#light"}
+      }
+    },
+    {
+      "from": [2, 13, 2],
+      "to": [14, 15, 14],
+      "faces": {
+        "north": {"texture": "#gold"},
+        "south": {"texture": "#gold"},
+        "east": {"texture": "#gold"},
+        "west": {"texture": "#gold"},
+        "up": {"texture": "#gold"},
+        "down": {"texture": "#gold"}
+      }
+    },
+    {
+      "from": [4, 15, 4],
+      "to": [12, 16, 12],
+      "faces": {
+        "north": {"texture": "#gold"},
+        "south": {"texture": "#gold"},
+        "east": {"texture": "#gold"},
+        "west": {"texture": "#gold"},
+        "up": {"texture": "#light"},
+        "down": {"texture": "#gold"}
+      }
+    }
+  ]
 }

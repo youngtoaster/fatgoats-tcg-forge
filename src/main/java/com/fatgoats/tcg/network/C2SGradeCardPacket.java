@@ -34,7 +34,7 @@ public record C2SGradeCardPacket(int invSlot, boolean golden) {
             if (sp == null || !(sp.level() instanceof ServerLevel sl)) return;
             if (pkt.invSlot < 0 || pkt.invSlot >= sp.getInventory().getContainerSize()) return;
             ItemStack target = sp.getInventory().getItem(pkt.invSlot);
-            if (!CardHelper.isCard(target) || CardHelper.getGrade(target) > 0) return;
+            if (!CardHelper.isCard(target) || CardHelper.isTrophyPhoto(target) || CardHelper.getGrade(target) > 0) return;
 
             if (!sp.isCreative() && !C2SBinderActionPacket.consumeItem(sp, pkt.golden ? ModItems.GOLDEN_SLAB.get() : ModItems.CARD_SLAB.get(), 1)) {
                 sp.displayClientMessage(Component.literal(pkt.golden ? "You need a Golden Slab!" : "You need an Acrylic Grading Slab!").withStyle(ChatFormatting.RED), true);
@@ -64,8 +64,8 @@ public record C2SGradeCardPacket(int invSlot, boolean golden) {
             if (sleeve > 0) grade = Math.max(5, grade); // Card Sleeve protects from rolling below PSA 5!
             grade = Math.max(cfg.minGradeFloor, grade);
 
-            target.shrink(1);
-            ItemStack graded = CardHelper.createStack(def, foil, grade);
+            ItemStack graded = CardHelper.takeOne(target);
+            CardHelper.setGrade(graded, grade);
 
             if (cfg.gradingSkyShow) {
                 // Launch sky grading show right in front of & above the player (visible to everyone!)
@@ -88,6 +88,7 @@ public record C2SGradeCardPacket(int invSlot, boolean golden) {
                 result.putInt("Grade",grade);
                 result.putBoolean("Foil",foil);
                 result.putBoolean("Golden",pkt.golden);
+                result.putInt("Finish", CardHelper.getFinish(graded).id());
                 ModNetwork.sendToPlayer(sp,new S2COpenScreenPacket(S2COpenScreenPacket.GRADE_RESULT,result));
                 if (!sp.getInventory().add(graded)) sp.drop(graded, false);
                 sp.displayClientMessage(Component.literal("✦ Graded PSA " + finalGrade + " — " + CardHelper.gradeLabel(finalGrade))

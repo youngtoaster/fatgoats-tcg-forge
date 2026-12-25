@@ -51,7 +51,7 @@ public final class FlightCheck {
         cameras();
         for(var c:ModCards.ALL) {
             assert ModCards.ALL.get(c.index())==c;
-            assert c.index()/16<3;
+            assert c.index()/16<4;
         }
         assert !vacant(false,RIP-1) && vacant(false,RIP);
         assert vacant(true,CAPTURE-1) && !vacant(true,CAPTURE);

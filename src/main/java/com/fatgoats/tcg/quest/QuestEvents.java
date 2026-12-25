@@ -149,9 +149,15 @@ public class QuestEvents {
                 double dist = 10 + RNG.nextDouble() * 8;
                 CardMerchantEntity m = ModEntities.CARD_MERCHANT.get().create(sl);
                 if (m != null) {
-                    m.moveTo(sp.getX() + Math.cos(ang) * dist, sp.getY() + 1, sp.getZ() + Math.sin(ang) * dist, RNG.nextFloat() * 360f, 0);
-                    sl.addFreshEntity(m);
-                    sp.sendSystemMessage(Component.literal("✦ A Wandering Card Merchant has appeared nearby!").withStyle(ChatFormatting.GOLD));
+                    int mx = (int) Math.floor(sp.getX() + Math.cos(ang) * dist);
+                    int mz = (int) Math.floor(sp.getZ() + Math.sin(ang) * dist);
+                    var ground = sl.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                            new net.minecraft.core.BlockPos(mx, 0, mz));
+                    if (sl.getBlockState(ground.below()).isSolid() && sl.getBlockState(ground).isAir()) {
+                        m.moveTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, RNG.nextFloat() * 360f, 0);
+                        sl.addFreshEntity(m);
+                        sp.sendSystemMessage(Component.literal("✦ A Wandering Card Merchant has appeared nearby!").withStyle(ChatFormatting.GOLD));
+                    }
                 }
             }
         }

@@ -112,7 +112,7 @@ public final class HeldCardHandRenderer {
         pose.scale(scale, scale, scale);
 
         CardRenderUtil.renderFace(pose,buffers,def,false,foil,grade,grade>0?0:-1,
-                cardLight,OverlayTexture.NO_OVERLAY,timeSec,CompanionRenderer.vacant(stack));
+                cardLight,OverlayTexture.NO_OVERLAY,timeSec,CompanionRenderer.vacant(stack), CardHelper.getFinish(stack));
         int sleeve = CardHelper.getSleeve(stack);
         if (sleeve > 0 && grade == 0) CardRenderUtil.renderSleeveOverlay(pose, buffers, sleeve, cardLight);
         pose.popPose();

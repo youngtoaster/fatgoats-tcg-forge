@@ -223,6 +223,23 @@ abstract class Figures extends Portrait {
             }
             case devin_colorado_kid -> {ball(coat,0,16,0,20,9,18);disc(trim,0,12,0,20,5);bead(WHITE,0,26,0,5);}
             case stealth -> {for(int s=-1;s<=1;s+=2){box(coat,s*18,0,0,4,7,5);jewel(SKY,19*s,0,4,3);}}
+            case darren_holiday_cheerlord -> {
+                ball(0xc42830,0,16,-1,20,11,18);
+                disc(WHITE,0,12,0,21,5);
+                taper(0xc42830,8,20,-2,18,28,-8,6);
+                bead(WHITE,18,28,-8,5);
+            }
+            case darren_dapper_tycoon -> {
+                disc(INK,0,12,0,22,3);
+                taper(INK,0,12,0,0,30,0,14);
+                disc(INK,0,30,0,14,3);
+                ring(GOLD,0,14,0,15);
+            }
+            case darren_culinary_master -> {
+                disc(WHITE,0,13,0,18,4);
+                ball(WHITE,0,22,0,16,12,16);
+                disc(0xe8eef6,0,18,0,17,3);
+            }
             default -> {}
         }
     }
@@ -600,6 +617,19 @@ abstract class Figures extends Portrait {
             case jacob_swashbuckler -> {
                 cloak(0x322239,39);lapels(0xffc692);sash(WOOD,32);
                 for(int i=0;i<4;i++)line(GOLD,-5,36+i*4,13,5,36+i*4,13,1);
+            }
+            case darren_holiday_cheerlord -> {
+                cloak(0xb4232c,40);mantle(WHITE,0xf4efe4);sash(WOOD,31);
+                for(int i=-2;i<=2;i++)bead(WHITE,i*5.2,52-abs(i),11,3.4);
+            }
+            case darren_dapper_tycoon -> {
+                lapels(0xf0d48a);sash(GOLD,30);
+                box(0xf4efe4,8,46,12,5,3,1);
+                line(GOLD,10,40,12,10,28,12,1.1);
+            }
+            case darren_culinary_master -> {
+                lapels(WHITE);sash(0x1a3f78,30);
+                for(int i=0;i<4;i++)bead(WHITE,0,36+i*5,12,1.3);
             }
             case cyrus -> {
                 for(int i=0;i<5;i++)for(int s=-1;s<=1;s+=2)

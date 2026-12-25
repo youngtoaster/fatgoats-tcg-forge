@@ -45,9 +45,9 @@ public class FatGoatsCommand {
                             return 1;
                         }))
                         .then(Commands.literal("booster")
+                                .requires(s -> s.hasPermission(2))
                                 .executes(ctx -> giveBooster(ctx.getSource().getPlayerOrException(), 1))
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
-                                        .requires(s -> s.hasPermission(2))
                                         .executes(ctx -> giveBooster(ctx.getSource().getPlayerOrException(),
                                                 IntegerArgumentType.getInteger(ctx, "count")))))
                         .then(Commands.literal("unlock")
@@ -131,6 +131,7 @@ public class FatGoatsCommand {
                                     return 1;
                                 }))
                         .then(Commands.literal("pvp")
+                                .requires(s -> s.hasPermission(2))
                                 .then(Commands.argument("target", StringArgumentType.word())
                                         .executes(ctx -> {
                                             ServerPlayer sp = ctx.getSource().getPlayerOrException();

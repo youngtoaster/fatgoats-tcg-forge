@@ -1,3 +1,88 @@
+## 28.0.0 · Three Legendary Darren Cards
+
+- Added Darren The Holiday Cheerlord, Darren The Dapper Tycoon, and Darren The Culinary Master as Legendary cards with the same pack, binder, duel, tooltip, foil, Chaos Pack, and Gold Pack pipeline as the existing roster.
+- Each new card has its own quest, relic effects, 3D summon, and flight landscape.
+- The original 53 card-face hashes are unchanged. The card-art manifest now includes the 3 new faces.
+- Install 28.0.0 on clients and servers together (network protocol 8, unchanged).
+
+## 27.0.0 · Arena & Dueling Menu Overhaul
+
+- Eclipse Colosseum blocks now use obsidian-slate stone, titanium frames, burnished gold trim, and cyan/amber/magenta energy conduits.
+- Arena floor, carpet, and duel felt animate holographic circuits and a pulsing center emblem.
+- Pillars, floodlights, bleachers, and glass rails gained layered capitals, lamp housings, gold nosing, and neon-trimmed glass.
+- Live duel tables gained a deeper pedestal, side vents, rotating holo-rings, light shafts, ambient motes, clash bursts, low-LP tension, and a victory celebration.
+- Duel lobby, challenge, practice, and live battle screens use obsidian-glass panels, ghost HP drain bars, energy pips, phase banners, and a hover-lift hand fan.
+- Card face artwork is unchanged.
+- Install 27.0.0 on clients and servers together (network protocol 8, unchanged).
+
+## 26.0.0 · Placeable Station Overhaul
+
+- Vending Machine, Gacha, Fusion Anvil, arcade machines, spectacle stations, displays, racks, tables, and fixtures now face the player, check headroom for tall models, and play a placement chime with particles.
+- Fusion Anvil is a facing animated forge with a hammer strike, energy burst, and card reveal.
+- Vending Machine gained brass feet, goat-horn finials, chasing marquee bulbs, and smoother coil/gantry/chute timing.
+- Every arcade, spectacle, and display station now has an idle/use base glow so interactions read clearly in-world.
+- Card face artwork is unchanged.
+- Install 26.0.0 on clients and servers together (network protocol 8, unchanged).
+
+## 25.0.0 · Chaos Overlays & Solid Gold Editions
+
+- Chaos Pack pulls now carry an exclusive crackling void/magenta overlay with rift accents and a shimmering chaos glint.
+- God Pack pulls are Solid Gold Editions: metallic gold tinting plus an ornate gold frame and sheen, while the original character art stays readable.
+- Pack finishes render on inventory icons, tooltips, held cards, booster rip reveals, binder/menus, inspectors, and placed displays.
+- Pack-finish cards stay in the inventory instead of vault storage so the exclusive overlay cannot be stripped.
+- Card face artwork is unchanged.
+- Install 25.0.0 on clients and servers together (network protocol 8).
+
+## 24.0.0 · Booster Rip-Open & Foil Pack Icons
+
+- Opening a booster, God Pack, or Chaos Pack now plays the five-beat rip-open: foil shimmer, tear, light burst, card fan/flip, and showcase hold.
+- Redrew the booster, God Pack, and Chaos Pack icons as detailed 64×64 foil pouches with crimped edges, seal bands, and thematic emblems.
+- The rip-open animation uses those updated pack textures.
+- Card face artwork is unchanged.
+- Install 24.0.0 on clients and servers together (network protocol 7, unchanged).
+
+## 23.0.0 · Hand-Finished Item Icons
+
+- Redrew every item icon with a unique silhouette, dark outline, and deliberate shading so each object is recognizable in the inventory.
+- Replaced the shared gold-rectangle station icons with distinct machines, boards, cases, packs, slabs, tools, and displays.
+- Card face artwork is unchanged.
+- Install 23.0.0 on clients and servers together (network protocol 7, unchanged).
+
+## 22.0.0 · Item, Model & Animation Remake
+
+- Remade every item inventory icon with a new midnight-lacquer, champagne-gold and ion-cyan look.
+- Remade handheld 3D models and first/third-person display transforms for packs, slabs, books, tools and station items.
+- Remade placed arena pieces, the fusion anvil and the duel table, with matching collision for carpet, pillars, lights, bleachers and balcony glass.
+- Remade block material textures, including animated holo pads and light strips.
+- Remade held-card sway, pack tear/reveal, sky booster timing, relic staff crown, scratch-ticket timing and station/arcade interact animations.
+- Card face artwork is unchanged.
+- Install 22.0.0 on clients and servers together (network protocol 7, unchanged).
+
+## 21.0.0 · Collection, Stations & Duel Integrity Overhaul
+
+- Restored the missing survival crafting path: stations, arcade machines, spectacle blocks, arena pieces and tools now have recipes and recipe-book advancements. God/Chaos packs, Golden Slab, Foil Spray, Astral Crown, Admin Tome and the merchant egg stay reward-only or Creative-only.
+- Removed the lily-pad → Donovan exploit recipe.
+- Added mineable tags so every FatGoats block harvests with the correct tool.
+- Restored 18.3.0 protections that had fallen out of the 20.0.0 tree:
+  - `/fatgoats booster` and `/fatgoats pvp` are OP-only again.
+  - Trophy Photos can no longer be deposited, salvaged, fused, sold, traded, auctioned, graded, sleeved, displayed or summoned.
+  - Vault storage tracks foil per copy. Withdraw prefers a non-foil copy. Salvage pays foil value only for foil copies.
+  - Binder foil infusion charges every time and foils exactly one copy.
+  - Restorer and Foil Spray upgrade exactly one copy of a stack.
+  - Fusion, vending and merchant sales only accept raw unprotected cards.
+  - Grading preserves prestige, sleeve and other card NBT.
+  - Relic Staff socketing preserves prestige.
+- Offline auction refunds, sale proceeds, trade-table swaps, grading/cracker rewards and booster-rack earnings now go to a persistent mailbox and arrive on next login.
+- Breaking an auction podium refunds the bidder and returns the card to the seller.
+- Daily bounty claims are per player. Tournaments need two real entrants, can only be started by an entrant, and pay once per day.
+- NPC duelists now spend summon Energy and keep an 8-card deck.
+- Lightning skill text now matches the 38% stun chance.
+- Expired duel challenges notify both players.
+- Menus share a tighter vault header, footer hints and safer inventory pickers. Station block items now explain what they do.
+- Follow-up GUI and station fixes: Admin item buttons no longer fire off-panel, practice ULT requires full charge, challenge timeout no longer runs on the render path, booster Close reveals first, unlock toasts use screen height, duel HUD shows rival skill cooldown, Shift-right-click opens Vending/Gacha screens, arena sounds are registered, merchants spawn on safe ground and despawn when far, collection reset requires a Binder, and table/jumbotron sync now includes energy, statuses and weather.
+- Card face artwork is unchanged.
+- Install 21.0.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 20.0.0 · Duel System Overhaul (Duel Rules 2.0)
 
 - **Complete Duel Rules Engine (`DuelRules`)** powering both **PvP** and **NPC** duels:

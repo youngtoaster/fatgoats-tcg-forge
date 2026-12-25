@@ -61,12 +61,16 @@ public final class CompanionManager {
         }
         S2CCompanionPacket packet(ServerPlayer sp) {
             return new S2CCompanionPacket(sp.getUUID(),key,id,CardHelper.isFoil(source),
-                    CardHelper.getGrade(source),CardHelper.getSleeve(source),returning,age(sp),launch);
+                    CardHelper.getGrade(source),CardHelper.getSleeve(source),returning,age(sp),launch,
+                    CardHelper.getFinish(source).id());
         }
     }
 
     public static S2COpenScreenPacket inspect(ServerPlayer sp,InteractionHand hand) {
         ItemStack stack=sp.getItemInHand(hand);
+        if(!CardHelper.isCard(stack) || CardHelper.getDef(stack)==null) {
+            return S2COpenScreenPacket.binder();
+        }
         var open=S2COpenScreenPacket.inspector(CardHelper.getDef(stack).id(),CardHelper.isFoil(stack),CardHelper.getGrade(stack),false);
         UUID receipt=UUID.randomUUID();
         choices.put(sp.getUUID(),new Choice(receipt,hand,stack,sp.level().getGameTime()+1200));
@@ -82,7 +86,7 @@ public final class CompanionManager {
         choices.remove(owner);
         ItemStack stack=sp.getItemInHand(choice.hand);
         long now=sp.level().getGameTime();
-        if(sp.isSpectator() || !sp.isAlive() || stack!=choice.stack || !CardHelper.isCard(stack) || now>choice.until) {
+        if(sp.isSpectator() || !sp.isAlive() || stack!=choice.stack || !CardHelper.isCard(stack) || CardHelper.isTrophyPhoto(stack) || now>choice.until) {
             tell(sp,"Hold the card and reopen its inspector.");
             return;
         }

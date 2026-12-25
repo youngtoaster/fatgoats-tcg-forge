@@ -51,7 +51,10 @@ enum Cast {
     devin_pregame_couch(0x353650,0x956647,0xffbe5b,0xa86647,INK,SPECS|BEARD|CURLS,Move.SLAM),
     devin_over_indulged(0x414256,0x69808b,0x9edd5a,0xa86647,INK,SPECS|BEARD|CURLS,Move.SURGE),
     nick_cameraman_chronicles(0x39506b,0xc64542,0x5bdcff,0xf5bd95,0x602d21,CURLS|SPECS,Move.BOLT),
-    jacob_swashbuckler(0xcc6929,0x38243b,0xffc64e,0xf4b183,0x5f3021,BEARD,Move.THRUST);
+    jacob_swashbuckler(0xcc6929,0x38243b,0xffc64e,0xf4b183,0x5f3021,BEARD,Move.THRUST),
+    darren_holiday_cheerlord(0xb4232c,0xf4efe4,0xffd36a,0xf0b48a,0x6a3a22,BEARD,Move.DECREE),
+    darren_dapper_tycoon(0x1c1c22,0xd4b46a,0xf0d48a,0xf0b48a,0x3a2418,BEARD,Move.SWING),
+    darren_culinary_master(0x1f5aa8,0xf2f4f8,0xff8a2a,0xf0b48a,0x5a3420,BEARD,Move.SLAM);
 
     enum Move { CUT, THRUST, SURGE, DEAL, PUNCH, DECREE, DASH, SLAM, FLUTTER, FLARE, SWING, BOLT }
     final int coat,trim,magic,skin,hair,features;

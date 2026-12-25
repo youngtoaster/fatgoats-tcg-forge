@@ -56,11 +56,11 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                         int moved = 0;
                         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                             ItemStack s = sp.getInventory().getItem(i);
-                            if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0 && CardHelper.getSleeve(s) == 0) {
+                            if (CardHelper.canDeposit(s)) {
                                 CardDefinition def = CardHelper.getDef(s);
                                 if (def != null) {
                                     int cnt = s.getCount();
-                                    data.addStored(def.id(), cnt);
+                                    data.addStored(def.id(), cnt, CardHelper.isFoil(s));
                                     data.unlock(def.id());
                                     if (CardHelper.isFoil(s)) data.setFoil(def.id());
                                     sp.getInventory().setItem(i, ItemStack.EMPTY);
@@ -72,16 +72,16 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                             sp.level().playSound(null, sp.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.9f, 1.15f);
                             sp.displayClientMessage(Component.literal("✦ Stored " + moved + " card(s) in your Vault!").withStyle(ChatFormatting.GOLD), true);
                         } else {
-                            sp.displayClientMessage(Component.literal("Only raw, unsleeved cards can be stored.").withStyle(ChatFormatting.GRAY), true);
+                            sp.displayClientMessage(Component.literal("Only raw, unsleeved, ungraded cards without a pack finish can be stored.").withStyle(ChatFormatting.GRAY), true);
                         }
                     }
                     case DEPOSIT_ONE -> {
                         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                             ItemStack s = sp.getInventory().getItem(i);
-                            if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0 && CardHelper.getSleeve(s) == 0) {
+                            if (CardHelper.canDeposit(s)) {
                                 CardDefinition def = CardHelper.getDef(s);
                                 if (def != null && def.id().equals(pkt.cardId)) {
-                                    data.addStored(def.id(), 1);
+                                    data.addStored(def.id(), 1, CardHelper.isFoil(s));
                                     data.unlock(def.id());
                                     if (CardHelper.isFoil(s)) data.setFoil(def.id());
                                     s.shrink(1);
@@ -92,10 +92,10 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                         }
                     }
                     case WITHDRAW_ONE -> {
-                        if (data.getStoredCount(pkt.cardId) > 0) {
-                            ItemStack out = CardHelper.createStack(pkt.cardId, 1, data.isFoil(pkt.cardId), 0);
+                        int kind = data.withdrawStored(pkt.cardId);
+                        if (kind >= 0) {
+                            ItemStack out = CardHelper.createStack(pkt.cardId, 1, kind == 1, 0);
                             if (!out.isEmpty()) {
-                                data.addStored(pkt.cardId, -1);
                                 if (!sp.getInventory().add(out)) sp.drop(out, false);
                                 sp.level().playSound(null, sp.blockPosition(), SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.PLAYERS, 0.7f, 1.1f);
                             }
@@ -103,32 +103,48 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                     }
                     case INFUSE_FOIL -> {
                         if (!data.isUnlocked(pkt.cardId)) return;
-                        boolean paid = false;
-                        if (!data.isFoil(pkt.cardId)) {
-                            if (consumeItem(sp, Items.NETHER_STAR, 1)) paid = true;
-                            else if (countItem(sp, Items.DIAMOND) >= 4 && countItem(sp, Items.AMETHYST_SHARD) >= 1) {
-                                consumeItem(sp, Items.DIAMOND, 4);
-                                consumeItem(sp, Items.AMETHYST_SHARD, 1);
-                                paid = true;
-                            } else if (data.getShards() >= 150) {
-                                data.addShards(-150);
-                                paid = true;
-                            }
-                            if (!paid) {
-                                sp.displayClientMessage(Component.literal("Need 1 Nether Star, 4 Diamonds + 1 Amethyst, or 150 Goat Shards.").withStyle(ChatFormatting.RED), true);
-                                return;
-                            }
-                            data.setFoil(pkt.cardId);
-                        }
-                        // Also foil any un-foiled physical copy in player inventory for instant gratification!
+                        ItemStack target = ItemStack.EMPTY;
                         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                             ItemStack s = sp.getInventory().getItem(i);
-                            if (CardHelper.isCard(s) && pkt.cardId.equals(CardHelper.getDef(s).id()) && !CardHelper.isFoil(s)) {
-                                CardHelper.setFoil(s, true);
+                            if (CardHelper.isCard(s) && !CardHelper.isTrophyPhoto(s)
+                                    && pkt.cardId.equals(CardHelper.getDef(s).id()) && !CardHelper.isFoil(s)) {
+                                target = s;
+                                break;
                             }
                         }
+                        boolean vaultPlain = data.getStoredPlainCount(pkt.cardId) > 0;
+                        if (target.isEmpty() && !vaultPlain) {
+                            sp.displayClientMessage(Component.literal("Need a non-foil copy of that card to infuse.").withStyle(ChatFormatting.RED), true);
+                            return;
+                        }
+                        boolean paid = consumeItem(sp, Items.NETHER_STAR, 1);
+                        if (!paid && countItem(sp, Items.DIAMOND) >= 4 && countItem(sp, Items.AMETHYST_SHARD) >= 1) {
+                            consumeItem(sp, Items.DIAMOND, 4);
+                            consumeItem(sp, Items.AMETHYST_SHARD, 1);
+                            paid = true;
+                        } else if (!paid && data.getShards() >= 150) {
+                            data.addShards(-150);
+                            paid = true;
+                        }
+                        if (!paid) {
+                            sp.displayClientMessage(Component.literal("Need 1 Nether Star, 4 Diamonds + 1 Amethyst, or 150 Goat Shards.").withStyle(ChatFormatting.RED), true);
+                            return;
+                        }
+                        data.setFoil(pkt.cardId);
+                        if (!target.isEmpty()) {
+                            if (target.getCount() > 1) {
+                                ItemStack foilCopy = CardHelper.takeOne(target);
+                                CardHelper.setFoil(foilCopy, true);
+                                if (!sp.getInventory().add(foilCopy)) sp.drop(foilCopy, false);
+                            } else {
+                                CardHelper.setFoil(target, true);
+                            }
+                        } else {
+                            data.addStored(pkt.cardId, -1, false);
+                            data.addStored(pkt.cardId, 1, true);
+                        }
                         sp.level().playSound(null, sp.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 1.3f);
-                        sp.displayClientMessage(Component.literal("✦ Foil Infusion complete!").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                        sp.displayClientMessage(Component.literal("✦ Foil Infusion complete! One copy is now holographic.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
                     }
                     case REMAKE_BOOK -> {
                         if (countItem(sp, Items.DIRT) >= 5) {
@@ -152,13 +168,13 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                         boolean took = false;
                         int gain = def.rarity().salvageShards;
                         if (data.getStoredCount(pkt.cardId) > 0) {
-                            data.addStored(pkt.cardId, -1);
-                            if (data.isFoil(pkt.cardId)) gain *= 2;
-                            took = true;
+                            int kind = data.withdrawStored(pkt.cardId);
+                            if (kind == 1) gain *= 2;
+                            took = kind >= 0;
                         } else {
                             for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                                 ItemStack s = sp.getInventory().getItem(i);
-                                if (CardHelper.isCard(s) && CardHelper.getGrade(s) == 0 && CardHelper.getSleeve(s) == 0 && pkt.cardId.equals(CardHelper.getDef(s).id())) {
+                                if (CardHelper.canDeposit(s) && pkt.cardId.equals(CardHelper.getDef(s).id())) {
                                     if (CardHelper.isFoil(s)) gain *= 2;
                                     s.shrink(1);
                                     took = true;
@@ -254,6 +270,21 @@ public record C2SBinderActionPacket(int action, String cardId, int amount) {
                         else data.setPinnedQuestId(pkt.cardId);
                     }
                     case RESET_COLLECTION -> {
+                        boolean holdingBinder = sp.getMainHandItem().is(ModItems.TRADING_CARD_BOOK.get())
+                                || sp.getOffhandItem().is(ModItems.TRADING_CARD_BOOK.get());
+                        boolean hasBinder = holdingBinder;
+                        if (!hasBinder) {
+                            for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
+                                if (sp.getInventory().getItem(i).is(ModItems.TRADING_CARD_BOOK.get())) {
+                                    hasBinder = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (!hasBinder && !sp.isCreative()) {
+                            sp.displayClientMessage(Component.literal("Keep your Collector's Vault Binder to reset a collection.").withStyle(ChatFormatting.RED), true);
+                            return;
+                        }
                         int removedCards = 0;
                         int removedCrowns = 0;
                         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {

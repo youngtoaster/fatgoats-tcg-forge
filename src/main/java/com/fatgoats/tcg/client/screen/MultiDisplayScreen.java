@@ -62,7 +62,8 @@ public class MultiDisplayScreen extends VaultScreen {
             CardDefinition def = CardHelper.isCard(card) ? CardHelper.getDef(card) : null;
             int sx = px + 20, sy = py + 30, sw = 76, sh = 101;
             if (def != null) {
-                VaultTheme.drawCardThumb(g, font, def, sx, sy, sw, sh, true, CardHelper.isFoil(card), 0, CardHelper.getGrade(card), inRect(mouseX, mouseY, sx, sy, sw, sh));
+                VaultTheme.drawCardThumb(g, font, def, sx, sy, sw, sh, true, CardHelper.isFoil(card), 0, CardHelper.getGrade(card), inRect(mouseX, mouseY, sx, sy, sw, sh),
+                        false, false, CardHelper.getFinish(card));
             } else {
                 VaultTheme.drawSubPanel(g, sx, sy, sw, sh);
                 g.drawCenteredString(font, "EMPTY", sx + sw / 2, sy + sh / 2 - 4, VaultTheme.TEXT_MUTED);
@@ -96,7 +97,8 @@ public class MultiDisplayScreen extends VaultScreen {
             ItemStack card = be.getCard(i);
             CardDefinition def = CardHelper.isCard(card) ? CardHelper.getDef(card) : null;
             if (def != null) {
-                VaultTheme.drawCardThumb(g, font, def, sx, sy, sw, sh, true, CardHelper.isFoil(card), 0, CardHelper.getGrade(card), inRect(mouseX, mouseY, sx, sy, sw, sh));
+                VaultTheme.drawCardThumb(g, font, def, sx, sy, sw, sh, true, CardHelper.isFoil(card), 0, CardHelper.getGrade(card), inRect(mouseX, mouseY, sx, sy, sw, sh),
+                        false, false, CardHelper.getFinish(card));
             } else {
                 VaultTheme.drawSubPanel(g, sx, sy, sw, sh);
                 g.drawCenteredString(font, "+", sx + sw / 2, sy + sh / 2 - 4, VaultTheme.TEXT_MUTED);

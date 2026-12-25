@@ -57,7 +57,7 @@ public record C2SDisplayActionPacket(BlockPos pos, int action, int slot, int sou
                     } else {
                         if (pkt.source<0 || pkt.source>=sp.getInventory().getContainerSize()) return;
                         ItemStack selected = sp.getInventory().getItem(pkt.source);
-                        if (!CardHelper.isCard(selected)) return;
+                        if (!CardHelper.isCard(selected) || CardHelper.isTrophyPhoto(selected)) return;
                         display.setCard(pkt.slot,selected);
                         if (!sp.isCreative()) selected.shrink(1);
                         sp.level().playSound(null,pkt.pos,SoundEvents.ITEM_FRAME_ADD_ITEM,SoundSource.BLOCKS,.8f,1.1f);
@@ -72,7 +72,7 @@ public record C2SDisplayActionPacket(BlockPos pos, int action, int slot, int sou
                         if (!display.getCard(slot).isEmpty()) continue;
                         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                             ItemStack s = sp.getInventory().getItem(i);
-                            if (CardHelper.isCard(s)) {
+                            if (CardHelper.isCard(s) && !CardHelper.isTrophyPhoto(s)) {
                                 display.setCard(slot, s);
                                 if (!sp.isCreative()) s.shrink(1);
                                 break;

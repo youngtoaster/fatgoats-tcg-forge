@@ -4,7 +4,6 @@ import com.fatgoats.tcg.FatGoatsMod;
 import com.fatgoats.tcg.data.CardDefinition;
 import com.fatgoats.tcg.data.ModCards;
 import com.fatgoats.tcg.item.*;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -76,89 +75,89 @@ public final class ModItems {
             () -> new TradeScrollItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
     public static final RegistryObject<Item> HALL_OF_FAME = ITEMS.register("hall_of_fame",
-            () -> new BlockItem(ModBlocks.HALL_OF_FAME.get(), new Item.Properties().rarity(Rarity.EPIC)));
+            () -> new TcgBlockItem(ModBlocks.HALL_OF_FAME.get(), new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> VENDING_STAND = ITEMS.register("vending_stand",
-            () -> new BlockItem(ModBlocks.VENDING_STAND.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.VENDING_STAND.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> FUSION_ANVIL = ITEMS.register("fusion_anvil",
-            () -> new BlockItem(ModBlocks.FUSION_ANVIL.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.FUSION_ANVIL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> GACHA_MACHINE = ITEMS.register("gacha_machine",
-            () -> new BlockItem(ModBlocks.GACHA_MACHINE.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.GACHA_MACHINE.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     // Display Block Items
     public static final RegistryObject<Item> CARD_DISPLAY_STAND = ITEMS.register("card_display_stand",
-            () -> new BlockItem(ModBlocks.CARD_DISPLAY_STAND.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.CARD_DISPLAY_STAND.get(), new Item.Properties()));
     public static final RegistryObject<Item> CARD_WALL_DISPLAY = ITEMS.register("card_wall_display",
-            () -> new BlockItem(ModBlocks.CARD_WALL_DISPLAY.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.CARD_WALL_DISPLAY.get(), new Item.Properties()));
     public static final RegistryObject<Item> CARD_GLASS_CASE = ITEMS.register("card_glass_case",
-            () -> new BlockItem(ModBlocks.CARD_GLASS_CASE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new TcgBlockItem(ModBlocks.CARD_GLASS_CASE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> CARD_HOLOGRAM_PROJECTOR = ITEMS.register("card_hologram_projector",
-            () -> new BlockItem(ModBlocks.CARD_HOLOGRAM_PROJECTOR.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.CARD_HOLOGRAM_PROJECTOR.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> CARD_SLAB_DISPLAY = ITEMS.register("card_slab_display",
-            () -> new BlockItem(ModBlocks.CARD_SLAB_DISPLAY.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new TcgBlockItem(ModBlocks.CARD_SLAB_DISPLAY.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> CARD_MULTI_CASE = ITEMS.register("card_multi_case",
-            () -> new BlockItem(ModBlocks.CARD_MULTI_CASE.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.CARD_MULTI_CASE.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> DISPLAY_BINDER = ITEMS.register("display_binder",
-            () -> new BlockItem(ModBlocks.DISPLAY_BINDER.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new TcgBlockItem(ModBlocks.DISPLAY_BINDER.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> DUEL_ARENA = ITEMS.register("duel_arena",
-            () -> new BlockItem(ModBlocks.DUEL_ARENA.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.DUEL_ARENA.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     // v8.0.0 Grand Duel Arena Stadium Kit & 10 Custom Stadium Blocks
     public static final RegistryObject<Item> DUEL_STADIUM_KIT = ITEMS.register("duel_stadium_kit",
             () -> new DuelStadiumKitItem(new Item.Properties().stacksTo(4).rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> ARENA_FLOOR_TILE = ITEMS.register("arena_floor_tile",
-            () -> new BlockItem(ModBlocks.ARENA_FLOOR_TILE.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.ARENA_FLOOR_TILE.get(), new Item.Properties()));
     public static final RegistryObject<Item> ARENA_CARPET = ITEMS.register("arena_carpet",
-            () -> new BlockItem(ModBlocks.ARENA_CARPET.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.ARENA_CARPET.get(), new Item.Properties()));
     public static final RegistryObject<Item> ARENA_WALL_PANEL = ITEMS.register("arena_wall_panel",
-            () -> new BlockItem(ModBlocks.ARENA_WALL_PANEL.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.ARENA_WALL_PANEL.get(), new Item.Properties()));
     public static final RegistryObject<Item> ARENA_PILLAR = ITEMS.register("arena_pillar",
-            () -> new BlockItem(ModBlocks.ARENA_PILLAR.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.ARENA_PILLAR.get(), new Item.Properties()));
     public static final RegistryObject<Item> ARENA_LIGHT_STRIP = ITEMS.register("arena_light_strip",
-            () -> new BlockItem(ModBlocks.ARENA_LIGHT_STRIP.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.ARENA_LIGHT_STRIP.get(), new Item.Properties()));
     public static final RegistryObject<Item> ARENA_BLEACHER = ITEMS.register("arena_bleacher",
-            () -> new BlockItem(ModBlocks.ARENA_BLEACHER.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.ARENA_BLEACHER.get(), new Item.Properties()));
     public static final RegistryObject<Item> ARENA_RAIL_GLASS = ITEMS.register("arena_rail_glass",
-            () -> new BlockItem(ModBlocks.ARENA_RAIL_GLASS.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.ARENA_RAIL_GLASS.get(), new Item.Properties()));
     public static final RegistryObject<Item> ARENA_TRIM_GOLD = ITEMS.register("arena_trim_gold",
-            () -> new BlockItem(ModBlocks.ARENA_TRIM_GOLD.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new TcgBlockItem(ModBlocks.ARENA_TRIM_GOLD.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> ARENA_JUMBOTRON_FRAME = ITEMS.register("arena_jumbotron_frame",
-            () -> new BlockItem(ModBlocks.ARENA_JUMBOTRON_FRAME.get(), new Item.Properties()));
+            () -> new TcgBlockItem(ModBlocks.ARENA_JUMBOTRON_FRAME.get(), new Item.Properties()));
     public static final RegistryObject<Item> ARENA_JUMBOTRON_CORE = ITEMS.register("arena_jumbotron_core",
-            () -> new BlockItem(ModBlocks.ARENA_JUMBOTRON_CORE.get(), new Item.Properties().rarity(Rarity.EPIC)));
+            () -> new TcgBlockItem(ModBlocks.ARENA_JUMBOTRON_CORE.get(), new Item.Properties().rarity(Rarity.EPIC)));
 
     // v11.0.0 Arcade & Collector's Hall Items (10 Diegetic 3D Animated Objects!)
     public static final RegistryObject<Item> CLAW_MACHINE = ITEMS.register("claw_machine",
-            () -> new BlockItem(ModBlocks.CLAW_MACHINE.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.CLAW_MACHINE.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> PRIZE_WHEEL = ITEMS.register("prize_wheel",
-            () -> new BlockItem(ModBlocks.PRIZE_WHEEL.get(), new Item.Properties().rarity(Rarity.EPIC)));
+            () -> new TcgBlockItem(ModBlocks.PRIZE_WHEEL.get(), new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> TRADE_TABLE = ITEMS.register("trade_table",
-            () -> new BlockItem(ModBlocks.TRADE_TABLE.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.TRADE_TABLE.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> CARD_VAULT = ITEMS.register("card_vault",
-            () -> new BlockItem(ModBlocks.CARD_VAULT.get(), new Item.Properties().rarity(Rarity.EPIC)));
+            () -> new TcgBlockItem(ModBlocks.CARD_VAULT.get(), new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> FOIL_CHAMBER = ITEMS.register("foil_chamber",
-            () -> new BlockItem(ModBlocks.FOIL_CHAMBER.get(), new Item.Properties().rarity(Rarity.EPIC)));
+            () -> new TcgBlockItem(ModBlocks.FOIL_CHAMBER.get(), new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> AUCTION_PODIUM = ITEMS.register("auction_podium",
-            () -> new BlockItem(ModBlocks.AUCTION_PODIUM.get(), new Item.Properties().rarity(Rarity.EPIC)));
+            () -> new TcgBlockItem(ModBlocks.AUCTION_PODIUM.get(), new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> HOLO_DUMMY = ITEMS.register("holo_dummy",
-            () -> new BlockItem(ModBlocks.HOLO_DUMMY.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.HOLO_DUMMY.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> BOOSTER_RACK = ITEMS.register("booster_rack",
-            () -> new BlockItem(ModBlocks.BOOSTER_RACK.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new TcgBlockItem(ModBlocks.BOOSTER_RACK.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> APPRAISAL_DESK = ITEMS.register("appraisal_desk",
-            () -> new BlockItem(ModBlocks.APPRAISAL_DESK.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.APPRAISAL_DESK.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> PACK_RIPPER = ITEMS.register("pack_ripper",
-            () -> new BlockItem(ModBlocks.PACK_RIPPER.get(), new Item.Properties().rarity(Rarity.RARE)));
+            () -> new TcgBlockItem(ModBlocks.PACK_RIPPER.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     // v12.0.0 Grand Spectacle (10 Block Items + 4 Animated Tool/Event Items!)
-    public static final RegistryObject<Item> SUMMON_ALTAR = ITEMS.register("summon_altar", () -> new BlockItem(ModBlocks.SUMMON_ALTAR.get(), new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> TOURNAMENT_BOARD = ITEMS.register("tournament_board", () -> new BlockItem(ModBlocks.TOURNAMENT_BOARD.get(), new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> DECK_PORTAL = ITEMS.register("deck_portal", () -> new BlockItem(ModBlocks.DECK_PORTAL.get(), new Item.Properties().rarity(Rarity.RARE)));
-    public static final RegistryObject<Item> BOUNTY_BOARD = ITEMS.register("bounty_board", () -> new BlockItem(ModBlocks.BOUNTY_BOARD.get(), new Item.Properties().rarity(Rarity.RARE)));
-    public static final RegistryObject<Item> PRESTIGE_SHRINE = ITEMS.register("prestige_shrine", () -> new BlockItem(ModBlocks.PRESTIGE_SHRINE.get(), new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> PACK_CANNON = ITEMS.register("pack_cannon", () -> new BlockItem(ModBlocks.PACK_CANNON.get(), new Item.Properties().rarity(Rarity.RARE)));
-    public static final RegistryObject<Item> SHOWCASE_RING = ITEMS.register("showcase_ring", () -> new BlockItem(ModBlocks.SHOWCASE_RING.get(), new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> WALKOUT_GATE = ITEMS.register("walkout_gate", () -> new BlockItem(ModBlocks.WALKOUT_GATE.get(), new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> STREAK_KIOSK = ITEMS.register("streak_kiosk", () -> new BlockItem(ModBlocks.STREAK_KIOSK.get(), new Item.Properties().rarity(Rarity.RARE)));
-    public static final RegistryObject<Item> PHOTO_BOOTH = ITEMS.register("photo_booth", () -> new BlockItem(ModBlocks.PHOTO_BOOTH.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SUMMON_ALTAR = ITEMS.register("summon_altar", () -> new TcgBlockItem(ModBlocks.SUMMON_ALTAR.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> TOURNAMENT_BOARD = ITEMS.register("tournament_board", () -> new TcgBlockItem(ModBlocks.TOURNAMENT_BOARD.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> DECK_PORTAL = ITEMS.register("deck_portal", () -> new TcgBlockItem(ModBlocks.DECK_PORTAL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> BOUNTY_BOARD = ITEMS.register("bounty_board", () -> new TcgBlockItem(ModBlocks.BOUNTY_BOARD.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> PRESTIGE_SHRINE = ITEMS.register("prestige_shrine", () -> new TcgBlockItem(ModBlocks.PRESTIGE_SHRINE.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> PACK_CANNON = ITEMS.register("pack_cannon", () -> new TcgBlockItem(ModBlocks.PACK_CANNON.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SHOWCASE_RING = ITEMS.register("showcase_ring", () -> new TcgBlockItem(ModBlocks.SHOWCASE_RING.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> WALKOUT_GATE = ITEMS.register("walkout_gate", () -> new TcgBlockItem(ModBlocks.WALKOUT_GATE.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> STREAK_KIOSK = ITEMS.register("streak_kiosk", () -> new TcgBlockItem(ModBlocks.STREAK_KIOSK.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> PHOTO_BOOTH = ITEMS.register("photo_booth", () -> new TcgBlockItem(ModBlocks.PHOTO_BOOTH.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     public static final RegistryObject<Item> AIRDROP_FLARE = ITEMS.register("airdrop_flare", () -> new SpectacleItems.AirdropFlareItem(new Item.Properties().stacksTo(8).rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> SCRATCH_TICKET = ITEMS.register("scratch_ticket", () -> new SpectacleItems.ScratchTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));

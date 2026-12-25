@@ -184,7 +184,8 @@ public final class CompanionRenderer {
             float scale=.51f+.97f*lift;
             pose.scale(scale,scale,scale);
             CardRenderUtil.renderFace(pose,buffers,s.def,false,packet.foil(),packet.grade(),packet.grade()>0?0:-1,
-                    FULL_BRIGHT,NO_OVERLAY,seconds,FlightSequence.vacant(back,age));
+                    FULL_BRIGHT,NO_OVERLAY,seconds,FlightSequence.vacant(back,age),
+                    com.fatgoats.tcg.data.CardHelper.CardFinish.fromId(packet.finish()));
             if(packet.sleeve()>0 && packet.grade()==0)
                 CardRenderUtil.renderSleeveOverlay(pose,buffers,packet.sleeve(),FULL_BRIGHT);
             boolean glbRift=ExternalRiftModel.render(pose,seconds,back,age,launch.side());

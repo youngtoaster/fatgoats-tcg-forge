@@ -81,7 +81,21 @@ public class BoosterPackItem extends Item {
             });
             CapabilityEvents.sync(sp);
 
-            // Launch sky showcase anchor directly in front of & above the player (respects Admin toggle!)
+            var payload = new net.minecraft.nbt.CompoundTag();
+            var pulls = new net.minecraft.nbt.ListTag();
+            for (int i=0;i<3;i++) {
+                var card = new net.minecraft.nbt.CompoundTag();
+                card.putString("Id",ids[i]);
+                card.putBoolean("IsNew",isNew[i]);
+                card.putBoolean("Foil",foils[i]);
+                pulls.add(card);
+            }
+            payload.put("Pulls",pulls);
+            payload.putInt("Shards",shardGain);
+            payload.putString("PackTex", "booster_pack");
+            ModNetwork.sendToPlayer(sp,com.fatgoats.tcg.network.S2COpenScreenPacket.booster(payload));
+
+            // Nearby players still see the sky showcase when that admin toggle is on.
             if (cfg.boosterSkyShow) {
                 float yaw = sp.getYRot();
                 double rad = Math.toRadians(yaw);
@@ -95,23 +109,10 @@ public class BoosterPackItem extends Item {
                 ModNetwork.sendToTrackingAndSelf(sp, new S2CBoosterShowPacket(
                         sp.getId(), sp.getScoreboardName(),
                         ax, ay, az, yaw,
-                        ids[0], foils[0], isNew[0],
-                        ids[1], foils[1], isNew[1],
-                        ids[2], foils[2], isNew[2]
+                        ids[0], foils[0], isNew[0], 0,
+                        ids[1], foils[1], isNew[1], 0,
+                        ids[2], foils[2], isNew[2], 0
                 ));
-            } else {
-                var payload = new net.minecraft.nbt.CompoundTag();
-                var pulls = new net.minecraft.nbt.ListTag();
-                for (int i=0;i<3;i++) {
-                    var card = new net.minecraft.nbt.CompoundTag();
-                    card.putString("Id",ids[i]);
-                    card.putBoolean("IsNew",isNew[i]);
-                    card.putBoolean("Foil",foils[i]);
-                    pulls.add(card);
-                }
-                payload.put("Pulls",pulls);
-                payload.putInt("Shards",shardGain);
-                ModNetwork.sendToPlayer(sp,com.fatgoats.tcg.network.S2COpenScreenPacket.booster(payload));
             }
             sp.displayClientMessage(Component.literal("✦ Booster Pack opened! (+" + shardGain + " Shards)").withStyle(ChatFormatting.GOLD), true);
         }

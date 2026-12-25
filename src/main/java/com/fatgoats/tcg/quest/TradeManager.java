@@ -61,7 +61,7 @@ public final class TradeManager {
                 if (myOffer.size() >= 4) return;
                 if (action != C2STradePacket.ADD_SLOT_CARD || arg < 0 || arg >= sp.getInventory().getContainerSize()) return;
                 int slot = arg;
-                if (!CardHelper.isCard(sp.getInventory().getItem(slot))) return;
+                if (!CardHelper.isCard(sp.getInventory().getItem(slot)) || CardHelper.isTrophyPhoto(sp.getInventory().getItem(slot))) return;
                 ItemStack st = sp.getInventory().getItem(slot);
                 ItemStack one = st.copy();
                 one.setCount(1);
@@ -118,14 +118,14 @@ public final class TradeManager {
         for (ItemStack st : s.offerA) {
             b.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
                 var def = CardHelper.getDef(st);
-                if (def != null) { d.unlock(def.id()); if (CardHelper.isFoil(st)) d.setFoil(def.id()); }
+                if (def != null) { d.unlock(def.id()); d.rememberFinish(st); }
             });
             if (!b.getInventory().add(st)) b.drop(st, false);
         }
         for (ItemStack st : s.offerB) {
             a.getCapability(PlayerCardDataProvider.PLAYER_CARD_DATA).ifPresent(d -> {
                 var def = CardHelper.getDef(st);
-                if (def != null) { d.unlock(def.id()); if (CardHelper.isFoil(st)) d.setFoil(def.id()); }
+                if (def != null) { d.unlock(def.id()); d.rememberFinish(st); }
             });
             if (!a.getInventory().add(st)) a.drop(st, false);
         }
@@ -203,6 +203,7 @@ public final class TradeManager {
         c.putString("Id", def != null ? def.id() : "");
         c.putBoolean("Foil", CardHelper.isFoil(st));
         c.putInt("Grade", CardHelper.getGrade(st));
+        c.putInt("Finish", CardHelper.getFinish(st).id());
         return c;
     }
 

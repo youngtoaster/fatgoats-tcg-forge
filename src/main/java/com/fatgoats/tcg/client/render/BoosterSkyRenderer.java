@@ -41,16 +41,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class BoosterSkyRenderer {
     private static final ResourceLocation PACK_TEX = new ResourceLocation("fatgoats", "textures/item/booster_pack.png");
 
-    private static final long LAUNCH_END_MS = 950L;
-    private static final long EXPLODE_MS = 1850L;
-    private static final long REVEAL0_MS = 2650L;
-    private static final long REVEAL1_MS = 3550L;
-    private static final long REVEAL2_MS = 4650L;
-    private static final long FADE_START_MS = 9200L;
-    private static final long TOTAL_MS = 10400L;
+    private static final long LAUNCH_END_MS = 1100L;
+    private static final long EXPLODE_MS = 2100L;
+    private static final long REVEAL0_MS = 2900L;
+    private static final long REVEAL1_MS = 3900L;
+    private static final long REVEAL2_MS = 5100L;
+    private static final long FADE_START_MS = 9800L;
+    private static final long TOTAL_MS = 11200L;
 
-    private static final float[] SLOT_X = {-2.55f, 0.0f, 2.55f};
-    private static final float[] SLOT_Y = {0.0f, 0.42f, 0.0f};
+    private static final float[] SLOT_X = {-2.85f, 0.0f, 2.85f};
+    private static final float[] SLOT_Y = {0.12f, 0.58f, 0.12f};
     private static final long[] REVEAL_TIMES = {REVEAL0_MS, REVEAL1_MS, REVEAL2_MS};
 
     private record ShowInstance(
@@ -62,6 +62,7 @@ public final class BoosterSkyRenderer {
             String[] ids,
             boolean[] foils,
             boolean[] isNew,
+            int[] finishes,
             long startMs
     ) {}
 
@@ -86,6 +87,7 @@ public final class BoosterSkyRenderer {
                 new String[]{pkt.id0(), pkt.id1(), pkt.id2()},
                 new boolean[]{pkt.foil0(), pkt.foil1(), pkt.foil2()},
                 new boolean[]{pkt.new0(), pkt.new1(), pkt.new2()},
+                new int[]{pkt.finish0(), pkt.finish1(), pkt.finish2()},
                 System.currentTimeMillis()
         ));
     }
@@ -283,7 +285,8 @@ public final class BoosterSkyRenderer {
             pose.mulPose(Axis.ZP.rotationDegrees(cardRoll));
             pose.scale(scArr[i], scArr[i], scArr[i]);
             CardRenderUtil.renderCard3D(pose, buffers, def, false, s.foils()[i], 0,
-                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec);
+                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, timeSec,
+                    com.fatgoats.tcg.data.CardHelper.CardFinish.fromId(s.finishes()[i]));
             pose.popPose();
         }
 
@@ -422,7 +425,8 @@ public final class BoosterSkyRenderer {
                     int nameCol = s.foils()[i] ? 0xFFFFC8FA : brightenRgb(def.rarity().rgb);
                     // FULL card name — never truncated!
                     drawFloatingText(pose, buffers, font, def.name(), cxArr[i], textBotY, czArr[i] + 0.35f, 0.023f, nameCol);
-                    String sub = (s.foils()[i] ? "FOIL • " : "") + def.rarity().shortLabel + " • " + def.element().code;
+                    String finishTag = s.finishes()[i] == 2 ? "GOLD • " : (s.finishes()[i] == 1 ? "CHAOS • " : "");
+                    String sub = finishTag + (s.foils()[i] ? "FOIL • " : "") + def.rarity().shortLabel + " • " + def.element().code;
                     drawFloatingText(pose, buffers, font, sub, cxArr[i], textBotY - 0.32f, czArr[i] + 0.35f, 0.021f, 0xFFFFFFFF);
                     String st = "HP " + def.hp() + "  /  ATK " + def.atk();
                     drawFloatingText(pose, buffers, font, st, cxArr[i], textBotY - 0.60f, czArr[i] + 0.35f, 0.020f, 0xFF94ECFF);

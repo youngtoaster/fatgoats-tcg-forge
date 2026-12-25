@@ -44,6 +44,7 @@ public class RelicStaffItem extends Item {
     public static final String TAG_CARD = "SocketedCard";
     public static final String TAG_FOIL = "SocketedFoil";
     public static final String TAG_GRADE = "SocketedGrade";
+    public static final String TAG_FINISH = "SocketedFinish";
 
     public RelicStaffItem(Properties props) {
         super(props);
@@ -65,11 +66,21 @@ public class RelicStaffItem extends Item {
         return tag == null ? 0 : Math.max(0, Math.min(10, tag.getInt(TAG_GRADE)));
     }
 
+    public static CardHelper.CardFinish getSocketedFinish(ItemStack staff) {
+        CompoundTag tag = staff.getTag();
+        return tag == null ? CardHelper.CardFinish.NONE : CardHelper.CardFinish.fromId(tag.getInt(TAG_FINISH));
+    }
+
     public static void socketCard(ItemStack staff, CardDefinition def, boolean foil, int grade) {
+        socketCard(staff, def, foil, grade, CardHelper.CardFinish.NONE);
+    }
+
+    public static void socketCard(ItemStack staff, CardDefinition def, boolean foil, int grade, CardHelper.CardFinish finish) {
         CompoundTag tag = staff.getOrCreateTag();
         tag.putString(TAG_CARD, def.id());
         tag.putBoolean(TAG_FOIL, foil);
         tag.putInt(TAG_GRADE, grade);
+        tag.putInt(TAG_FINISH, finish == null ? 0 : finish.id());
     }
 
     @Override

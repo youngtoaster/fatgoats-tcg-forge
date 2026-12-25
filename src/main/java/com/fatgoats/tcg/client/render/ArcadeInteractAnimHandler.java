@@ -42,8 +42,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Mod.EventBusSubscriber(modid = FatGoatsMod.MODID, value = Dist.CLIENT)
 public final class ArcadeInteractAnimHandler {
-    private static final long INTRO_MS = 560L;
-    private static final long HAND_MS = 680L;
+    private static final long INTRO_MS = 640L;
+    private static final long HAND_MS = 820L;
 
     private static final Map<BlockPos, Entry> ACTIVE = new ConcurrentHashMap<>();
 

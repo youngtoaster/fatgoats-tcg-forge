@@ -44,13 +44,14 @@ public class DuelLobbyScreen extends VaultScreen {
     }
 
     @Override protected void paint(GuiGraphics g, int mx, int my, float partialTick) {
-        VaultTheme.drawBackdrop(g,width,height);
-        VaultTheme.drawPanel(g,px,py,WIDTH,HEIGHT,0xd5ae61);
+        VaultTheme.drawArenaBackdrop(g,width,height);
+        VaultTheme.drawArenaPanel(g,px,py,WIDTH,HEIGHT,0xd5ae61);
+        VaultTheme.drawPhaseBanner(g, font, px + WIDTH / 2, py + 8, "ECLIPSE COLOSSEUM", 0xFFD385);
         int left=px+14, right=px+235, top=py+82;
-        g.drawString(font,"ECLIPSE   /   DUEL LOBBY",left,py+12,VaultTheme.GOLD_BRIGHT);
+        g.drawString(font,"DUEL LOBBY",left,py+24,VaultTheme.GOLD_BRIGHT);
         var stats=ClientCache.DATA;
         String record=stats.getDuelsWon()+" W     "+stats.getDuelsLost()+" L     /     STREAK  "+stats.getWinStreak();
-        g.drawString(font,record,px+448-font.width(record),py+12,0xffe6d7ff);
+        g.drawString(font,record,px+448-font.width(record),py+24,0xffe6d7ff);
         g.fill(left,py+27,px+448,py+75,0xde090d21);
         String line=available.isEmpty() ? "Collect a card before dueling" : "RELAY    /    Swap once for 50% Ult";
         g.drawString(font,"READY   /   "+available.size()+" CARDS",left+9,py+36,VaultTheme.TEXT_AQUA);

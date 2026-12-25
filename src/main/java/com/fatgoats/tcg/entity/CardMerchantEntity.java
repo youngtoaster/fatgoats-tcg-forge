@@ -45,6 +45,6 @@ public class CardMerchantEntity extends PathfinderMob {
 
     @Override
     public boolean removeWhenFarAway(double distance) {
-        return false;
+        return distance > 64.0 * 64.0;
     }
 }

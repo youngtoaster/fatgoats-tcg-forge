@@ -17,9 +17,9 @@ public record S2CBoosterShowPacket(
         String openerName,
         double x, double y, double z,
         float yawDeg,
-        String id0, boolean foil0, boolean new0,
-        String id1, boolean foil1, boolean new1,
-        String id2, boolean foil2, boolean new2
+        String id0, boolean foil0, boolean new0, int finish0,
+        String id1, boolean foil1, boolean new1, int finish1,
+        String id2, boolean foil2, boolean new2, int finish2
 ) {
     public static void encode(S2CBoosterShowPacket p, FriendlyByteBuf buf) {
         buf.writeVarInt(p.entityId);
@@ -31,12 +31,15 @@ public record S2CBoosterShowPacket(
         buf.writeUtf(p.id0, 64);
         buf.writeBoolean(p.foil0);
         buf.writeBoolean(p.new0);
+        buf.writeVarInt(p.finish0);
         buf.writeUtf(p.id1, 64);
         buf.writeBoolean(p.foil1);
         buf.writeBoolean(p.new1);
+        buf.writeVarInt(p.finish1);
         buf.writeUtf(p.id2, 64);
         buf.writeBoolean(p.foil2);
         buf.writeBoolean(p.new2);
+        buf.writeVarInt(p.finish2);
     }
 
     public static S2CBoosterShowPacket decode(FriendlyByteBuf buf) {
@@ -45,9 +48,9 @@ public record S2CBoosterShowPacket(
                 buf.readUtf(32),
                 buf.readDouble(), buf.readDouble(), buf.readDouble(),
                 buf.readFloat(),
-                buf.readUtf(64), buf.readBoolean(), buf.readBoolean(),
-                buf.readUtf(64), buf.readBoolean(), buf.readBoolean(),
-                buf.readUtf(64), buf.readBoolean(), buf.readBoolean()
+                buf.readUtf(64), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(),
+                buf.readUtf(64), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(),
+                buf.readUtf(64), buf.readBoolean(), buf.readBoolean(), buf.readVarInt()
         );
     }
 

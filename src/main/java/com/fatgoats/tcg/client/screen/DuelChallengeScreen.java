@@ -38,17 +38,11 @@ public class DuelChallengeScreen extends VaultScreen {
     @Override
     protected void paint(GuiGraphics g, int mx, int my, float partialTick) {
         long elapsed = System.currentTimeMillis() - openMs;
-        if (elapsed >= TIMEOUT_MS && !answered) {
-            answer(false);
-            return;
-        }
-        float remain = 1f - (elapsed / (float) TIMEOUT_MS);
+        float remain = 1f - Math.min(1f, elapsed / (float) TIMEOUT_MS);
 
-        VaultTheme.drawBackdrop(g, width, height);
-        VaultTheme.drawPanel(g, px, py, pw, ph, 0xF08CE8);
-
-        g.drawCenteredString(font, "⚔ YOU'VE BEEN CHALLENGED! ⚔", px + pw / 2, py + 14, VaultTheme.GOLD_BRIGHT);
-        g.fill(px + 18, py + 29, px + pw - 18, py + 30, VaultTheme.GOLD_DIM);
+        VaultTheme.drawArenaBackdrop(g, width, height);
+        VaultTheme.drawArenaPanel(g, px, py, pw, ph, 0xF08CE8);
+        VaultTheme.drawScreenHeader(g, font, px, py, pw, "DUEL CHALLENGE", "Accept to shrink onto the Duel Field", 0xF08CE8);
 
         g.drawCenteredString(font, challengerName, px + pw / 2, py + 44, VaultTheme.TEXT_AQUA);
         g.drawCenteredString(font, "has challenged you to a Live Table Duel!", px + pw / 2, py + 58, VaultTheme.TEXT_WHITE);
@@ -87,6 +81,11 @@ public class DuelChallengeScreen extends VaultScreen {
         ModNetwork.sendToServer(new C2SDuelLobbyPacket(
                 accept ? C2SDuelLobbyPacket.ACCEPT : C2SDuelLobbyPacket.FLEE, arenaPos, challengerName));
         if (minecraft != null) minecraft.setScreen(null);
+    }
+
+    @Override
+    public void tick() {
+        if (!answered && System.currentTimeMillis() - openMs >= TIMEOUT_MS) answer(false);
     }
 
     @Override

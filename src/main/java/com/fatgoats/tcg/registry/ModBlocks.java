@@ -91,15 +91,15 @@ public final class ModBlocks {
     public static final RegistryObject<Block> ARENA_FLOOR_TILE = BLOCKS.register("arena_floor_tile",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.5f, 6.0f).sound(SoundType.POLISHED_DEEPSLATE)));
     public static final RegistryObject<Block> ARENA_CARPET = BLOCKS.register("arena_carpet",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.0f, 2.0f).sound(SoundType.WOOL)));
+            () -> new StadiumBlocks.ShapedArenaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.0f, 2.0f).sound(SoundType.WOOL).noOcclusion(), StadiumBlocks.CARPET));
     public static final RegistryObject<Block> ARENA_WALL_PANEL = BLOCKS.register("arena_wall_panel",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.0f, 8.0f).sound(SoundType.METAL)));
     public static final RegistryObject<Block> ARENA_PILLAR = BLOCKS.register("arena_pillar",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3.0f, 8.0f).sound(SoundType.POLISHED_DEEPSLATE)));
+            () -> new StadiumBlocks.ShapedArenaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3.0f, 8.0f).sound(SoundType.POLISHED_DEEPSLATE).lightLevel(s -> 8).noOcclusion(), StadiumBlocks.PILLAR));
     public static final RegistryObject<Block> ARENA_LIGHT_STRIP = BLOCKS.register("arena_light_strip",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5f, 3.0f).sound(SoundType.GLASS).lightLevel(s -> 15)));
+            () -> new StadiumBlocks.ShapedArenaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5f, 3.0f).sound(SoundType.GLASS).lightLevel(s -> 15).noOcclusion(), StadiumBlocks.LIGHT));
     public static final RegistryObject<Block> ARENA_BLEACHER = BLOCKS.register("arena_bleacher",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(2.0f, 4.0f).sound(SoundType.WOOD)));
+            () -> new StadiumBlocks.ShapedArenaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(2.0f, 4.0f).sound(SoundType.WOOD).noOcclusion(), StadiumBlocks.BLEACHER));
     public static final RegistryObject<Block> ARENA_RAIL_GLASS = BLOCKS.register("arena_rail_glass",
             () -> new StadiumBlocks.ArenaGlassBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.2f, 3.0f).sound(SoundType.GLASS).noOcclusion()));
     public static final RegistryObject<Block> ARENA_TRIM_GOLD = BLOCKS.register("arena_trim_gold",

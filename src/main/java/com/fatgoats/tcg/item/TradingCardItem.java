@@ -52,10 +52,16 @@ public class TradingCardItem extends Item {
         boolean foil = CardHelper.isFoil(stack);
         int grade = CardHelper.getGrade(stack);
         int prestige = CardHelper.getPrestige(stack);
+        CardHelper.CardFinish finish = CardHelper.getFinish(stack);
         String prefix = (prestige > 0 ? "★".repeat(prestige) + " " : "") + (foil ? "✦ " : "");
+        if (finish == CardHelper.CardFinish.GOLD) prefix = "★ " + prefix;
+        else if (finish == CardHelper.CardFinish.CHAOS) prefix = "✧ " + prefix;
         String suffix = grade > 0 ? " [" + CardHelper.gradeLabel(grade) + "]" : "";
+        int nameRgb = finish == CardHelper.CardFinish.GOLD ? 0xFFD24A
+                : finish == CardHelper.CardFinish.CHAOS ? 0xF04AD2
+                : (prestige > 0 ? 0xF08CE8 : cardDef.rarity().rgb);
         return Component.literal(prefix + cardDef.name() + suffix)
-                .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(prestige > 0 ? 0xF08CE8 : cardDef.rarity().rgb)));
+                .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(nameRgb)));
     }
 
     @Override
@@ -95,6 +101,11 @@ public class TradingCardItem extends Item {
                         .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(cardDef.element().rgb)))));
 
         if (!expanded) {
+            if (CardHelper.isGold(stack)) {
+                tooltip.add(Component.literal("★ SOLID GOLD EDITION").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            } else if (CardHelper.isChaos(stack)) {
+                tooltip.add(Component.literal("✧ CHAOS FINISH").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+            }
             if (foil) {
                 tooltip.add(Component.literal("Foil").withStyle(ChatFormatting.LIGHT_PURPLE));
             }
@@ -126,6 +137,11 @@ public class TradingCardItem extends Item {
 
         tooltip.add(Component.literal("Squad: " + cardDef.character()).withStyle(ChatFormatting.GRAY));
 
+        if (CardHelper.isGold(stack)) {
+            tooltip.add(Component.literal("★ Solid Gold Edition  •  God Pack exclusive").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        } else if (CardHelper.isChaos(stack)) {
+            tooltip.add(Component.literal("✧ Chaos Finish  •  Chaos Pack exclusive").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+        }
         if (foil) {
             tooltip.add(Component.literal("✦ Foil Edition").withStyle(ChatFormatting.LIGHT_PURPLE));
         }

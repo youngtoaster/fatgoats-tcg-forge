@@ -92,13 +92,19 @@ public final class ModCreativeTabs {
 
                         output.accept(ModItems.CARD_MERCHANT_SPAWN_EGG.get());
 
-                        // All 36 cards
+                        // All registered cards
                         for (RegistryObject<Item> cardRo : ModItems.CARDS.values()) {
                             output.accept(cardRo.get());
                         }
                         // Bonus preview: Foil Toaster King & PSA 10 Donovan!
                         output.accept(CardHelper.createStack("toaster", 1, true, 0));
                         output.accept(CardHelper.createStack("donovan", 1, true, 10));
+                        var chaosPreview = CardHelper.createStack("camila", 1, true, 0);
+                        CardHelper.setChaos(chaosPreview, true);
+                        output.accept(chaosPreview);
+                        var goldPreview = CardHelper.createStack("king_ritz", 1, true, 0);
+                        CardHelper.setGold(goldPreview, true);
+                        output.accept(goldPreview);
                     })
                     .build()
     );

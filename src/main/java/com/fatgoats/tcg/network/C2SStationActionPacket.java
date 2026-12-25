@@ -63,7 +63,7 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
             };
             if (!valid || !sp.isAlive() || sp.isSpectator()) return;
             switch (pkt.action) {
-                case FUSE_CARDS -> handleFusion(sp, sl, pkt.arg1, pkt.arg2);
+                case FUSE_CARDS -> handleFusion(sp, sl, pkt.pos, pkt.arg1, pkt.arg2);
                 case GACHA_SPIN -> handleGacha(sp, sl, pkt.pos);
                 case VENDING_BUY_PACK -> buyWithShards(sp, sl, pkt.pos, 75, new ItemStack(ModItems.BOOSTER_PACK.get(), 1), false);
                 case VENDING_BUY_GOD -> buyWithShards(sp, sl, pkt.pos, 400, new ItemStack(ModItems.GOD_PACK.get(), 1), true);
@@ -73,13 +73,16 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
         ctx.get().setPacketHandled(true);
     }
 
-    private static void handleFusion(ServerPlayer sp, ServerLevel sl, int slotA, int slotB) {
+    private static void handleFusion(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos, int slotA, int slotB) {
         if (slotA < 0 || slotB < 0 || slotA == slotB) return;
         int sz = sp.getInventory().getContainerSize();
         if (slotA >= sz || slotB >= sz) return;
         ItemStack a = sp.getInventory().getItem(slotA);
         ItemStack b = sp.getInventory().getItem(slotB);
-        if (!CardHelper.isCard(a) || !CardHelper.isCard(b)) return;
+        if (!CardHelper.canConsumeAsMaterial(a) || !CardHelper.canConsumeAsMaterial(b)) {
+            sp.displayClientMessage(Component.literal("Fuse two raw, unprotected cards. Photos, slabs, sleeves and prismatic copies stay safe.").withStyle(ChatFormatting.RED), true);
+            return;
+        }
         CardDefinition da = CardHelper.getDef(a);
         CardDefinition db = CardHelper.getDef(b);
         if (da == null || db == null || da.rarity() != db.rarity()) {
@@ -109,7 +112,13 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(sl);
         if (bolt != null) { bolt.moveTo(sp.getX(), sp.getY() + 1.5, sp.getZ()); bolt.setVisualOnly(true); sl.addFreshEntity(bolt); }
         sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, sp.getX(), sp.getY() + 1.2, sp.getZ(), 42, 0.5, 0.6, 0.5, 0.25);
+        sl.sendParticles(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, 18, 0.22, 0.18, 0.22, 0.02);
+        sl.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.9f, 1.15f);
         sl.playSound(null, sp.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.9f, 1.25f);
+        if (sl.getBlockEntity(pos) instanceof com.fatgoats.tcg.block.StationMachineBlockEntity be) {
+            be.triggerAnim(com.fatgoats.tcg.block.StationMachineBlockEntity.ANIM_FUSION, out.rarity().rgb,
+                    out.name(), out.id(), makeFoil, sp.getUUID());
+        }
         sp.displayClientMessage(Component.literal("✦ FUSED INTO " + (makeFoil ? "FOIL " : "") + out.name() + " (" + out.rarity().label + ")!")
                 .withStyle(s -> s.withColor(out.rarity().rgb)), true);
     }
@@ -182,7 +191,10 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
     public static void sellCard(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos, int slot) {
         if (slot < 0 || slot >= sp.getInventory().getContainerSize()) return;
         ItemStack stack = sp.getInventory().getItem(slot);
-        if (!CardHelper.isCard(stack)) return;
+        if (!CardHelper.canConsumeAsMaterial(stack)) {
+            sp.displayClientMessage(Component.literal("Only raw, unprotected cards can be sold here.").withStyle(ChatFormatting.RED), true);
+            return;
+        }
         CardDefinition def = CardHelper.getDef(stack);
         boolean isFoil = CardHelper.isFoil(stack);
         int value = def.rarity().salvageShards * (isFoil ? 2 : 1);

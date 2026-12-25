@@ -53,6 +53,9 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             case BINDER -> renderOpenBinder(be, pose, buffers, packedLight, cardLight, packedOverlay, lit, timeSec);
             case HALL_OF_FAME -> renderHallOfFame(be, pose, buffers, packedLight, cardLight, packedOverlay, lit, timeSec);
         }
+        boolean aimed = Minecraft.getInstance().hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                && hit.getBlockPos().equals(be.getBlockPos());
+        ArcadeObjectRenderer.drawIdleBaseGlow(buffers, pose, timeSec, aimed, lit);
 
         // Custom glowing aura ring at base when configured in Display Studio!
         int aura = be.getAuraColor();
@@ -119,7 +122,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
     }
 
     private float computeBob(CardDisplayBlockEntity be, float t, float baseBob) {
-        return be.isBobbing() ? ((float) Math.sin(t * 2.8f) * 0.065f + 0.05f) : baseBob;
+        return be.isBobbing() ? ((float) Math.sin(t * 2.2f) * 0.085f + 0.06f) : baseBob + (float) Math.sin(t * 1.6f) * 0.018f;
     }
 
     private void renderStand(CardDisplayBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light, int cardLight, int overlay, boolean lit, float t) {
@@ -152,7 +155,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             pose.mulPose(Axis.YP.rotationDegrees(computeSpin(be, t, 0f)));
             pose.mulPose(Axis.XP.rotationDegrees(be.getSpinMode() >= 2 ? 0f : -14f));
             pose.scale(0.74f, 0.74f, 0.74f);
-            CardRenderUtil.renderCard3D(pose, buffers, CardHelper.getDef(card), CardHelper.isFlipped(card), CardHelper.isFoil(card), CardHelper.getGrade(card), cardLight, overlay, t);
+            CardRenderUtil.renderStackCard3D(pose, buffers, card, cardLight, overlay, t);
             pose.popPose();
         }
     }
@@ -179,7 +182,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             pose.translate(0.0f, 0.52f + computeBob(be, t, 0f), -0.38f);
             pose.mulPose(Axis.YP.rotationDegrees(computeSpin(be, t, 0f)));
             pose.scale(0.72f, 0.72f, 0.72f);
-            CardRenderUtil.renderCard3D(pose, buffers, CardHelper.getDef(card), CardHelper.isFlipped(card), CardHelper.isFoil(card), CardHelper.getGrade(card), cardLight, overlay, t);
+            CardRenderUtil.renderStackCard3D(pose, buffers, card, cardLight, overlay, t);
             pose.popPose();
         }
     }
@@ -207,7 +210,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             pose.translate(0.0f, 0.56f + bob, 0.0f);
             pose.mulPose(Axis.YP.rotationDegrees(computeSpin(be, t, (float) Math.sin(t * 0.7f) * 14f)));
             pose.scale(0.56f, 0.56f, 0.56f);
-            CardRenderUtil.renderCard3D(pose, buffers, CardHelper.getDef(card), CardHelper.isFlipped(card), CardHelper.isFoil(card), CardHelper.getGrade(card), cardLight, overlay, t);
+            CardRenderUtil.renderStackCard3D(pose, buffers, card, cardLight, overlay, t);
             pose.popPose();
         }
 
@@ -234,7 +237,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             pose.translate(0.0f, 0.62f + bob, 0.0f);
             pose.mulPose(Axis.YP.rotationDegrees(computeSpin(be, t, t * 38f)));
             pose.scale(0.58f, 0.58f, 0.58f);
-            CardRenderUtil.renderCard3D(pose, buffers, CardHelper.getDef(card), CardHelper.isFlipped(card), true, CardHelper.getGrade(card), CardRenderUtil.FULL_BRIGHT, overlay, t);
+            CardRenderUtil.renderCard3D(pose, buffers, CardHelper.getDef(card), CardHelper.isFlipped(card), true, CardHelper.getGrade(card), CardRenderUtil.FULL_BRIGHT, overlay, t, CardHelper.getFinish(card));
             pose.popPose();
 
             VertexConsumer beam = buffers.getBuffer(RenderType.entityTranslucent(CardRenderUtil.WHITE));
@@ -269,7 +272,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             pose.mulPose(Axis.YP.rotationDegrees(computeSpin(be, t, 0f)));
             pose.mulPose(Axis.XP.rotationDegrees(be.getSpinMode() >= 2 ? 0f : -6f));
             pose.scale(0.66f, 0.66f, 0.66f);
-            CardRenderUtil.renderCard3D(pose, buffers, CardHelper.getDef(card), CardHelper.isFlipped(card), CardHelper.isFoil(card), grade, cardLight, overlay, t);
+            CardRenderUtil.renderStackCard3D(pose, buffers, card, cardLight, overlay, t);
             pose.popPose();
         }
     }
@@ -296,7 +299,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             pose.translate(slotPos[i][0], slotPos[i][1] + computeBob(be, t + i * 0.7f, 0f) * 0.35f, -0.04f);
             pose.mulPose(Axis.YP.rotationDegrees(computeSpin(be, t, 0f)));
             pose.scale(0.36f, 0.36f, 0.36f);
-            CardRenderUtil.renderCard3D(pose, buffers, CardHelper.getDef(card), CardHelper.isFlipped(card), CardHelper.isFoil(card), CardHelper.getGrade(card), cardLight, overlay, t);
+            CardRenderUtil.renderStackCard3D(pose, buffers, card, cardLight, overlay, t);
             pose.popPose();
         }
 
@@ -332,7 +335,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             pose.translate(slotPos[i][0], slotPos[i][1], 0.034f + (be.isBobbing() ? (float) Math.sin(t * 2.5f + i) * 0.025f : 0f));
             pose.mulPose(Axis.YP.rotationDegrees(computeSpin(be, t, 0f)));
             pose.scale(0.28f, 0.28f, 0.28f);
-            CardRenderUtil.renderCard3D(pose, buffers, CardHelper.getDef(card), CardHelper.isFlipped(card), CardHelper.isFoil(card), CardHelper.getGrade(card), cardLight, overlay, t);
+            CardRenderUtil.renderStackCard3D(pose, buffers, card, cardLight, overlay, t);
             pose.popPose();
         }
         pose.popPose();
@@ -353,7 +356,7 @@ public class CardDisplayBlockEntityRenderer implements BlockEntityRenderer<CardD
             pose.translate(0.0f, 0.66f + (float) Math.sin(t * 2.2f) * 0.06f, 0.0f);
             pose.mulPose(Axis.YP.rotationDegrees(computeSpin(be, t, t * 32f)));
             pose.scale(0.66f, 0.66f, 0.66f);
-            CardRenderUtil.renderCard3D(pose, buffers, def, CardHelper.isFlipped(card), true, CardHelper.getGrade(card), CardRenderUtil.FULL_BRIGHT, overlay, t);
+            CardRenderUtil.renderCard3D(pose, buffers, def, CardHelper.isFlipped(card), true, CardHelper.getGrade(card), CardRenderUtil.FULL_BRIGHT, overlay, t, CardHelper.getFinish(card));
             pose.popPose();
 
             // Sky-reaching vertical beacon pillar!

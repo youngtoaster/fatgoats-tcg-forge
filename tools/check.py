@@ -40,7 +40,7 @@ for line in Path('tools/card-art.sha256').read_text().splitlines():
         continue
     digest, path = line.split()
     expected[path] = digest
-check(len(expected) == 53, f'card-art manifest has {len(expected)} entries, expected 53')
+check(len(expected) == 56, f'card-art manifest has {len(expected)} entries, expected 56')
 on_disk = {p.relative_to(root).as_posix()
            for p in (assets / 'textures/card').rglob('*.png')}
 check(on_disk == set(expected),
@@ -105,7 +105,9 @@ for image in (assets / 'textures').rglob('*.png'):
     check(raw[:8] == b'\x89PNG\r\n\x1a\n', f'not a PNG: {image}')
     w, h = struct.unpack('>II', raw[16:24])
     if image.parent.name == 'item':
-        check(w == h == 32, f'item icon not 32x32: {image} is {w}x{h}')
+        pack = image.stem in {'booster_pack', 'god_pack', 'chaos_pack'}
+        check((w == h == 32) or (pack and w == h == 64),
+              f'item icon not 32x32 (or 64x64 pack): {image} is {w}x{h}')
     if image.parent.name == 'block' and w != h:
         check(h % w == 0 and load_json(Path(str(image) + '.mcmeta'))['animation'],
               f'animated block texture without valid mcmeta: {image}')
@@ -118,7 +120,10 @@ for name in ('score', 'stands', 'cheer'):
         check(sound.read_bytes().startswith(b'OggS'), f'bad ogg: {sound}')
 
 staff = load_json(assets / 'models/item/relic_staff.json')
-check(staff['textures']['layer0'] == 'fatgoats:item/relic_staff', 'relic staff texture')
+staff_tex = staff.get('textures', {})
+check(staff_tex.get('layer0') == 'fatgoats:item/relic_staff'
+      or staff_tex.get('tex') == 'fatgoats:item/relic_staff',
+      'relic staff texture')
 for hand in ['lefthand', 'righthand']:
     check(staff['display']['thirdperson_' + hand]['scale'] == [0, 0, 0],
           f'relic staff thirdperson_{hand} must be hidden (custom renderer)')
@@ -158,7 +163,7 @@ for jar_path in sys.argv[1:]:
             check(cls not in names, f'{jar_path}: test/retired class shipped: {cls}')
         check(not any('astral_goat' in n or 'AstralGoat' in n for n in names),
               f'{jar_path}: retired astral_goat content shipped')
-        for index in range(3):
+        for index in range(4):
             path = f'assets/fatgoats/textures/flight/lands_{index}.png'
             image = jar.read(path)
             w, h = struct.unpack('>II', image[16:24])

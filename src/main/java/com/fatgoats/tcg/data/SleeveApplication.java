@@ -11,7 +11,7 @@ public final class SleeveApplication {
 
     public static int apply(Inventory inventory, int source, int color, boolean creative) {
         ItemStack raw = inventory.getItem(source);
-        if (!CardHelper.isCard(raw) || CardHelper.getGrade(raw) != 0 || CardHelper.getSleeve(raw) != 0
+        if (!CardHelper.isCard(raw) || CardHelper.isTrophyPhoto(raw) || CardHelper.getGrade(raw) != 0 || CardHelper.getSleeve(raw) != 0
                 || color < 1 || color > 4) return INVALID_CARD;
 
         int tool = -1;

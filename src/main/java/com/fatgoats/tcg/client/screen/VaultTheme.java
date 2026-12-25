@@ -35,10 +35,11 @@ public final class VaultTheme {
     public static float seconds() { return (net.minecraft.Util.getMillis() - START) / 1000f; }
 
     public static void drawBackdrop(GuiGraphics g, int width, int height) {
-        g.fillGradient(0, 0, width, height, 0xE1091023, 0xF11D1235);
+        g.fillGradient(0, 0, width, height, 0xF2080C18, 0xF61A1230);
+        g.fillGradient(0, 0, width, 28, 0x66000000, 0x00000000);
+        g.fillGradient(0, height - 28, width, height, 0x00000000, 0x88000000);
         float t = seconds();
-        // Two drifting star layers. Keep time relative to avoid losing subpixel movement.
-        for (int i = 0; i < 56; i++) {
+        for (int i = 0; i < 72; i++) {
             int x = (int)((i * 71.37 + t * (1 + i % 3)) % width);
             int y = height - (int)((i * 41.97 + t * (5 + i % 7)) % height);
             int alpha = (int)(79 + 56 * Math.sin(t * 2.2 + i));
@@ -49,15 +50,31 @@ public final class VaultTheme {
                 g.fill(x,y-2,x+1,y+3,c);
             }
         }
+        g.fill(0, 0, width, 1, 0x66F5AD54);
+        g.fill(0, height - 1, width, height, 0x66F5AD54);
+    }
+
+    public static void drawScreenHeader(GuiGraphics g, Font font, int x, int y, int w, String title, String subtitle, int accentRgb) {
+        g.fill(x + 1, y + 1, x + w - 1, y + 36, PANEL_HEADER);
+        g.fill(x + 1, y + 36, x + w - 1, y + 37, 0xFF000000 | (accentRgb & 0xFFFFFF));
+        g.drawCenteredString(font, title, x + w / 2, y + 8, GOLD_BRIGHT);
+        if (subtitle != null && !subtitle.isBlank()) {
+            g.drawCenteredString(font, truncate(font, subtitle, w - 24), x + w / 2, y + 21, TEXT_MUTED);
+        }
+    }
+
+    public static void drawFooterHint(GuiGraphics g, Font font, int x, int y, int w, String hint) {
+        g.drawCenteredString(font, truncate(font, hint, w - 16), x + w / 2, y, TEXT_DIM);
     }
 
     public static void drawPanel(GuiGraphics g, int x, int y, int w, int h, int accentRgb) {
         int accent = accentRgb & 0xffffff;
-        g.fill(x-2,y+3,x+w+3,y+h+5,0x77000000);
+        g.fill(x-3,y+4,x+w+4,y+h+6,0x88000000);
         g.fill(x-2,y-2,x+w+2,y+h+2,0xff070c18);
         g.fillGradient(x-1,y-1,x+w+1,y+h+1,0xff000000 | accent,0xff455878);
-        g.fillGradient(x,y,x+w,y+h,0xff16223b,PANEL_BG);
-        g.fillGradient(x,y,x+w,y+Math.min(42,h),0x18000000|accent,accent);
+        g.fillGradient(x,y,x+w,y+h,0xff1a2744,PANEL_BG);
+        g.fillGradient(x,y,x+w,y+Math.min(42,h),0x22000000|accent,accent);
+        g.fill(x+8,y+h-2,x+w-8,y+h-1,0x33FFFFFF);
         for(int cx : new int[]{x, x+w}) for(int cy : new int[]{y, y+h}) {
             int dx = cx == x ? 1 : -1, dy = cy == y ? 1 : -1;
             g.fill(cx,cy,cx+dx*14,cy-dy*2,GOLD);
@@ -89,6 +106,68 @@ public final class VaultTheme {
 
     public static int pillWidth(Font font, String label) {
         return font.width(label) + 8;
+    }
+
+    public static void drawArenaBackdrop(GuiGraphics g, int width, int height) {
+        g.fillGradient(0, 0, width, height, 0xF4060812, 0xF6121024);
+        g.fillGradient(0, 0, width, 36, 0x88000000, 0x00000000);
+        g.fillGradient(0, height - 40, width, height, 0x00000000, 0xAA000000);
+        float t = seconds();
+        for (int i = 0; i < 48; i++) {
+            int x = (int) ((i * 83.1 + t * (2 + i % 4)) % width);
+            int y = (int) ((i * 47.3 + t * (6 + i % 5)) % height);
+            int col = i % 3 == 0 ? 0xAA62E6F5 : (i % 3 == 1 ? 0xAAFFD385 : 0xAAE856C4);
+            g.fill(x, y, x + 1, y + 1, col);
+        }
+        g.fill(0, 0, width, 2, 0xCCF5AD54);
+        g.fill(0, height - 2, width, height, 0xCC62E6F5);
+    }
+
+    public static void drawArenaPanel(GuiGraphics g, int x, int y, int w, int h, int accentRgb) {
+        int accent = accentRgb & 0xFFFFFF;
+        g.fill(x - 4, y + 5, x + w + 5, y + h + 7, 0x99000000);
+        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF05070E);
+        g.fillGradient(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF000000 | accent, 0xFF3A4A68);
+        g.fillGradient(x, y, x + w, y + h, 0xF2141C30, 0xF2080C18);
+        g.fill(x, y, x + w, y + 2, 0xFF000000 | accent);
+        g.fill(x, y + h - 2, x + w, y + h, 0x8862E6F5);
+        for (int cx : new int[]{x, x + w}) for (int cy : new int[]{y, y + h}) {
+            int dx = cx == x ? 1 : -1, dy = cy == y ? 1 : -1;
+            g.fill(cx, cy, cx + dx * 16, cy - dy * 2, GOLD_BRIGHT);
+            g.fill(cx, cy, cx - dx * 2, cy + dy * 12, GOLD);
+        }
+    }
+
+    public static void drawGhostHpBar(GuiGraphics g, int x, int y, int w, int h, float shown, float actual, int color) {
+        shown = Math.max(0f, Math.min(1f, shown));
+        actual = Math.max(0f, Math.min(1f, actual));
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF3A2A14);
+        g.fill(x, y, x + w, y + h, 0xFF080A11);
+        int ghost = Math.round(w * Math.max(shown, actual));
+        int fill = Math.round(w * actual);
+        if (ghost > 0) g.fill(x, y, x + ghost, y + h, 0xAAFFE08A);
+        if (fill > 0) {
+            g.fill(x, y, x + fill, y + h, 0xFF000000 | (color & 0xFFFFFF));
+            g.fill(x, y, x + fill, y + Math.max(1, h / 3), 0x55FFFFFF);
+        }
+    }
+
+    public static void drawPhaseBanner(GuiGraphics g, Font font, int cx, int y, String text, int rgb) {
+        int tw = font.width(text) + 22;
+        int x = cx - tw / 2;
+        g.fill(x, y, x + tw, y + 14, 0xEE080C18);
+        g.fill(x, y, x + tw, y + 1, 0xFF000000 | (rgb & 0xFFFFFF));
+        g.fill(x, y + 13, x + tw, y + 14, 0xFF000000 | (rgb & 0xFFFFFF));
+        g.drawCenteredString(font, text, cx, y + 3, 0xFF000000 | (rgb & 0xFFFFFF));
+    }
+
+    public static void drawEnergyPips(GuiGraphics g, int x, int y, int energy, int max, int rgb) {
+        int pips = Math.max(1, Math.min(10, max / 10));
+        int lit = Math.round(pips * Math.max(0f, Math.min(1f, energy / (float) Math.max(1, max))));
+        for (int i = 0; i < pips; i++) {
+            int px = x + i * 7;
+            g.fill(px, y, px + 5, y + 6, i < lit ? (0xFF000000 | (rgb & 0xFFFFFF)) : 0xFF1A2030);
+        }
     }
 
     public static void drawProgressBar(GuiGraphics g, int x, int y, int w, int h, float ratio, int color) {
@@ -251,9 +330,20 @@ public final class VaultTheme {
             int x, int y, int w, int h,
             boolean unlocked, boolean foil, int storedCount, int grade, boolean hovered, boolean inSquad, boolean selected
     ) {
+        drawCardThumb(g, font, def, x, y, w, h, unlocked, foil, storedCount, grade, hovered, inSquad, selected, CardHelper.CardFinish.NONE);
+    }
+
+    public static void drawCardThumb(
+            GuiGraphics g, Font font, CardDefinition def,
+            int x, int y, int w, int h,
+            boolean unlocked, boolean foil, int storedCount, int grade, boolean hovered, boolean inSquad, boolean selected,
+            CardHelper.CardFinish finish
+    ) {
+        if (finish == null) finish = CardHelper.CardFinish.NONE;
         int drawY = hovered ? y - 3 + Math.round((float)Math.sin(seconds()*5)) : y;
         if (selected) g.fill(x-3,drawY-3,x+w+3,drawY+h+3,0xff31a7ab);
-        int border = selected ? 0xFFFFFFFF : (hovered ? GOLD_BRIGHT : (inSquad ? 0xFF63F3E1 : (foil && unlocked ? FOIL_PINK : (unlocked ? (0xFF000000 | def.rarity().rgb) : 0xFF282D40))));
+        int finishBorder = finish == CardHelper.CardFinish.GOLD ? 0xFFFFD24A : (finish == CardHelper.CardFinish.CHAOS ? 0xFFF04AD2 : 0);
+        int border = selected ? 0xFFFFFFFF : (hovered ? GOLD_BRIGHT : (inSquad ? 0xFF63F3E1 : (finishBorder != 0 && unlocked ? finishBorder : (foil && unlocked ? FOIL_PINK : (unlocked ? (0xFF000000 | def.rarity().rgb) : 0xFF282D40)))));
 
         if (hovered) {
             g.fill(x + 1, y + h, x + w + 1, y + h + 3, 0x55000000);
@@ -263,7 +353,10 @@ public final class VaultTheme {
         }
         g.fill(x - 1, drawY - 1, x + w + 1, drawY + h + 1, border);
         if (unlocked) {
+            if (finish == CardHelper.CardFinish.GOLD) g.setColor(1f, 0.78f, 0.28f, 1f);
+            else if (finish == CardHelper.CardFinish.CHAOS) g.setColor(0.96f, 0.86f, 0.98f, 1f);
             g.blit(def.frontTexture(), x, drawY, 0, 0, w, h, w, h);
+            g.setColor(1f, 1f, 1f, 1f);
             if (foil) {
                 RenderSystem.enableBlend();
                 float u = ((System.currentTimeMillis() % 3600L) / 3600f);
@@ -272,6 +365,7 @@ public final class VaultTheme {
                 g.setColor(1f, 1f, 1f, 1f);
                 RenderSystem.disableBlend();
             }
+            drawFinishOverlay(g, x, drawY, w, h, finish);
         } else {
             g.fill(x, drawY, x + w, drawY + h, 0xFF121521);
             RenderSystem.enableBlend();
@@ -298,6 +392,13 @@ public final class VaultTheme {
         if (foil && unlocked) {
             g.fill(x + 1, drawY + 1, x + 11, drawY + 11, 0xE02A1134);
             g.drawString(font, "✦", x + 2, drawY + 2, FOIL_PINK, false);
+        }
+        if (unlocked && finish == CardHelper.CardFinish.GOLD) {
+            g.fill(x + w - 11, drawY + 1, x + w - 1, drawY + 11, 0xE03A2A08);
+            g.drawString(font, "★", x + w - 10, drawY + 2, GOLD_BRIGHT, false);
+        } else if (unlocked && finish == CardHelper.CardFinish.CHAOS) {
+            g.fill(x + w - 11, drawY + 1, x + w - 1, drawY + 11, 0xE02A1030);
+            g.drawString(font, "✧", x + w - 10, drawY + 2, 0xFFF04AD2, false);
         }
 
         // Squad badge
@@ -332,7 +433,8 @@ public final class VaultTheme {
         g.fill(x-1,y,x+w+1,y+h+1,border);
         g.fill(x,y-1,x+w,y+h,border);
         g.fillGradient(x,y,x+w,y+h,top,base);
-        g.fill(x+1,y,x+w-1,y+1,0x28ffffff);
+        g.fill(x+1,y,x+w-1,y+1,0x38ffffff);
+        g.fill(x+1,y+h-1,x+w-1,y+h,0x33000000);
         if (hovered || active) {
             int m = x + w/2;
             int radius = Math.min(w/2, hovered ? 10 + (int)(3*Math.sin(seconds()*6)) : 5);
@@ -350,6 +452,19 @@ public final class VaultTheme {
         if (enabled && hovered) g.fill(x, y, x + w, y + 1, 0x44FFFFFF);
         int color = !enabled ? 0xFF8A5D64 : (hovered ? 0xFFFFFFFF : TEXT_RED);
         g.drawCenteredString(font, truncate(font,label,w-3), x + w / 2, y + (h - 8) / 2, color);
+    }
+
+    public static void drawFinishOverlay(GuiGraphics g, int x, int y, int w, int h, CardHelper.CardFinish finish) {
+        if (finish == null || finish == CardHelper.CardFinish.NONE) return;
+        RenderSystem.enableBlend();
+        var overlay = finish == CardHelper.CardFinish.GOLD ? CardRenderUtil.GOLD_OVERLAY : CardRenderUtil.CHAOS_OVERLAY;
+        g.blit(overlay, x, y, 0, 0, w, h, w, h);
+        var glint = finish == CardHelper.CardFinish.GOLD ? CardRenderUtil.GOLD_SHEEN : CardRenderUtil.CHAOS_GLINT;
+        float u = ((System.currentTimeMillis() % 2800L) / 2800f);
+        g.setColor(1f, 1f, 1f, finish == CardHelper.CardFinish.GOLD ? 0.28f : 0.34f);
+        g.blit(glint, x, y, (int) (u * 64), 0, w, h, 64, 64);
+        g.setColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableBlend();
     }
 
     public static String truncate(Font font, String s, int maxW) {

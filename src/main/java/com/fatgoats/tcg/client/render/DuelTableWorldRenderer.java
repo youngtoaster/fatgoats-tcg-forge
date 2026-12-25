@@ -659,6 +659,46 @@ public final class DuelTableWorldRenderer {
         drawRingXZ(glowVc, pose, 0f, 0.018f, 2.45f, 0.42f, 0.05f,
                 255, 112, 128, !d.turnA ? 230 : 110);
 
+        // Idle ambient motes, turn pulse, clash burst, low-LP tension, victory celebration.
+        for (int i = 0; i < 18; i++) {
+            float ang = timeSec * 0.7f + i * 0.35f;
+            float rad = 1.1f + 0.35f * Mth.sin(timeSec * 1.4f + i);
+            float mx = Mth.cos(ang) * rad;
+            float mz = Mth.sin(ang * 1.3f) * rad * 0.8f;
+            float my = 0.18f + 0.22f * (0.5f + 0.5f * Mth.sin(timeSec * 2.1f + i));
+            CardRenderUtil.renderBox(glowVc, pose, mx - 0.02f, my, mz - 0.02f, mx + 0.02f, my + 0.04f, mz + 0.02f,
+                    i % 2 == 0 ? 98 : 255, i % 2 == 0 ? 224 : 176, i % 2 == 0 ? 255 : 72, 140,
+                    CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        }
+        float pulse = 0.55f + 0.45f * Mth.sin(timeSec * 4.2f);
+        drawRingXZ(glowVc, pose, 0f, 0.03f, 0f, 1.15f + 0.08f * pulse, 0.03f,
+                d.turnA ? 98 : 255, d.turnA ? 224 : 112, d.turnA ? 255 : 128, (int) (90 + 80 * pulse));
+        if (animActive && (d.animKind == 1 || d.animKind == 3 || d.animKind == 4)) {
+            float burst = 0.35f + at * 1.4f;
+            drawRingXZ(glowVc, pose, 0f, 0.12f, 0f, burst, 0.05f, 255, 214, 98, (int) (220 * (1f - at)));
+            drawRingXZ(glowVc, pose, 0f, 0.18f, 0f, burst * 0.62f, 0.04f, 255, 255, 255, (int) (180 * (1f - at)));
+        }
+        if (d.lpA < 1200 || d.lpB < 1200) {
+            int tension = (int) (70 + 50 * Mth.sin(timeSec * 9f));
+            CardRenderUtil.renderBox(glowVc, pose, -2.5f, 0.0f, -2.9f, 2.5f, 0.04f, 2.9f,
+                    255, 64, 72, tension, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        }
+        if (d.lpA <= 0 || d.lpB <= 0 || d.koA >= 3 || d.koB >= 3) {
+            for (int i = 0; i < 12; i++) {
+                float ang = timeSec * 3f + i * 0.52f;
+                float rad = 0.4f + (timeSec * 0.8f + i * 0.1f) % 1.6f;
+                CardRenderUtil.renderBox(glowVc, pose, Mth.cos(ang) * rad - 0.03f, 0.4f + i * 0.08f, Mth.sin(ang) * rad - 0.03f,
+                        Mth.cos(ang) * rad + 0.03f, 0.48f + i * 0.08f, Mth.sin(ang) * rad + 0.03f,
+                        255, 214, 98, 180, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            }
+        }
+
+        // Dramatic light shafts over the active duel table.
+        CardRenderUtil.renderBox(glowVc, pose, -0.55f, 0.05f, -0.55f, 0.55f, 4.4f, 0.55f,
+                255, 226, 140, 28, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        CardRenderUtil.renderBox(glowVc, pose, -0.22f, 0.05f, -0.22f, 0.22f, 4.6f, 0.22f,
+                186, 252, 255, 36, CardRenderUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+
         // Corner pylon vertical light beams
         for (int i = 0; i < 4; i++) {
             float px = pxCorners[i], pz = pzCorners[i];
