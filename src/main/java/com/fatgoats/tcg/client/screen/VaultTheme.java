@@ -35,10 +35,11 @@ public final class VaultTheme {
     public static float seconds() { return (net.minecraft.Util.getMillis() - START) / 1000f; }
 
     public static void drawBackdrop(GuiGraphics g, int width, int height) {
-        g.fillGradient(0, 0, width, height, 0xE1091023, 0xF11D1235);
+        g.fillGradient(0, 0, width, height, 0xF2080C18, 0xF61A1230);
+        g.fillGradient(0, 0, width, 28, 0x66000000, 0x00000000);
+        g.fillGradient(0, height - 28, width, height, 0x00000000, 0x88000000);
         float t = seconds();
-        // Two drifting star layers. Keep time relative to avoid losing subpixel movement.
-        for (int i = 0; i < 56; i++) {
+        for (int i = 0; i < 72; i++) {
             int x = (int)((i * 71.37 + t * (1 + i % 3)) % width);
             int y = height - (int)((i * 41.97 + t * (5 + i % 7)) % height);
             int alpha = (int)(79 + 56 * Math.sin(t * 2.2 + i));
@@ -49,15 +50,31 @@ public final class VaultTheme {
                 g.fill(x,y-2,x+1,y+3,c);
             }
         }
+        g.fill(0, 0, width, 1, 0x66F5AD54);
+        g.fill(0, height - 1, width, height, 0x66F5AD54);
+    }
+
+    public static void drawScreenHeader(GuiGraphics g, Font font, int x, int y, int w, String title, String subtitle, int accentRgb) {
+        g.fill(x + 1, y + 1, x + w - 1, y + 36, PANEL_HEADER);
+        g.fill(x + 1, y + 36, x + w - 1, y + 37, 0xFF000000 | (accentRgb & 0xFFFFFF));
+        g.drawCenteredString(font, title, x + w / 2, y + 8, GOLD_BRIGHT);
+        if (subtitle != null && !subtitle.isBlank()) {
+            g.drawCenteredString(font, truncate(font, subtitle, w - 24), x + w / 2, y + 21, TEXT_MUTED);
+        }
+    }
+
+    public static void drawFooterHint(GuiGraphics g, Font font, int x, int y, int w, String hint) {
+        g.drawCenteredString(font, truncate(font, hint, w - 16), x + w / 2, y, TEXT_DIM);
     }
 
     public static void drawPanel(GuiGraphics g, int x, int y, int w, int h, int accentRgb) {
         int accent = accentRgb & 0xffffff;
-        g.fill(x-2,y+3,x+w+3,y+h+5,0x77000000);
+        g.fill(x-3,y+4,x+w+4,y+h+6,0x88000000);
         g.fill(x-2,y-2,x+w+2,y+h+2,0xff070c18);
         g.fillGradient(x-1,y-1,x+w+1,y+h+1,0xff000000 | accent,0xff455878);
-        g.fillGradient(x,y,x+w,y+h,0xff16223b,PANEL_BG);
-        g.fillGradient(x,y,x+w,y+Math.min(42,h),0x18000000|accent,accent);
+        g.fillGradient(x,y,x+w,y+h,0xff1a2744,PANEL_BG);
+        g.fillGradient(x,y,x+w,y+Math.min(42,h),0x22000000|accent,accent);
+        g.fill(x+8,y+h-2,x+w-8,y+h-1,0x33FFFFFF);
         for(int cx : new int[]{x, x+w}) for(int cy : new int[]{y, y+h}) {
             int dx = cx == x ? 1 : -1, dy = cy == y ? 1 : -1;
             g.fill(cx,cy,cx+dx*14,cy-dy*2,GOLD);
@@ -332,7 +349,8 @@ public final class VaultTheme {
         g.fill(x-1,y,x+w+1,y+h+1,border);
         g.fill(x,y-1,x+w,y+h,border);
         g.fillGradient(x,y,x+w,y+h,top,base);
-        g.fill(x+1,y,x+w-1,y+1,0x28ffffff);
+        g.fill(x+1,y,x+w-1,y+1,0x38ffffff);
+        g.fill(x+1,y+h-1,x+w-1,y+h,0x33000000);
         if (hovered || active) {
             int m = x + w/2;
             int radius = Math.min(w/2, hovered ? 10 + (int)(3*Math.sin(seconds()*6)) : 5);

@@ -47,7 +47,8 @@ public class GradingScreen extends VaultScreen {
         VaultTheme.drawBackdrop(g, width, height);
         VaultTheme.drawPanel(g, px, py, pw, ph, 0xD9A441);
 
-        g.drawCenteredString(font, "◆ ACRYLIC SLAB GRADING BENCH ◆", px + pw / 2, py + 12, VaultTheme.GOLD_BRIGHT);
+        VaultTheme.drawScreenHeader(g, font, px, py, pw, golden ? "GOLDEN SLAB GRADING" : "ACRYLIC SLAB GRADING",
+                "Prestige, sleeves and foil stay with the card", 0xD9A441);
 
         if (resultCardId != null && resultGrade > 0) {
             CardDefinition def = ModCards.get(resultCardId);

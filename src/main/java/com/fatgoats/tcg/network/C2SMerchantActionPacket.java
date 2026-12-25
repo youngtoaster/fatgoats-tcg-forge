@@ -55,7 +55,7 @@ public record C2SMerchantActionPacket(int action, int entityId, int slot) {
                 case SELL_CARD -> {
                     if (pkt.slot < 0 || pkt.slot >= sp.getInventory().getContainerSize()) return;
                     ItemStack selected = sp.getInventory().getItem(pkt.slot);
-                    if (!CardHelper.isCard(selected) || CardHelper.getGrade(selected) != 0) return;
+                    if (!CardHelper.canConsumeAsMaterial(selected)) return;
                     selected.shrink(1);
                     ItemStack em = new ItemStack(Items.EMERALD, 3);
                     if (!sp.getInventory().add(em)) sp.drop(em, false);

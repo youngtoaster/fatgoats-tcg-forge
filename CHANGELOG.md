@@ -1,3 +1,27 @@
+## 21.0.0 · Collection, Stations & Duel Integrity Overhaul
+
+- Restored the missing survival crafting path: stations, arcade machines, spectacle blocks, arena pieces and tools now have recipes and recipe-book advancements. God/Chaos packs, Golden Slab, Foil Spray, Astral Crown, Admin Tome and the merchant egg stay reward-only or Creative-only.
+- Removed the lily-pad → Donovan exploit recipe.
+- Added mineable tags so every FatGoats block harvests with the correct tool.
+- Restored 18.3.0 protections that had fallen out of the 20.0.0 tree:
+  - `/fatgoats booster` and `/fatgoats pvp` are OP-only again.
+  - Trophy Photos can no longer be deposited, salvaged, fused, sold, traded, auctioned, graded, sleeved, displayed or summoned.
+  - Vault storage tracks foil per copy. Withdraw prefers a non-foil copy. Salvage pays foil value only for foil copies.
+  - Binder foil infusion charges every time and foils exactly one copy.
+  - Restorer and Foil Spray upgrade exactly one copy of a stack.
+  - Fusion, vending and merchant sales only accept raw unprotected cards.
+  - Grading preserves prestige, sleeve and other card NBT.
+  - Relic Staff socketing preserves prestige.
+- Offline auction refunds, sale proceeds, trade-table swaps, grading/cracker rewards and booster-rack earnings now go to a persistent mailbox and arrive on next login.
+- Breaking an auction podium refunds the bidder and returns the card to the seller.
+- Daily bounty claims are per player. Tournaments need two real entrants, can only be started by an entrant, and pay once per day.
+- NPC duelists now spend summon Energy and keep an 8-card deck.
+- Lightning skill text now matches the 38% stun chance.
+- Expired duel challenges notify both players.
+- Menus share a tighter vault header, footer hints and safer inventory pickers. Station block items now explain what they do.
+- Card face artwork is unchanged.
+- Install 21.0.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 20.0.0 · Duel System Overhaul (Duel Rules 2.0)
 
 - **Complete Duel Rules Engine (`DuelRules`)** powering both **PvP** and **NPC** duels:

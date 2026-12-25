@@ -55,7 +55,8 @@ public final class RulesCheck {
             data.toggleSquad(id);
         }
         data.setFoil("camila");
-        data.addStored("toaster", 3);
+        data.addStored("toaster", 2, false);
+        data.addStored("toaster", 1, true);
         data.addShards(175);
         data.addDuelWin();
         data.addDuelLoss();
@@ -63,7 +64,9 @@ public final class RulesCheck {
         var restored = new PlayerCardData();
         restored.loadNBT(data.saveNBT());
         assert restored.getSquad().equals(List.of("camila","toaster","mikey"));
-        assert restored.isFoil("camila") && restored.getStoredCount("toaster")==3;
+        assert restored.isFoil("camila") && restored.getStoredCount("toaster")==3 && restored.getStoredFoilCount("toaster")==1;
+        assert restored.withdrawStored("toaster")==0 && restored.getStoredFoilCount("toaster")==1;
+        assert restored.withdrawStored("toaster")==0 && restored.withdrawStored("toaster")==1;
         assert restored.getShards()==175 && restored.getWinStreak()==0;
         assert restored.getPinnedQuestId().equals("syd") && restored.getDuelsWon()==1;
         restored.addShards(-999);

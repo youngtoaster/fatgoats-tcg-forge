@@ -148,6 +148,8 @@ public final class GradingShowManager {
                     owner.displayClientMessage(Component.literal("✦ Graded: PSA " + g.grade() + " — "
                             + CardHelper.gradeLabel(g.grade()) + " (" + CardHelper.conditionName(g.grade()) + ")!")
                             .withStyle(s -> s.withColor(CardHelper.gradeColor(g.grade()))), true);
+                } else {
+                    PendingDelivery.give(server, g.ownerId(), g.reward());
                 }
                 SHOWS.remove(g);
             }

@@ -79,7 +79,10 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
         if (slotA >= sz || slotB >= sz) return;
         ItemStack a = sp.getInventory().getItem(slotA);
         ItemStack b = sp.getInventory().getItem(slotB);
-        if (!CardHelper.isCard(a) || !CardHelper.isCard(b)) return;
+        if (!CardHelper.canConsumeAsMaterial(a) || !CardHelper.canConsumeAsMaterial(b)) {
+            sp.displayClientMessage(Component.literal("Fuse two raw, unprotected cards. Photos, slabs, sleeves and prismatic copies stay safe.").withStyle(ChatFormatting.RED), true);
+            return;
+        }
         CardDefinition da = CardHelper.getDef(a);
         CardDefinition db = CardHelper.getDef(b);
         if (da == null || db == null || da.rarity() != db.rarity()) {
@@ -182,7 +185,10 @@ public record C2SStationActionPacket(int action, int arg1, int arg2, net.minecra
     public static void sellCard(ServerPlayer sp, ServerLevel sl, net.minecraft.core.BlockPos pos, int slot) {
         if (slot < 0 || slot >= sp.getInventory().getContainerSize()) return;
         ItemStack stack = sp.getInventory().getItem(slot);
-        if (!CardHelper.isCard(stack)) return;
+        if (!CardHelper.canConsumeAsMaterial(stack)) {
+            sp.displayClientMessage(Component.literal("Only raw, unprotected cards can be sold here.").withStyle(ChatFormatting.RED), true);
+            return;
+        }
         CardDefinition def = CardHelper.getDef(stack);
         boolean isFoil = CardHelper.isFoil(stack);
         int value = def.rarity().salvageShards * (isFoil ? 2 : 1);

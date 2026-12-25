@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:tnt"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "fatgoats:booster_pack"
+    }
+  ],
+  "result": {
+    "item": "fatgoats:card_duplicator",
+    "count": 1
+  }
+}

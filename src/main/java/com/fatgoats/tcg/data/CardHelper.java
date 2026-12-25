@@ -112,6 +112,40 @@ public final class CardHelper {
         return !stack.isEmpty() && stack.getItem() instanceof TradingCardItem;
     }
 
+    public static boolean isTrophyPhoto(ItemStack stack) {
+        return isCard(stack) && stack.hasTag() && stack.getTag().contains("PhotoOwner");
+    }
+
+    /** Raw playable copies: not photos, graded slabs, sleeves, or prismatic cards. */
+    public static boolean isRawCollectible(ItemStack stack) {
+        return isCard(stack) && !isTrophyPhoto(stack)
+                && getGrade(stack) == 0 && getSleeve(stack) == 0 && getPrestige(stack) == 0;
+    }
+
+    public static boolean canDeposit(ItemStack stack) {
+        return isRawCollectible(stack);
+    }
+
+    public static boolean canConsumeAsMaterial(ItemStack stack) {
+        return isRawCollectible(stack);
+    }
+
+    /** Split exactly one copy off a stack, leaving the rest in place. */
+    public static ItemStack takeOne(ItemStack stack) {
+        if (stack.isEmpty()) return ItemStack.EMPTY;
+        ItemStack one = stack.copy();
+        one.setCount(1);
+        stack.shrink(1);
+        return one;
+    }
+
+    public static ItemStack copyPreserving(ItemStack source) {
+        if (source.isEmpty()) return ItemStack.EMPTY;
+        ItemStack copy = source.copy();
+        copy.setCount(1);
+        return copy;
+    }
+
     public static CardDefinition getDef(ItemStack stack) {
         if (stack.getItem() instanceof TradingCardItem cardItem) {
             return cardItem.getCardDef();

@@ -28,7 +28,9 @@ final class InventoryPicker {
         snapshot = new ItemStack[inv.getContainerSize()];
         for (int i = 0; i < snapshot.length; i++) {
             ItemStack s = inv.getItem(i);
-            if (!CardHelper.isCard(s) || ((mode == Mode.MERCHANT || mode == Mode.GRADE || mode == Mode.GOLD) && CardHelper.getGrade(s) > 0)) continue;
+            if (!CardHelper.isCard(s) || CardHelper.isTrophyPhoto(s)) continue;
+            if ((mode == Mode.MERCHANT || mode == Mode.SELL || mode == Mode.FUSE) && !CardHelper.canConsumeAsMaterial(s)) continue;
+            if ((mode == Mode.GRADE || mode == Mode.GOLD) && CardHelper.getGrade(s) > 0) continue;
             snapshot[i] = s.copy();
             slots.add(i);
         }
@@ -71,15 +73,24 @@ final class InventoryPicker {
         drawBackdrop(g,width,height);
         drawPanel(g,x,y,410,238,0x69eddb);
         String title = switch(mode) {
-            case DISPLAY -> "Choose a card to display";
-            case GRADE -> "Acrylic grading  /  Select a raw card";
-            case GOLD -> "Golden grading  /  Guaranteed PSA 8 to 10";
-            case TRADE -> "Choose a card to offer";
-            case MERCHANT -> "Sell an ungraded card";
-            case SELL -> "Sell a card for shards";
-            case FUSE -> "Fusion consumes two cards of the same rarity";
+            case DISPLAY -> "CHOOSE A CARD TO DISPLAY";
+            case GRADE -> "ACRYLIC GRADING";
+            case GOLD -> "GOLDEN GRADING";
+            case TRADE -> "CHOOSE A CARD TO OFFER";
+            case MERCHANT -> "SELL A RAW CARD";
+            case SELL -> "SELL A RAW CARD";
+            case FUSE -> "FUSION  /  SAME RARITY";
         };
-        g.drawCenteredString(font,title,x+205,y+13,GOLD_BRIGHT);
+        String subtitle = switch(mode) {
+            case DISPLAY -> "Trophy photos stay in your inventory";
+            case GRADE -> "Select a raw card";
+            case GOLD -> "Guaranteed PSA 8 to 10";
+            case TRADE -> "Trophy photos cannot be traded";
+            case MERCHANT -> "Ungraded, unsleeved copies only";
+            case SELL -> "Photos, slabs and sleeves stay safe";
+            case FUSE -> "Two raw cards of the same rarity";
+        };
+        drawScreenHeader(g,font,x,y,410,title,subtitle,0x69eddb);
         int hover = -1;
         for (int i=0; i<PAGE && page*PAGE+i<slots.size(); i++) {
             int slot = slots.get(page*PAGE+i);

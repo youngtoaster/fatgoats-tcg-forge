@@ -404,6 +404,7 @@ public class BinderScreen extends VaultScreen {
         boolean foil = ClientCache.DATA.isFoil(def.id());
         boolean inSquad = ClientCache.DATA.isInSquad(def.id());
         int stored = ClientCache.DATA.getStoredCount(def.id());
+        int storedFoil = ClientCache.DATA.getStoredFoilCount(def.id());
         int accent = unlocked ? def.rarity().rgb : 0x454B63;
 
         VaultTheme.drawSubPanel(g, railX, railY, railW, railH, accent);
@@ -488,7 +489,8 @@ public class BinderScreen extends VaultScreen {
                 g.drawString(font, lines.get(i), railX + 6, statTop + 2 + i * 9, VaultTheme.GOLD_BRIGHT, false);
             }
             if (stored > 0) {
-                g.drawString(font, "x" + stored + " stored", railX + 6, statTop + 20, VaultTheme.TEXT_AQUA, false);
+                String storedLabel = storedFoil > 0 ? ("x" + stored + " stored · " + storedFoil + " foil") : ("x" + stored + " stored");
+                g.drawString(font, VaultTheme.truncate(font, storedLabel, railW - 12), railX + 6, statTop + 20, VaultTheme.TEXT_AQUA, false);
             }
         }
 

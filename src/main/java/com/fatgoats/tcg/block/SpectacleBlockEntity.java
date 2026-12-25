@@ -141,15 +141,15 @@ public class SpectacleBlockEntity extends BlockEntity {
     // ── #1 DRAGON SUMMON ALTAR (3 sacrifices -> guaranteed Mythic/Secret Rare!) ──
     public void summonInteract(ServerPlayer sp, ServerLevel sl, ItemStack held) {
         ListTag sacs = stateTag.getList("Sacs", Tag.TAG_COMPOUND);
-        if (!CardHelper.isCard(held)) {
-            if (!sacs.isEmpty()) {
+        if (!CardHelper.isCard(held) || CardHelper.isTrophyPhoto(held) || !CardHelper.canConsumeAsMaterial(held)) {
+            if (!sacs.isEmpty() && !CardHelper.isCard(held)) {
                 ItemStack back = ItemStack.of((CompoundTag) sacs.remove(sacs.size() - 1));
                 stateTag.put("Sacs", sacs);
                 giveOrDrop(sp, back);
                 sp.displayClientMessage(Component.literal("Retrieved sacrifice (" + sacs.size() + "/3).").withStyle(ChatFormatting.GRAY), true);
                 syncNow();
             } else {
-                deny(sp, sl, "Hold 3 cards (one at a time) to summon a Mythic or Secret Rare!");
+                deny(sp, sl, "Hold 3 raw FatGoats cards (one at a time) to summon a Mythic or Secret Rare!");
             }
             return;
         }
@@ -199,6 +199,19 @@ public class SpectacleBlockEntity extends BlockEntity {
             syncNow();
             return;
         }
+        if (players.size() < 2) {
+            deny(sp, sl, "Need at least 2 duelists to start a tournament!");
+            return;
+        }
+        if (!already && startNow) {
+            deny(sp, sl, "Join the bracket before starting the tournament!");
+            return;
+        }
+        long today = LocalDate.now().toEpochDay();
+        if (stateTag.getLong("TournDay") == today) {
+            deny(sp, sl, "This board already ran a tournament today!");
+            return;
+        }
         // Fill remaining seats with NPC rivals & run dramatic bracket!
         List<String> roster = new ArrayList<>();
         for (int i = 0; i < players.size(); i++) roster.add(players.getString(i));
@@ -213,13 +226,27 @@ public class SpectacleBlockEntity extends BlockEntity {
         stateTag.putString("TournChamp", champ);
         stateTag.put("TournR1", toStringList(roster));
         stateTag.remove("TournPlayers");
+        stateTag.putLong("TournDay", today);
 
-        // Pay champion if online!
         ServerPlayer winner = sl.getServer().getPlayerList().getPlayerByName(champ);
         if (winner != null) {
             grantShards(winner, 300);
             giveOrDrop(winner, new ItemStack(ModItems.GOD_PACK.get(), 1));
             winner.displayClientMessage(Component.literal("✦ TOURNAMENT CHAMPION! +300◆ & GOD PACK!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+        } else {
+            ServerPlayer named = sl.getServer().getPlayerList().getPlayerByName(champ);
+            if (named == null) {
+                for (ServerPlayer p : sl.getServer().getPlayerList().getPlayers()) {
+                    if (p.getScoreboardName().equals(champ) || p.getName().getString().equals(champ)) {
+                        named = p;
+                        break;
+                    }
+                }
+            }
+            if (named != null) {
+                com.fatgoats.tcg.quest.PendingDelivery.shards(sl.getServer(), named.getUUID(), 300);
+                com.fatgoats.tcg.quest.PendingDelivery.give(sl.getServer(), named.getUUID(), new ItemStack(ModItems.GOD_PACK.get(), 1));
+            }
         }
         sl.sendParticles(ParticleTypes.FIREWORK, worldPosition.getX() + 0.5, worldPosition.getY() + 2.2, worldPosition.getZ() + 0.5, 42, 0.6, 0.6, 0.6, 0.22);
         sl.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.0f, 1.25f);
@@ -250,16 +277,25 @@ public class SpectacleBlockEntity extends BlockEntity {
     private static final int[] BOUNTY_REWARDS = {140, 180, 220};
 
     public void bountyInteract(ServerPlayer sp, ServerLevel sl, ItemStack held) {
+        CompoundTag claims = stateTag.getCompound("BountyClaims");
+        String claimKey = sp.getUUID().toString();
+        long today = LocalDate.now().toEpochDay();
+        if (claims.getLong(claimKey) == today) {
+            deny(sp, sl, "You already claimed today's bounty. Come back tomorrow!");
+            return;
+        }
         int bIdx = stateTag.getInt("BountyIdx") % BOUNTY_DESCS.length;
         boolean ok = false;
         if (bIdx == 0 && held.is(Items.DIAMOND)) { held.shrink(1); ok = true; }
         else if (bIdx == 1 && held.is(Items.EMERALD) && held.getCount() >= 3) { held.shrink(3); ok = true; }
-        else if (bIdx == 2 && CardHelper.isCard(held) && CardHelper.isFoil(held)) { ok = true; }
+        else if (bIdx == 2 && CardHelper.isCard(held) && CardHelper.isFoil(held) && !CardHelper.isTrophyPhoto(held)) { ok = true; }
 
         if (!ok) {
             deny(sp, sl, "Bounty: " + BOUNTY_DESCS[bIdx] + " (Reward: " + BOUNTY_REWARDS[bIdx] + "◆ + Pack!)");
             return;
         }
+        claims.putLong(claimKey, today);
+        stateTag.put("BountyClaims", claims);
         int reward = BOUNTY_REWARDS[bIdx];
         grantShards(sp, reward);
         giveOrDrop(sp, new ItemStack(ModItems.BOOSTER_PACK.get(), 1));
@@ -271,8 +307,9 @@ public class SpectacleBlockEntity extends BlockEntity {
 
     // ── #7 PRISMATIC PRESTIGE SHRINE (3 identical cards -> PRISMATIC ★1..★3!) ──
     public void prestigeInteract(ServerPlayer sp, ServerLevel sl, ItemStack held) {
-        if (!CardHelper.isCard(held)) {
-            deny(sp, sl, "Hold a card (need 3 copies of it in inventory) to ascend!");
+        if (!CardHelper.isCard(held) || CardHelper.isTrophyPhoto(held)
+                || CardHelper.getGrade(held) > 0 || CardHelper.getSleeve(held) > 0) {
+            deny(sp, sl, "Hold an ungraded, unsleeved card (need 3 matching copies) to ascend!");
             return;
         }
         CardDefinition def = CardHelper.getDef(held);
@@ -281,34 +318,35 @@ public class SpectacleBlockEntity extends BlockEntity {
             deny(sp, sl, "That card is already MAX Prismatic ★3!");
             return;
         }
-        // Find 3 matching copies of def.id() in player inventory
         int total = 0;
         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
             ItemStack s = sp.getInventory().getItem(i);
-            if (CardHelper.isCard(s) && def.id().equals(CardHelper.getDef(s).id())) total += s.getCount();
+            if (CardHelper.isCard(s) && !CardHelper.isTrophyPhoto(s)
+                    && CardHelper.getGrade(s) == 0 && CardHelper.getSleeve(s) == 0
+                    && def.id().equals(CardHelper.getDef(s).id())) total += s.getCount();
         }
         if (total < 3) {
             deny(sp, sl, "Need 3 copies of " + def.name() + " (have " + total + "/3)!");
             return;
         }
         int need = 3;
-        boolean foilKeep = CardHelper.isFoil(held);
-        int gradeKeep = CardHelper.getGrade(held);
         for (int i = 0; i < sp.getInventory().getContainerSize() && need > 0; i++) {
             ItemStack s = sp.getInventory().getItem(i);
-            if (CardHelper.isCard(s) && def.id().equals(CardHelper.getDef(s).id())) {
+            if (CardHelper.isCard(s) && !CardHelper.isTrophyPhoto(s)
+                    && CardHelper.getGrade(s) == 0 && CardHelper.getSleeve(s) == 0
+                    && def.id().equals(CardHelper.getDef(s).id())) {
                 int take = Math.min(need, s.getCount());
                 s.shrink(take);
                 need -= take;
             }
         }
-        ItemStack ascended = CardHelper.createStack(def, true, gradeKeep);
+        ItemStack ascended = CardHelper.createStack(def, true, 0);
         CardHelper.setPrestige(ascended, curP + 1);
         giveOrDrop(sp, ascended);
         sl.sendParticles(ParticleTypes.END_ROD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.5, worldPosition.getZ() + 0.5, 50, 0.5, 0.8, 0.5, 0.2);
         sl.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.0f, 1.45f);
         sp.displayClientMessage(Component.literal("✦ PRISMATIC ★" + (curP + 1) + " " + def.name() + "!").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), true);
-        trigger(ANIM_PRESTIGE, 0xF08CE8, "PRISMATIC ★" + (curP + 1), def.name(), def.id(), foilKeep || true, gradeKeep, sp.getUUID());
+        trigger(ANIM_PRESTIGE, 0xF08CE8, "PRISMATIC ★" + (curP + 1), def.name(), def.id(), true, 0, sp.getUUID());
     }
 
     // ── #8 PARTY PACK MORTAR CANNON ──
@@ -419,8 +457,8 @@ public class SpectacleBlockEntity extends BlockEntity {
 
     // ── #12 HOLO PHOTO BOOTH ──
     public void takePhoto(ServerPlayer sp, ServerLevel sl, ItemStack held) {
-        if (!CardHelper.isCard(held)) {
-            deny(sp, sl, "Hold any FatGoats card to snap a framed Trophy Photo!");
+        if (!CardHelper.isCard(held) || CardHelper.isTrophyPhoto(held)) {
+            deny(sp, sl, "Hold a playable FatGoats card to snap a framed Trophy Photo!");
             return;
         }
         CardDefinition def = CardHelper.getDef(held);

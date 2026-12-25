@@ -296,7 +296,7 @@ public class ArcadeObjectBlockEntity extends BlockEntity {
             sl.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7f, 1.1f);
             sp.displayClientMessage(Component.literal("Retrieved card from Trade Table.").withStyle(ChatFormatting.GRAY), true);
             syncNow();
-        } else if (CardHelper.isCard(held)) {
+        } else if (CardHelper.isCard(held) && !CardHelper.isTrophyPhoto(held)) {
             ItemStack one = held.split(1);
             stateTag.put(cardKey, one.serializeNBT());
             stateTag.putUUID(ownerKey, sp.getUUID());
@@ -316,9 +316,9 @@ public class ArcadeObjectBlockEntity extends BlockEntity {
         ItemStack cardB = stateTag.contains("BCard") ? ItemStack.of(stateTag.getCompound("BCard")) : ItemStack.EMPTY;
         ServerPlayer pA = aId != null ? sl.getServer().getPlayerList().getPlayer(aId) : null;
         ServerPlayer pB = bId != null ? sl.getServer().getPlayerList().getPlayer(bId) : null;
-        if (pA != null && !cardB.isEmpty()) giveOrDrop(pA, cardB);
+        if (aId != null && !cardB.isEmpty()) com.fatgoats.tcg.quest.PendingDelivery.give(sl.getServer(), aId, cardB);
         else if (!cardB.isEmpty()) Containers.dropItemStack(sl, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, cardB);
-        if (pB != null && !cardA.isEmpty()) giveOrDrop(pB, cardA);
+        if (bId != null && !cardA.isEmpty()) com.fatgoats.tcg.quest.PendingDelivery.give(sl.getServer(), bId, cardA);
         else if (!cardA.isEmpty()) Containers.dropItemStack(sl, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, cardA);
 
         CardDefinition da = CardHelper.getDef(cardA);
@@ -387,7 +387,7 @@ public class ArcadeObjectBlockEntity extends BlockEntity {
     //  5. FOIL INFUSION CHAMBER — Plasma Tube Foil Coating (120◆ or Foil Spray!)
     // ═══════════════════════════════════════════════════════════════════════════
     public void foilInfuse(ServerPlayer sp, ServerLevel sl, ItemStack held) {
-        if (!CardHelper.isCard(held)) {
+        if (!CardHelper.isCard(held) || CardHelper.isTrophyPhoto(held)) {
             deny(sp, sl, "Hold a non-Foil FatGoats card to infuse!");
             return;
         }
@@ -432,8 +432,8 @@ public class ArcadeObjectBlockEntity extends BlockEntity {
     // ═══════════════════════════════════════════════════════════════════════════
     public void auctionInteract(ServerPlayer sp, ServerLevel sl, ItemStack held, int bidStep) {
         if (auctionEndTick == 0L || !stateTag.contains("AucCard")) {
-            if (!CardHelper.isCard(held)) {
-                deny(sp, sl, "Hold a FatGoats card to start a 30s Live Auction!");
+            if (!CardHelper.isCard(held) || CardHelper.isTrophyPhoto(held)) {
+                deny(sp, sl, "Hold a playable FatGoats card to start a 30s Live Auction!");
                 return;
             }
             ItemStack listed = held.split(1);
@@ -472,6 +472,8 @@ public class ArcadeObjectBlockEntity extends BlockEntity {
             if (prev != null) {
                 grantShards(prev, curBid);
                 prev.displayClientMessage(Component.literal("Outbid! Refunded " + curBid + "◆.").withStyle(ChatFormatting.YELLOW), true);
+            } else {
+                com.fatgoats.tcg.quest.PendingDelivery.shards(sl.getServer(), prevId, curBid);
             }
         }
         stateTag.putInt("AucBid", nextBid);
@@ -501,13 +503,13 @@ public class ArcadeObjectBlockEntity extends BlockEntity {
         CardDefinition def = CardHelper.getDef(listed);
 
         if (bidderId != null) {
-            ServerPlayer winner = sl.getServer().getPlayerList().getPlayer(bidderId);
-            if (winner != null && !listed.isEmpty()) giveOrDrop(winner, listed);
-            else if (!listed.isEmpty()) Containers.dropItemStack(sl, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5, listed);
+            if (!listed.isEmpty()) {
+                com.fatgoats.tcg.quest.PendingDelivery.give(sl.getServer(), bidderId, listed);
+            }
             if (sellerId != null) {
+                com.fatgoats.tcg.quest.PendingDelivery.shards(sl.getServer(), sellerId, winBid);
                 ServerPlayer seller = sl.getServer().getPlayerList().getPlayer(sellerId);
                 if (seller != null) {
-                    grantShards(seller, winBid);
                     seller.displayClientMessage(Component.literal("✦ SOLD for " + winBid + "◆ to " + winnerName + "!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
                 }
             }
@@ -517,9 +519,11 @@ public class ArcadeObjectBlockEntity extends BlockEntity {
             triggerAnim(ANIM_AUCTION_SOLD, 0xFFD966, "SOLD! " + winBid + "◆", def != null ? def.id() : "",
                     CardHelper.isFoil(listed), CardHelper.getGrade(listed), true, bidderId);
         } else {
-            ServerPlayer seller = sellerId != null ? sl.getServer().getPlayerList().getPlayer(sellerId) : null;
-            if (seller != null && !listed.isEmpty()) giveOrDrop(seller, listed);
-            else if (!listed.isEmpty()) Containers.dropItemStack(sl, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5, listed);
+            if (sellerId != null && !listed.isEmpty()) {
+                com.fatgoats.tcg.quest.PendingDelivery.give(sl.getServer(), sellerId, listed);
+            } else if (!listed.isEmpty()) {
+                Containers.dropItemStack(sl, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5, listed);
+            }
             sl.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.7f, 0.85f);
             stateTag = new CompoundTag();
             triggerAnim(ANIM_AUCTION_SOLD, 0xFF6B6B, "NO BIDS", def != null ? def.id() : "", false, 0, false, sellerId);
@@ -731,7 +735,23 @@ public class ArcadeObjectBlockEntity extends BlockEntity {
         double x = pos.getX() + 0.5, y = pos.getY() + 0.8, z = pos.getZ() + 0.5;
         if (stateTag.contains("ACard")) Containers.dropItemStack(level, x, y, z, ItemStack.of(stateTag.getCompound("ACard")));
         if (stateTag.contains("BCard")) Containers.dropItemStack(level, x, y, z, ItemStack.of(stateTag.getCompound("BCard")));
-        if (stateTag.contains("AucCard")) Containers.dropItemStack(level, x, y, z, ItemStack.of(stateTag.getCompound("AucCard")));
+        if (stateTag.contains("AucCard")) {
+            ItemStack listed = ItemStack.of(stateTag.getCompound("AucCard"));
+            UUID sellerId = stateTag.hasUUID("AucSeller") ? stateTag.getUUID("AucSeller") : null;
+            UUID bidderId = stateTag.hasUUID("AucBidder") ? stateTag.getUUID("AucBidder") : null;
+            int bid = stateTag.getInt("AucBid");
+            if (level instanceof ServerLevel sl) {
+                if (sellerId != null && !listed.isEmpty()) com.fatgoats.tcg.quest.PendingDelivery.give(sl.getServer(), sellerId, listed);
+                else if (!listed.isEmpty()) Containers.dropItemStack(level, x, y, z, listed);
+                if (bidderId != null && bid > 0) com.fatgoats.tcg.quest.PendingDelivery.shards(sl.getServer(), bidderId, bid);
+            } else if (!listed.isEmpty()) {
+                Containers.dropItemStack(level, x, y, z, listed);
+            }
+        }
+        if (stateTag.hasUUID("OwnerUuid") && stateTag.getInt("Earned") > 0 && level instanceof ServerLevel sl) {
+            com.fatgoats.tcg.quest.PendingDelivery.shards(sl.getServer(), stateTag.getUUID("OwnerUuid"), stateTag.getInt("Earned"));
+            stateTag.putInt("Earned", 0);
+        }
         if (stateTag.contains("AppCard")) Containers.dropItemStack(level, x, y, z, ItemStack.of(stateTag.getCompound("AppCard")));
         ListTag vault = stateTag.getList("VaultItems", Tag.TAG_COMPOUND);
         for (int i = 0; i < vault.size(); i++) Containers.dropItemStack(level, x, y, z, ItemStack.of(vault.getCompound(i)));

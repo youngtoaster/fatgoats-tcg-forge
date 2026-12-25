@@ -22,7 +22,7 @@ public final class DuelRoster {
             var inventory = player.getInventory();
             for (int i = 0; i < inventory.getContainerSize(); i++) {
                 var stack = inventory.getItem(i);
-                if (CardHelper.isCard(stack)) owned.add(CardHelper.getDef(stack));
+                if (CardHelper.isCard(stack) && !CardHelper.isTrophyPhoto(stack)) owned.add(CardHelper.getDef(stack));
             }
         }
         if (data != null) {

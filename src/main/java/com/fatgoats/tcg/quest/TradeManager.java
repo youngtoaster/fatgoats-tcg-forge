@@ -61,7 +61,7 @@ public final class TradeManager {
                 if (myOffer.size() >= 4) return;
                 if (action != C2STradePacket.ADD_SLOT_CARD || arg < 0 || arg >= sp.getInventory().getContainerSize()) return;
                 int slot = arg;
-                if (!CardHelper.isCard(sp.getInventory().getItem(slot))) return;
+                if (!CardHelper.isCard(sp.getInventory().getItem(slot)) || CardHelper.isTrophyPhoto(sp.getInventory().getItem(slot))) return;
                 ItemStack st = sp.getInventory().getItem(slot);
                 ItemStack one = st.copy();
                 one.setCount(1);

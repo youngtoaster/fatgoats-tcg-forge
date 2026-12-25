@@ -47,8 +47,7 @@ public class DuelChallengeScreen extends VaultScreen {
         VaultTheme.drawBackdrop(g, width, height);
         VaultTheme.drawPanel(g, px, py, pw, ph, 0xF08CE8);
 
-        g.drawCenteredString(font, "⚔ YOU'VE BEEN CHALLENGED! ⚔", px + pw / 2, py + 14, VaultTheme.GOLD_BRIGHT);
-        g.fill(px + 18, py + 29, px + pw - 18, py + 30, VaultTheme.GOLD_DIM);
+        VaultTheme.drawScreenHeader(g, font, px, py, pw, "DUEL CHALLENGE", "Accept to shrink onto the Duel Field", 0xF08CE8);
 
         g.drawCenteredString(font, challengerName, px + pw / 2, py + 44, VaultTheme.TEXT_AQUA);
         g.drawCenteredString(font, "has challenged you to a Live Table Duel!", px + pw / 2, py + 58, VaultTheme.TEXT_WHITE);

@@ -111,7 +111,7 @@ public final class DuelRules {
             case WATER -> new SkillSpec("Tidal Mend", "+520 HP & cleanse debuffs", 0x4DB8FF);
             case EARTH -> new SkillSpec("Fortress Wall", "SHIELD 600 + DEF stance", 0xC49A5A);
             case WIND -> new SkillSpec("Gale Strike", "Pierce Guard + HASTE (2t)", 0x8CE8B5);
-            case LIGHTNING -> new SkillSpec("Volt Shock", "Strike + 35% STUN chance", 0xFFE052);
+            case LIGHTNING -> new SkillSpec("Volt Shock", "Strike + 38% STUN chance", 0xFFE052);
             case NATURE -> new SkillSpec("Bloom Restore", "+350 LP + REGEN (220/turn, 3t)", 0x62D96B);
             case DARK -> new SkillSpec("Shadow Siphon", "Drain 40% HP + CURSE (2t)", 0xA468E0);
             case SHADOW -> new SkillSpec("Nightfall Fang", "Drain 40% HP + CURSE (2t)", 0x7E8AB8);

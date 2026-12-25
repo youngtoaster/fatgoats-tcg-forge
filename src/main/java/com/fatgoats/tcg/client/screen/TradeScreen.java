@@ -37,7 +37,8 @@ public class TradeScreen extends VaultScreen {
         VaultTheme.drawPanel(g, px, py, pw, ph, (myReady && theirReady) ? 0x7CE08A : 0xD9A441);
 
         String other = t.getString("OtherName");
-        g.drawCenteredString(font, "LIVE TCG TRADE  •  YOU vs " + other.toUpperCase(), px + pw / 2, py + 9, VaultTheme.GOLD_BRIGHT);
+        VaultTheme.drawScreenHeader(g, font, px, py, pw, "LIVE TCG TRADE",
+                "You  vs  " + other, (myReady && theirReady) ? 0x7CE08A : 0xD9A441);
 
         int colW = (pw - 36) / 2;
         // Left: YOUR OFFER

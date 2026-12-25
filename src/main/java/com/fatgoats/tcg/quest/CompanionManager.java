@@ -82,7 +82,7 @@ public final class CompanionManager {
         choices.remove(owner);
         ItemStack stack=sp.getItemInHand(choice.hand);
         long now=sp.level().getGameTime();
-        if(sp.isSpectator() || !sp.isAlive() || stack!=choice.stack || !CardHelper.isCard(stack) || now>choice.until) {
+        if(sp.isSpectator() || !sp.isAlive() || stack!=choice.stack || !CardHelper.isCard(stack) || CardHelper.isTrophyPhoto(stack) || now>choice.until) {
             tell(sp,"Hold the card and reopen its inspector.");
             return;
         }
