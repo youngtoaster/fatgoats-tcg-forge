@@ -101,7 +101,7 @@ Output JAR is written to `build/libs/fatgoats-1.20.1-<mod_version>.jar`.
 
 Run `python3 tools/check.py build/libs/fatgoats-1.20.1-21.0.0.jar` after a clean build (on Windows, `py` works instead of `python3`) to check resource references and preserved card artwork. Gradle runs the game rule and player data checks during the build.
 
-The Forge workflow builds on mod changes to main, runs checks, and publishes the reobfuscated JAR to GitHub Releases. Bump `mod_version` for a named release. If that version is already released, subsequent builds get a unique build suffix. Pull requests and forge development branches only build and test.
+The Forge workflow builds on mod changes, runs checks, and publishes the reobfuscated JAR to GitHub Releases under `v<mod_version>`. Bump `mod_version` for every new release. If that version is already on the Releases tab, the workflow builds and tests without republishing it. Pull requests only build and test.
 
 ### Forge integration tests
 
