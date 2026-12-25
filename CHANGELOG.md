@@ -1,3 +1,10 @@
+## 23.0.0 · Hand-Finished Item Icons
+
+- Redrew every item icon with a unique silhouette, dark outline, and deliberate shading so each object is recognizable in the inventory.
+- Replaced the shared gold-rectangle station icons with distinct machines, boards, cases, packs, slabs, tools, and displays.
+- Card face artwork is unchanged.
+- Install 23.0.0 on clients and servers together (network protocol 7, unchanged).
+
 ## 22.0.0 · Item, Model & Animation Remake
 
 - Remade every item inventory icon with a new midnight-lacquer, champagne-gold and ion-cyan look.
